@@ -15,7 +15,7 @@ export function ScaleBadge({ scale }: { scale: string }) {
   const color = info?.color ?? "var(--fg3)";
   return (
     <span
-      className="inline-flex h-6 items-center rounded-md border px-1.5 font-mono text-[13px] font-semibold"
+      className="inline-flex h-7 items-center rounded-md border px-2 font-mono text-[15px] font-semibold"
       style={{
         color,
         borderColor: `color-mix(in oklab, ${color} 45%, transparent)`,
@@ -41,7 +41,7 @@ export function Tag({
     red: "border-red/40 bg-red2 text-red",
   };
   return (
-    <span className={`inline-flex h-6 items-center rounded-md border px-1.5 font-mono text-[13px] ${tones[tone]}`}>
+    <span className={`inline-flex h-7 items-center rounded-md border px-2 font-mono text-[15px] ${tones[tone]}`}>
       {children}
     </span>
   );
@@ -49,7 +49,7 @@ export function Tag({
 
 export function Card({ className = "", id, children }: { className?: string; id?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className={`rounded-xl border border-ln bg-s1 ${className}`}>
+    <section id={id} className={`card-surface rounded-2xl border border-ln bg-s1 ${className}`}>
       {children}
     </section>
   );
@@ -58,7 +58,7 @@ export function Card({ className = "", id, children }: { className?: string; id?
 export function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <h2 className="text-[17px] font-semibold">{children}</h2>
+      <h2 className="text-[19px] font-semibold">{children}</h2>
       {aside}
     </div>
   );
@@ -66,23 +66,23 @@ export function SectionTitle({ children, aside }: { children: React.ReactNode; a
 
 export const btn = {
   primary:
-    "inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-amb px-4 font-semibold text-[#1a1714] press hover:brightness-110 disabled:opacity-50",
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amb px-5 text-[17px] font-semibold text-[#1a1714] shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_2px_6px_-2px_rgba(232,112,26,0.5)] press hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50",
   secondary:
-    "inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-ln2 bg-s1 px-4 font-medium text-fg press hover:bg-s2 disabled:opacity-50",
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ln2 bg-s1 px-5 text-[17px] font-medium text-fg press hover:border-fg3 hover:bg-s2 disabled:cursor-not-allowed disabled:opacity-50",
   ghost:
-    "inline-flex h-10 items-center justify-center gap-2 rounded-[10px] px-3 font-medium text-fg2 press hover:bg-s2 hover:text-fg",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-[17px] font-medium text-fg2 press hover:bg-s2 hover:text-fg",
   danger:
-    "inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-red/40 bg-red2 px-4 font-medium text-red press hover:brightness-110",
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-red/40 bg-red2 px-5 text-[17px] font-medium text-red press hover:border-red",
 };
 
 export const field =
-  "h-11 w-full rounded-[10px] border border-ln2 bg-s3 px-3 text-fg transition-[border-color,background-color] duration-150 placeholder:text-fg3 focus:border-amb focus:outline-none";
+  "h-12 w-full rounded-xl border border-ln2 bg-s3 px-3.5 text-[17px] text-fg transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-fg3 hover:border-fg3 focus:border-amb focus:shadow-[0_0_0_4px_var(--amb2)] focus:outline-none";
 
 export function Label({ children, htmlFor, hint }: { children: React.ReactNode; htmlFor?: string; hint?: string }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1.5 flex items-baseline gap-2 text-[15px] font-medium text-fg2">
+    <label htmlFor={htmlFor} className="mb-1.5 flex items-baseline gap-2 text-[17px] font-medium text-fg2">
       {children}
-      {hint && <span className="font-mono text-[12px] font-normal text-fg3">{hint}</span>}
+      {hint && <span className="font-mono text-[14px] font-normal text-fg3">{hint}</span>}
     </label>
   );
 }

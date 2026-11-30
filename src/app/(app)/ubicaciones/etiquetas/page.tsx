@@ -55,9 +55,9 @@ export default async function EtiquetasPage({ searchParams }: PageProps<"/ubicac
               className="flex break-inside-avoid flex-col items-center gap-2 rounded-lg border border-ln2 bg-white p-4 text-black print:border-black"
             >
               <div className="h-32 w-32" dangerouslySetInnerHTML={{ __html: n.svg }} />
-              <p className="text-center text-[15px] font-semibold leading-tight">{n.name}</p>
-              <p className="text-center font-mono text-[11px] leading-tight text-neutral-600">{n.path}</p>
-              <p className="font-mono text-[11px] text-neutral-500">
+              <p className="text-center text-[17px] font-semibold leading-tight">{n.name}</p>
+              <p className="text-center font-mono text-[13px] leading-tight text-neutral-600">{n.path}</p>
+              <p className="font-mono text-[13px] text-neutral-500">
                 RAILODEX · {n.count} {n.count === 1 ? "pieza" : "piezas"}
               </p>
             </div>

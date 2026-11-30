@@ -87,16 +87,16 @@ export function DemoSeeder({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2">
         <button onClick={load} disabled={running} className={btn.primary}>
-          <Sparkles className="h-[18px] w-[18px]" /> {running ? "Cargando…" : "Cargar colección de ejemplo"}
+          <Sparkles className="h-5 w-5" /> {running ? "Cargando…" : "Cargar colección de ejemplo"}
         </button>
         {(loaded.length > 0 || extrasLoaded > 0) && (
           <button onClick={clearDemo} disabled={running} className={btn.secondary}>
-            <RotateCcw className="h-[18px] w-[18px]" /> Quitar la colección de ejemplo
+            <RotateCcw className="h-5 w-5" /> Quitar la colección de ejemplo
           </button>
         )}
         {tests.length > 0 && (
           <button onClick={clearTests} disabled={running} className={btn.danger}>
-            <Trash2 className="h-[18px] w-[18px]" /> Borrar {tests.length} piezas de prueba
+            <Trash2 className="h-5 w-5" /> Borrar {tests.length} piezas de prueba
           </button>
         )}
       </div>
@@ -112,7 +112,7 @@ export function DemoSeeder({
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{p.item.name}</p>
-                <p className="truncate font-mono text-[13px] text-fg3">
+                <p className="truncate font-mono text-[15px] text-fg3">
                   {p.item.manufacturer} {p.item.catalog_ref} · {p.item.scale}
                 </p>
               </div>
@@ -128,7 +128,7 @@ export function DemoSeeder({
 function StatusIcon({ status }: { status: Status }) {
   if (status === "working") return <LoaderCircle className="h-5 w-5 animate-spin text-ambtx" aria-label="Cargando" />;
   if (status === "done") return <CircleCheck className="h-5 w-5 text-grn" aria-label="Cargada" />;
-  if (status === "skipped") return <span className="text-[13px] text-fg3">Ya está</span>;
+  if (status === "skipped") return <span className="text-[15px] text-fg3">Ya está</span>;
   if (status === "failed") return <CircleX className="h-5 w-5 text-red" aria-label="Error" />;
   return null;
 }

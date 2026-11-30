@@ -94,8 +94,42 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  font-size: 16px;
+  /* Most people using this are older collectors: a roomy base size and line height. */
+  font-size: 17px;
+  line-height: 1.55;
+  caret-color: var(--amb);
   -webkit-font-smoothing: antialiased;
+}
+
+/* "Tamaño de letra" in Ajustes. zoom scales text, icons, buttons and gaps together,
+   so nothing ends up big text in a small box. */
+html[data-text="grande"] {
+  --zoom: 1.12;
+}
+html[data-text="muy-grande"] {
+  --zoom: 1.25;
+}
+body {
+  zoom: var(--zoom, 1);
+}
+/* Full-height things have to undo the zoom or they'd be taller than the window. */
+@utility h-screen-z {
+  height: calc(100dvh / var(--zoom, 1));
+}
+
+::selection {
+  background: color-mix(in oklab, var(--amb) 40%, transparent);
+  color: var(--fg);
+}
+
+/* Figures line up in columns of prices, counts and addresses. */
+.font-mono,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  text-underline-offset: 3px;
 }
 
 /* Striped background for missing photos, same as the mockups */
@@ -110,8 +144,10 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--amb);
-  outline-offset: 2px;
+  /* Thick enough to spot at a glance when moving around with the keyboard. */
+  outline: 3px solid var(--amb);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 *::-webkit-scrollbar {
@@ -144,51 +180,141 @@ body {
 }
 
 /* ───────────────────────────── Motion ─────────────────────────────
-   Crisp and short: this is a tool people use every day, so movement only
-   confirms what happened (press, arrive, move) and never makes them wait. */
+   Calm and unhurried: most people using this are older, so movement only confirms
+   what happened (press, arrive, move), runs a little slower than in a typical app
+   so the eye can follow it, and never bounces, flashes or makes anyone wait. */
 :root {
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Cards get a faint top light and a soft shadow so they sit on the page. */
+.card-surface {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.035),
+    0 1px 2px rgb(0 0 0 / 0.25);
+}
+[data-theme="claro"] .card-surface {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 1px 2px rgb(60 40 20 / 0.06),
+    0 4px 12px -6px rgb(60 40 20 / 0.1);
 }
 
 /* Anything pressable sinks a little when pressed. */
 .press {
   transition:
-    transform 160ms var(--ease-out),
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    filter 150ms ease;
+    transform 180ms var(--ease-out),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease,
+    filter 200ms ease;
 }
 .press:active:not(:disabled) {
   transform: scale(0.97);
 }
 
+/* Clickable cards (pieces, shortcuts) rise slightly on hover, only with a real mouse. */
+@media (hover: hover) and (pointer: fine) {
+  .lift {
+    transition:
+      transform 260ms var(--ease-out),
+      box-shadow 260ms var(--ease-out),
+      border-color 200ms ease;
+  }
+  .lift:hover {
+    transform: translateY(-3px);
+    border-color: var(--ln2);
+    box-shadow: 0 12px 28px -14px rgb(0 0 0 / 0.55);
+  }
+  [data-theme="claro"] .lift:hover {
+    box-shadow: 0 12px 28px -14px rgb(60 40 20 / 0.3);
+  }
+}
+
 /* Page arrival. Every page root and the loading skeleton are direct children of
    .page-shell (see (app)/template.tsx), so this runs whenever new content mounts. */
 .page-shell > * {
-  animation: page-enter 240ms var(--ease-out) both;
+  animation: page-enter 380ms var(--ease-out) both;
 }
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(10px);
   }
 }
 
 /* Messages, inline forms, step panels: a quick fade and rise. */
 .appear {
-  animation: page-enter 200ms var(--ease-out) both;
+  animation: page-enter 280ms var(--ease-out) both;
+}
+
+/* Lists that arrive as a list: each item follows the one before, capped so a long
+   collection is never left waiting. */
+.stagger > * {
+  animation: page-enter 420ms var(--ease-out) both;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 120ms;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 160ms;
+}
+.stagger > :nth-child(6) {
+  animation-delay: 200ms;
+}
+.stagger > :nth-child(7) {
+  animation-delay: 240ms;
+}
+.stagger > :nth-child(n + 8) {
+  animation-delay: 280ms;
+}
+
+/* Charts on Inicio fill in like a train pulling into the platform: bars run out
+   from the left, epoch columns rise, the ring draws round. */
+.bar-grow {
+  transform-origin: left center;
+  animation: bar-grow 900ms var(--ease-out) 150ms both;
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.bar-rise {
+  transform-origin: bottom center;
+  animation: bar-rise 800ms var(--ease-out) both;
+  animation-delay: calc(150ms + var(--i, 0) * 60ms);
+}
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+.ring-draw {
+  animation: ring-draw 1100ms var(--ease-out) 200ms both;
+}
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0 999;
+  }
 }
 
 /* Wizard steps slide in from the side they come from. */
 .step-forward {
-  animation: step-in 220ms var(--ease-out) both;
+  animation: step-in 300ms var(--ease-out) both;
   --step-from: 16px;
 }
 .step-back {
-  animation: step-in 220ms var(--ease-out) both;
+  animation: step-in 300ms var(--ease-out) both;
   --step-from: -16px;
 }
 @keyframes step-in {
@@ -215,7 +341,7 @@ body {
 
 /* Dialogs scale in from 96% (never from nothing) and the backdrop fades. */
 dialog[open] {
-  animation: dialog-in 200ms var(--ease-out);
+  animation: dialog-in 260ms var(--ease-out);
 }
 dialog[open]::backdrop {
   animation: backdrop-in 200ms ease;
@@ -234,7 +360,7 @@ dialog[open]::backdrop {
 
 /* Photos fade in as they load instead of popping. */
 .photo-fade {
-  animation: photo-in 260ms ease both;
+  animation: photo-in 400ms ease both;
 }
 @keyframes photo-in {
   from {
@@ -245,10 +371,10 @@ dialog[open]::backdrop {
 /* Card photos zoom a touch on hover, only where hover really exists. */
 @media (hover: hover) and (pointer: fine) {
   .zoom-on-hover img {
-    transition: transform 400ms var(--ease-out);
+    transition: transform 600ms var(--ease-out);
   }
   .zoom-on-hover:hover img {
-    transform: scale(1.03);
+    transform: scale(1.04);
   }
 }
 
@@ -353,6 +479,7 @@ html.theme-switching::view-transition-new(root) {
     transform: none;
   }
   .page-shell > *,
+  .stagger > *,
   .appear,
   .step-forward,
   .step-back,
@@ -366,8 +493,14 @@ html.theme-switching::view-transition-new(root) {
   .train-in {
     animation: photo-in 150ms ease both;
   }
-  .zoom-on-hover:hover img {
+  .zoom-on-hover:hover img,
+  .lift:hover {
     transform: none;
+  }
+  .bar-grow,
+  .bar-rise,
+  .ring-draw {
+    animation: photo-in 300ms ease both;
   }
   ::view-transition-old(*),
   ::view-transition-new(*),
@@ -380,5 +513,5 @@ html.theme-switching::view-transition-new(root) {
 /* Any status or error message slides in instead of popping. */
 [role="alert"],
 [role="status"] {
-  animation: page-enter 200ms var(--ease-out) both;
+  animation: page-enter 280ms var(--ease-out) both;
 }

@@ -35,7 +35,7 @@ export function Preview({ form, cover }: { form: ItemPayload; cover?: string }) 
   return (
     <aside className="hidden lg:block">
       <div className="sticky top-[96px]">
-        <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.08em] text-fg3">Vista previa de la ficha</p>
+        <p className="mb-2 text-[16px] font-semibold text-fg2">Vista previa de la ficha</p>
         <div className="overflow-hidden rounded-xl border border-ln bg-s1">
           <div className="aspect-[4/3] border-b border-ln">
             <PhotoBox src={cover} alt="Portada" kind={(form.kind || "locomotora") as Kind} />
@@ -46,10 +46,10 @@ export function Preview({ form, cover }: { form: ItemPayload; cover?: string }) 
               {form.epoch && <Tag>Ép. {form.epoch}</Tag>}
             </div>
             <p className="mt-2 text-[19px] font-semibold leading-tight">{title}</p>
-            <p className="font-mono text-[14px] text-fg3">
+            <p className="font-mono text-[16px] text-fg3">
               {[form.manufacturer, form.catalog_ref].filter(Boolean).join(" · ") || "Fabricante · referencia"}
             </p>
-            <dl className="mt-3 flex flex-col gap-1.5 text-[14px]">
+            <dl className="mt-3 flex flex-col gap-1.5 text-[16px]">
               {rows
                 .filter(([, v]) => v)
                 .map(([k, v]) => (

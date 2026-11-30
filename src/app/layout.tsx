@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
+import { readTextSize } from "@/lib/text-size";
 import "./globals.css";
 
 const atkinson = Atkinson_Hyperlegible_Next({ variable: "--font-atkinson", subsets: ["latin"] });
@@ -13,11 +14,14 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const theme = (await cookies()).get("theme")?.value === "claro" ? "claro" : "oscuro";
+  const jar = await cookies();
+  const theme = jar.get("theme")?.value === "claro" ? "claro" : "oscuro";
+  const text = readTextSize(jar.get("text")?.value);
   return (
     <html
       lang="es"
       data-theme={theme}
+      data-text={text}
       className={`${atkinson.variable} ${atkinsonMono.variable} ${bricolage.variable} h-full`}
     >
       <body className="min-h-full">{children}</body>

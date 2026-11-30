@@ -33,41 +33,43 @@ export function AppShell({
           <div className="flex h-[72px] items-center gap-3 px-4 lg:px-8">
             <button
               onClick={() => setOpen(true)}
-              className="rounded-[10px] border border-ln2 p-2.5 text-fg2 lg:hidden"
+              className="press flex h-12 flex-none items-center gap-2 rounded-xl border border-ln2 bg-s1 px-3 text-[17px] font-medium text-fg lg:hidden"
               aria-label="Abrir menú"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-6 w-6" />
+              <span className="hidden sm:inline">Menú</span>
             </button>
 
             <form action="/coleccion" className="relative ml-auto w-full max-w-[420px]" role="search">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-fg3" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-fg3" />
               <input
                 name="q"
                 placeholder="Buscar piezas, referencias, matrículas…"
                 aria-label="Buscar en la colección"
-                className="h-11 w-full rounded-[10px] border border-ln2 bg-s1 pl-10 pr-3 text-[15px] placeholder:text-fg3 focus:border-amb focus:outline-none"
+                className="h-12 w-full rounded-xl border border-ln2 bg-s1 pl-11 pr-3 text-[17px] transition-[border-color,box-shadow] duration-200 placeholder:text-fg3 hover:border-fg3 focus:border-amb focus:shadow-[0_0_0_4px_var(--amb2)] focus:outline-none"
               />
             </form>
 
             <ThemeToggle
               initial={theme}
-              className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-ln2 bg-s1 text-fg2 hover:text-fg"
+              className="press flex h-12 w-12 flex-none items-center justify-center rounded-xl border border-ln2 bg-s1 text-fg2 hover:border-fg3 hover:text-fg"
             />
 
             <Link
               href="/anadir"
-              className="hidden h-11 items-center gap-2 rounded-[10px] bg-amb px-4 font-semibold text-[#1a1714] hover:brightness-110 sm:inline-flex"
+              className="press hidden h-12 flex-none items-center gap-2 rounded-xl bg-amb px-5 text-[17px] font-semibold text-[#1a1714] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_2px_6px_-2px_rgba(232,112,26,0.5)] hover:brightness-110 sm:inline-flex"
             >
-              <Plus className="h-[18px] w-[18px]" /> Añadir pieza
+              <Plus className="h-5 w-5" strokeWidth={2.25} /> Añadir pieza
             </Link>
 
             <form action={signOut}>
               <button
-                className="flex h-11 items-center gap-2 rounded-[10px] px-3 text-fg2 hover:bg-s2 hover:text-fg"
+                className="press flex h-12 flex-none items-center gap-2 rounded-xl px-3 text-[17px] text-fg2 hover:bg-s2 hover:text-fg"
                 title={`Cerrar sesión (${userLabel})`}
                 aria-label="Cerrar sesión"
               >
-                <LogOut className="h-[18px] w-[18px]" />
+                <LogOut className="h-5 w-5" />
+                <span className="hidden xl:inline">Salir</span>
               </button>
             </form>
           </div>
@@ -82,10 +84,10 @@ export function AppShell({
       {!inWizard && (
         <Link
           href="/anadir"
-          className="fixed bottom-5 right-5 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-amb text-[#1a1714] shadow-lg sm:hidden print:hidden"
+          className="press fixed bottom-5 right-5 z-20 flex h-16 w-16 items-center justify-center rounded-full bg-amb text-[#1a1714] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.6)] sm:hidden print:hidden"
           aria-label="Añadir pieza"
         >
-          <Plus className="h-6 w-6" />
+          <Plus className="h-7 w-7" strokeWidth={2.25} />
         </Link>
       )}
     </div>

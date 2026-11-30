@@ -93,7 +93,7 @@ export default async function EstadisticasPage() {
       <Card className="p-5">
         <SectionTitle
           aside={
-            undated > 0 ? <span className="text-[14px] text-fg3">{money(undated)} sin fecha de compra</span> : undefined
+            undated > 0 ? <span className="text-[16px] text-fg3">{money(undated)} sin fecha de compra</span> : undefined
           }
         >
           Gasto por año
@@ -118,7 +118,7 @@ export default async function EstadisticasPage() {
           <SectionTitle>Las más valiosas</SectionTitle>
           <ol className="mt-3 flex flex-col gap-2.5">
             {topValue.map((i, n) => (
-              <li key={i.id} className="flex items-baseline gap-3 text-[15px]">
+              <li key={i.id} className="flex items-baseline gap-3 text-[17px]">
                 <span className="w-4 font-mono text-fg3">{n + 1}</span>
                 <Link href={`/coleccion/${i.id}`} className="min-w-0 flex-1 truncate hover:text-ambtx">
                   {i.name}
@@ -136,9 +136,9 @@ export default async function EstadisticasPage() {
 function Stat({ label, value, sub, tone = "" }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
     <Card className="p-4">
-      <p className="text-[15px] text-fg2">{label}</p>
+      <p className="text-[17px] text-fg2">{label}</p>
       <p className={`mt-1 font-display text-[26px] font-bold ${tone}`}>{value}</p>
-      {sub && <p className={`text-[14px] ${tone || "text-fg3"}`}>{sub}</p>}
+      {sub && <p className={`text-[16px] ${tone || "text-fg3"}`}>{sub}</p>}
     </Card>
   );
 }

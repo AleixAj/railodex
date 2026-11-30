@@ -82,12 +82,12 @@ export function BarcodeScanner({ onCode, onClose }: { onCode: (code: string) => 
             className="pointer-events-none absolute inset-x-8 top-1/2 h-0.5 -translate-y-1/2 bg-amb/80"
             aria-hidden
           />
-          <p className="absolute inset-x-0 bottom-2 text-center text-[14px] text-white/80">
+          <p className="absolute inset-x-0 bottom-2 text-center text-[16px] text-white/80">
             Apunta al código de la caja
           </p>
         </div>
       ) : (
-        <p className="text-[15px] text-fg2">
+        <p className="text-[17px] text-fg2">
           {cameraError ||
             "Este navegador no puede leer códigos con la cámara. Escribe los números que hay debajo de las barras."}
         </p>

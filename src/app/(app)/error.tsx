@@ -20,13 +20,13 @@ export default function AppError({ error, retry }: { error: unknown; retry: () =
       <p className="text-fg2">No se ha podido cargar esta pantalla. Suele ser un problema de conexión pasajero.</p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         <button onClick={() => retry()} className={btn.primary}>
-          <RotateCcw className="h-[18px] w-[18px]" /> Reintentar
+          <RotateCcw className="h-5 w-5" /> Reintentar
         </button>
         <Link href="/" className={btn.secondary}>
           Ir al inicio
         </Link>
       </div>
-      {digest && <p className="font-mono text-[12px] text-fg3">Código: {digest}</p>}
+      {digest && <p className="font-mono text-[14px] text-fg3">Código: {digest}</p>}
     </Card>
   );
 }

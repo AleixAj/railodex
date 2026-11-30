@@ -37,25 +37,25 @@ export default async function SeguroPage() {
       <article className="rounded-xl border border-ln bg-white p-6 text-black sm:p-8 print:rounded-none print:border-0 print:p-0">
         <header className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-black pb-4">
           <div>
-            <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-neutral-500">
+            <p className="font-mono text-[14px] uppercase tracking-[0.08em] text-neutral-500">
               Railodex · Inventario de colección
             </p>
             <h1 className="font-display text-[28px] font-bold">Informe para el seguro</h1>
-            <p className="text-[14px] text-neutral-600">
+            <p className="text-[16px] text-neutral-600">
               Titular: {name || email} · Fecha: {shortDate(today)}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-[14px] text-neutral-600">{items.length} piezas</p>
+            <p className="text-[16px] text-neutral-600">{items.length} piezas</p>
             <p className="font-display text-[26px] font-bold">{money(total)}</p>
-            <p className="text-[12px] text-neutral-500">Valor estimado total</p>
+            <p className="text-[14px] text-neutral-500">Valor estimado total</p>
           </div>
         </header>
 
         <div className="mt-4 overflow-x-auto print:overflow-visible">
-          <table className="w-full min-w-[560px] text-[13px] print:min-w-0">
+          <table className="w-full min-w-[560px] text-[15px] print:min-w-0">
             <thead>
-              <tr className="border-b border-neutral-300 text-left text-[11px] uppercase tracking-[0.05em] text-neutral-500">
+              <tr className="border-b border-neutral-300 text-left text-[13px] uppercase tracking-[0.05em] text-neutral-500">
                 <th className="py-2 pr-2">Foto</th>
                 <th className="py-2 pr-2">Pieza</th>
                 <th className="py-2 pr-2">Referencia</th>
@@ -96,7 +96,7 @@ export default async function SeguroPage() {
             </tbody>
           </table>
         </div>
-        <p className="mt-4 text-[11px] text-neutral-500">
+        <p className="mt-4 text-[13px] text-neutral-500">
           Valores estimados por el propietario. Donde no hay valor estimado se usa el precio de compra.
         </p>
       </article>

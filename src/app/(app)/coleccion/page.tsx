@@ -73,7 +73,7 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h1 className="font-display text-[34px] font-bold tracking-tight">Mi colección</h1>
-        <span className="font-mono text-[14px] text-fg3">
+        <span className="font-mono text-[16px] text-fg3">
           {items.length} {items.length === 1 ? "pieza" : "piezas"} · {money(value)}
         </span>
       </div>
@@ -105,6 +105,19 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
   );
 }
 
+// Sits on top of the photo, so it gets a solid dark plate: a tinted badge disappears
+// against a busy photo.
+function StatusBadge({ status }: { status: Item["status"] }) {
+  const label = status === "preventa" ? "Preventa" : status === "prestada" ? "Prestada" : "Vendida";
+  const dot = status === "vendida" ? "bg-[#e5604f]" : status === "prestada" ? "bg-[#7fb3ff]" : "bg-[#f59245]";
+  return (
+    <span className="absolute right-3 top-3 inline-flex h-8 items-center gap-2 rounded-lg bg-[#12110f]/85 px-2.5 text-[16px] font-semibold text-[#f6f1e7] shadow-[0_2px_8px_rgba(0,0,0,0.35)] backdrop-blur-sm">
+      <i className={`h-2.5 w-2.5 rounded-full ${dot}`} aria-hidden />
+      {label}
+    </span>
+  );
+}
+
 function subtitle(i: Item) {
   const traction = i.traction ? labelOf(TRACTIONS, i.traction).toLowerCase() : "";
   return [labelOf(KINDS, i.kind), traction].filter(Boolean).join(" ");
@@ -112,27 +125,17 @@ function subtitle(i: Item) {
 
 function GridView({ items, covers }: { items: Item[]; covers: Record<string, string> }) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+    <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
       {items.map((i) => (
         <ListItemMotion key={i.id} type="filter">
           <Link
             href={`/coleccion/${i.id}`}
-            className="lazy-card press zoom-on-hover group block overflow-hidden rounded-xl border border-ln bg-s1 hover:border-ln2"
+            className="lazy-card press lift card-surface zoom-on-hover group block overflow-hidden rounded-2xl border border-ln bg-s1"
           >
-            <div className="relative aspect-[4/3] border-b border-ln">
+            <div className="relative aspect-[4/3] overflow-hidden border-b border-ln">
               <PhotoBox src={covers[i.id]} alt={i.name} kind={i.kind} />
-              {!covers[i.id] && (
-                <span className="absolute bottom-3 left-3 font-mono text-[12px] tracking-[0.06em] text-fg3">
-                  SIN FOTO
-                </span>
-              )}
-              {i.status !== "coleccion" && (
-                <span className="absolute right-3 top-3">
-                  <Tag tone="amb">
-                    {i.status === "preventa" ? "Preventa" : i.status === "prestada" ? "Prestada" : "Vendida"}
-                  </Tag>
-                </span>
-              )}
+              {!covers[i.id] && <span className="absolute bottom-3 left-3 text-[16px] text-fg3">Sin foto</span>}
+              {i.status !== "coleccion" && <StatusBadge status={i.status} />}
             </div>
             <div className="p-4">
               <div className="flex items-center gap-1.5">
@@ -142,7 +145,7 @@ function GridView({ items, covers }: { items: Item[]; covers: Record<string, str
                 <span className="ml-auto font-semibold">{money(i.estimated_value ?? i.purchase_price)}</span>
               </div>
               <p className="mt-2.5 truncate text-[18px] font-semibold group-hover:text-ambtx">{i.name}</p>
-              <p className="truncate font-mono text-[14px] text-fg3">
+              <p className="truncate font-mono text-[16px] text-fg3">
                 {[i.manufacturer, i.catalog_ref].filter(Boolean).join(" ")}
               </p>
             </div>
@@ -157,13 +160,17 @@ function ListView({ items, covers }: { items: Item[]; covers: Record<string, str
   return (
     <Card className="divide-y divide-ln overflow-hidden">
       {items.map((i) => (
-        <Link key={i.id} href={`/coleccion/${i.id}`} className="lazy-row flex items-center gap-4 p-3 hover:bg-s2/50">
-          <div className="h-14 w-20 flex-none overflow-hidden rounded-md border border-ln">
+        <Link
+          key={i.id}
+          href={`/coleccion/${i.id}`}
+          className="lazy-row flex items-center gap-4 p-3 transition-colors duration-200 hover:bg-s2/60"
+        >
+          <div className="h-16 w-24 flex-none overflow-hidden rounded-lg border border-ln">
             <PhotoBox src={covers[i.id]} alt={i.name} kind={i.kind} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{i.name}</p>
-            <p className="truncate text-[14px] text-fg3">
+            <p className="truncate text-[16px] text-fg3">
               <span className="font-mono">{[i.manufacturer, i.catalog_ref].filter(Boolean).join(" ")}</span> ·{" "}
               {subtitle(i)}
               {i.railway ? ` · ${i.railway}` : ""}
@@ -181,12 +188,11 @@ function ListView({ items, covers }: { items: Item[]; covers: Record<string, str
 }
 
 function TableView({ items }: { items: Item[] }) {
-  const th =
-    "whitespace-nowrap px-3 py-2.5 text-left font-mono text-[12px] font-normal uppercase tracking-[0.06em] text-fg3";
-  const td = "whitespace-nowrap px-3 py-2.5";
+  const th = "whitespace-nowrap px-3 py-3 text-left text-[16px] font-semibold text-fg2";
+  const td = "whitespace-nowrap px-3 py-3";
   return (
     <Card className="overflow-x-auto">
-      <table className="w-full text-[15px]">
+      <table className="w-full text-[17px]">
         <thead className="border-b border-ln">
           <tr>
             <th className={th}>Esc.</th>

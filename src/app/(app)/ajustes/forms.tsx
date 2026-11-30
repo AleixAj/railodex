@@ -7,13 +7,13 @@ import { updateName, updatePassword, type SettingsState } from "./actions";
 function Feedback({ state }: { state: SettingsState }) {
   if (state.error)
     return (
-      <p role="alert" className="text-[15px] text-red">
+      <p role="alert" className="text-[17px] text-red">
         {state.error}
       </p>
     );
   if (state.ok)
     return (
-      <p role="status" className="text-[15px] text-grn">
+      <p role="status" className="text-[17px] text-grn">
         {state.ok}
       </p>
     );

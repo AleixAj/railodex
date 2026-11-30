@@ -79,7 +79,7 @@ export default async function DeseosPage() {
 function Section({ title, wishes }: { title: string; wishes: Wish[] }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-[17px] font-semibold">{title}</h2>
+      <h2 className="text-[19px] font-semibold">{title}</h2>
       <Card className="divide-y divide-ln">
         {wishes.map((w) => {
           const p = PRIORITY[w.priority as 1 | 2 | 3] ?? PRIORITY[2];
@@ -89,7 +89,7 @@ function Section({ title, wishes }: { title: string; wishes: Wish[] }) {
                 <div className="flex flex-wrap items-center gap-1.5">
                   {w.scale && <ScaleBadge scale={w.scale} />}
                   {w.status === "deseo" && <Tag tone={p.tone}>{p.label}</Tag>}
-                  {w.kind && <span className="text-[14px] text-fg3">{labelOf(KINDS, w.kind)}</span>}
+                  {w.kind && <span className="text-[16px] text-fg3">{labelOf(KINDS, w.kind)}</span>}
                 </div>
                 <p className="mt-1 font-semibold">
                   {w.url ? (
@@ -100,13 +100,13 @@ function Section({ title, wishes }: { title: string; wishes: Wish[] }) {
                     w.name
                   )}
                 </p>
-                <p className="truncate text-[14px] text-fg3">
+                <p className="truncate text-[16px] text-fg3">
                   <span className="font-mono">{[w.manufacturer, w.catalog_ref].filter(Boolean).join(" ")}</span>
                   {w.railway ? ` · ${w.railway}` : ""}
                   {w.shop ? ` · ${w.shop}` : ""}
                 </p>
                 {w.status === "reservada" && (
-                  <p className="mt-1 font-mono text-[13px] text-ambtx">
+                  <p className="mt-1 font-mono text-[15px] text-ambtx">
                     {w.expected_date ? `Llega ${shortDate(w.expected_date)}` : "Sin fecha"} · señal{" "}
                     {money(w.deposit ?? 0)}
                   </p>
@@ -125,7 +125,7 @@ function Section({ title, wishes }: { title: string; wishes: Wish[] }) {
 function Mini({ label, value }: { label: string; value: string }) {
   return (
     <Card className="p-4">
-      <p className="text-[15px] text-fg2">{label}</p>
+      <p className="text-[17px] text-fg2">{label}</p>
       <p className="mt-1 font-display text-[24px] font-bold">{value}</p>
     </Card>
   );

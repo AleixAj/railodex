@@ -59,7 +59,7 @@ export function StepKind({ form, setForm }: StepProps) {
             >
               <Icon className={`h-7 w-7 ${on ? "text-ambtx" : "text-fg2"}`} strokeWidth={1.5} />
               <span className="text-[18px] font-semibold">{k.label}</span>
-              <span className="text-[15px] text-fg3">{k.hint}</span>
+              <span className="text-[17px] text-fg3">{k.hint}</span>
             </button>
           );
         })}
@@ -104,7 +104,7 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
           </div>
           {form.details.wheelArrangement && (
             <div className="rounded-lg border border-ln bg-s3 p-3">
-              <p className="font-mono text-[12px] text-fg3">VISTA DEL RODAJE</p>
+              <p className="font-mono text-[14px] text-fg3">VISTA DEL RODAJE</p>
               <WheelDiagram uic={form.details.wheelArrangement} />
             </div>
           )}
@@ -242,7 +242,7 @@ export function StepSystem({
             <o.icon className={`h-8 w-8 ${form.system === o.id ? "text-ambtx" : "text-fg2"}`} strokeWidth={1.5} />
             <span>
               <span className="block text-[18px] font-semibold">{o.label}</span>
-              <span className="text-[15px] text-fg3">{o.hint}</span>
+              <span className="text-[17px] text-fg3">{o.hint}</span>
             </span>
           </button>
         ))}
@@ -648,7 +648,7 @@ export function StepPhotos({ form, set, keptPhotos, setKeptPhotos, newPhotos, se
     <>
       <div>
         <Label>Fotos</Label>
-        <p className="mb-3 text-[15px] text-fg3">
+        <p className="mb-3 text-[17px] text-fg3">
           La primera es la portada. Se reducen automáticamente antes de subirlas.
         </p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -674,7 +674,7 @@ export function StepPhotos({ form, set, keptPhotos, setKeptPhotos, newPhotos, se
           {keptPhotos.length + newPhotos.length < 8 && (
             <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-ln2 bg-s3 text-fg2 hover:border-amb hover:text-ambtx">
               <ImagePlus className="h-7 w-7" strokeWidth={1.5} />
-              <span className="text-[15px]">Añadir fotos</span>
+              <span className="text-[17px]">Añadir fotos</span>
               <input
                 type="file"
                 accept="image/*"

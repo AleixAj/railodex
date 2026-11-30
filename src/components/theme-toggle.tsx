@@ -66,7 +66,7 @@ export function ThemeToggle({
       title={`Modo ${next}`}
       className={className}
     >
-      <Icon className="h-[18px] w-[18px]" />
+      <Icon className="h-5 w-5" />
       {withLabel && <span>Cambiar a modo {next}</span>}
     </button>
   );

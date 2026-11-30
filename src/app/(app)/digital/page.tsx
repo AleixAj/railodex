@@ -31,8 +31,7 @@ export default async function DigitalPage() {
     decoders.set(d, (decoders.get(d) ?? 0) + 1);
   });
 
-  const th =
-    "whitespace-nowrap px-3 py-2.5 text-left font-mono text-[12px] font-normal uppercase tracking-[0.06em] text-fg3";
+  const th = "whitespace-nowrap px-3 py-3 text-left text-[16px] font-semibold text-fg2";
   const td = "whitespace-nowrap px-3 py-2.5";
 
   return (
@@ -67,7 +66,7 @@ export default async function DigitalPage() {
       ) : (
         <div className="grid gap-3 xl:grid-cols-[2fr_1fr]">
           <Card className="overflow-x-auto">
-            <table className="w-full text-[15px]">
+            <table className="w-full text-[17px]">
               <thead className="border-b border-ln">
                 <tr>
                   <th className={th}>Dirección</th>
@@ -83,14 +82,14 @@ export default async function DigitalPage() {
                   const dup = t.dcc_address !== null && duplicated.has(t.dcc_address);
                   return (
                     <tr key={t.id} className={dup ? "bg-red2" : "hover:bg-s2/50"}>
-                      <td className={`${td} font-mono text-[17px] ${dup ? "text-red" : "text-ambtx"}`}>
+                      <td className={`${td} font-mono text-[19px] ${dup ? "text-red" : "text-ambtx"}`}>
                         {t.dcc_address ?? "—"}
                       </td>
                       <td className={td}>
                         <Link href={`/coleccion/${t.id}`} className="font-semibold hover:text-ambtx">
                           {t.name}
                         </Link>
-                        <span className="block font-mono text-[13px] text-fg3">
+                        <span className="block font-mono text-[15px] text-fg3">
                           {[t.manufacturer, t.catalog_ref].filter(Boolean).join(" ")}
                         </span>
                       </td>
@@ -109,8 +108,8 @@ export default async function DigitalPage() {
 
           <div className="flex flex-col gap-3">
             <Card className="p-5">
-              <h2 className="text-[17px] font-semibold">Decoders instalados</h2>
-              <ul className="mt-3 flex flex-col gap-2 text-[15px]">
+              <h2 className="text-[19px] font-semibold">Decoders instalados</h2>
+              <ul className="mt-3 flex flex-col gap-2 text-[17px]">
                 {[...decoders.entries()]
                   .sort((a, b) => b[1] - a[1])
                   .map(([d, n]) => (
@@ -123,14 +122,14 @@ export default async function DigitalPage() {
             </Card>
             {ready.length > 0 && (
               <Card className="p-5">
-                <h2 className="text-[17px] font-semibold">Listas para digitalizar</h2>
-                <ul className="mt-3 flex flex-col gap-2 text-[15px]">
+                <h2 className="text-[19px] font-semibold">Listas para digitalizar</h2>
+                <ul className="mt-3 flex flex-col gap-2 text-[17px]">
                   {ready.map((t) => (
                     <li key={t.id} className="flex justify-between gap-3">
                       <Link href={`/coleccion/${t.id}`} className="truncate hover:text-ambtx">
                         {t.name}
                       </Link>
-                      <span className="flex-none font-mono text-[13px] text-fg3">{t.details?.interface ?? "—"}</span>
+                      <span className="flex-none font-mono text-[15px] text-fg3">{t.details?.interface ?? "—"}</span>
                     </li>
                   ))}
                 </ul>
@@ -146,7 +145,7 @@ export default async function DigitalPage() {
 function Mini({ label, value, alert }: { label: string; value: string; alert?: boolean }) {
   return (
     <Card className="p-4">
-      <p className="text-[15px] text-fg2">{label}</p>
+      <p className="text-[17px] text-fg2">{label}</p>
       <p className={`mt-1 font-display text-[24px] font-bold ${alert ? "text-red" : ""}`}>{value}</p>
     </Card>
   );

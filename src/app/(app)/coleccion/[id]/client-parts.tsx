@@ -42,13 +42,13 @@ export function Gallery({ photos, name, kind }: { photos: GalleryPhoto[]; name: 
             >
               <ChevronRight className="h-5 w-5" />
             </button>
-            <span className="absolute bottom-3 right-3 rounded-md bg-bg/80 px-2 py-0.5 font-mono text-[13px]">
+            <span className="absolute bottom-3 right-3 rounded-md bg-bg/80 px-2 py-0.5 font-mono text-[15px]">
               {i + 1} / {n}
             </span>
           </>
         )}
         {n === 0 && (
-          <span className="absolute bottom-3 left-3 font-mono text-[12px] tracking-[0.06em] text-fg3">
+          <span className="absolute bottom-3 left-3 font-mono text-[14px] tracking-[0.06em] text-fg3">
             SIN FOTOS · AÑÁDELAS AL EDITAR
           </span>
         )}
@@ -86,7 +86,7 @@ export function StatusSelect({ itemId, status }: { itemId: string; status: strin
           await setStatus(itemId, next);
         });
       }}
-      className="h-9 rounded-lg border border-ln2 bg-s1 px-2 text-[14px]"
+      className="h-9 rounded-lg border border-ln2 bg-s1 px-2 text-[16px]"
     >
       {STATUSES.map((s) => (
         <option key={s.id} value={s.id}>
@@ -103,8 +103,8 @@ export function DeleteItemButton({ itemId, name }: { itemId: string; name: strin
   const [error, setError] = useState("");
   return (
     <>
-      <button onClick={() => dialog.current?.showModal()} className={`${btn.danger} max-sm:px-3`} title="Eliminar">
-        <Trash2 className="h-[18px] w-[18px]" /> <span className="max-sm:sr-only">Eliminar</span>
+      <button onClick={() => dialog.current?.showModal()} className={`${btn.danger}`} title="Eliminar">
+        <Trash2 className="h-5 w-5" /> <span>Eliminar</span>
       </button>
       <dialog
         ref={dialog}
@@ -148,7 +148,7 @@ export function AddEventForm({ itemId }: { itemId: string }) {
 
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className={`${btn.secondary} h-10 text-[15px]`}>
+      <button onClick={() => setOpen(true)} className={`${btn.secondary} h-10 text-[17px]`}>
         <Plus className="h-4 w-4" /> Añadir
       </button>
     );
@@ -238,12 +238,8 @@ export function CompositionPicker({
 
   return (
     <>
-      <button
-        onClick={() => dialog.current?.showModal()}
-        className={`${btn.secondary} max-sm:px-3`}
-        title="Añadir a composición"
-      >
-        <TrainTrack className="h-[18px] w-[18px]" /> <span className="max-sm:sr-only">Añadir a composición</span>
+      <button onClick={() => dialog.current?.showModal()} className={`${btn.secondary}`} title="Añadir a composición">
+        <TrainTrack className="h-5 w-5" /> <span>Añadir a composición</span>
       </button>
       <dialog
         ref={dialog}
@@ -285,7 +281,7 @@ export function CompositionPicker({
                     {c.name}
                   </Link>
                   {inside ? (
-                    <span className="flex items-center gap-1 text-[14px] text-grn">
+                    <span className="flex items-center gap-1 text-[16px] text-grn">
                       <Check className="h-4 w-4" /> Dentro
                     </span>
                   ) : (
@@ -299,7 +295,7 @@ export function CompositionPicker({
                           else setAdded((a) => [...a, c.id]);
                         })
                       }
-                      className="rounded-md border border-ln2 px-2.5 py-1 text-[14px] hover:border-amb hover:text-ambtx"
+                      className="rounded-md border border-ln2 px-2.5 py-1 text-[16px] hover:border-amb hover:text-ambtx"
                     >
                       Añadir
                     </button>

@@ -86,7 +86,7 @@ export function Importer({ existing }: { existing: string[] }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <label className={`${btn.primary} cursor-pointer`}>
-          <FileUp className="h-[18px] w-[18px]" /> Elegir archivo CSV
+          <FileUp className="h-5 w-5" /> Elegir archivo CSV
           <input
             type="file"
             accept=".csv,text/csv"
@@ -106,7 +106,7 @@ export function Importer({ existing }: { existing: string[] }) {
           Descargar plantilla
         </a>
       </div>
-      <p className="text-[15px] text-fg3">
+      <p className="text-[17px] text-fg3">
         Desde Excel: Archivo → Guardar como → CSV. Obligatorias: Fabricante y Escala. Admite fechas como 18/11/2025 y
         precios como 289,50.
       </p>
@@ -136,7 +136,7 @@ export function Importer({ existing }: { existing: string[] }) {
       {preview && checked && !result?.imported && (
         <Card className="overflow-hidden">
           <div className="flex flex-wrap items-center gap-3 border-b border-ln p-4">
-            <p className="mr-auto text-[15px]">
+            <p className="mr-auto text-[17px]">
               <strong>{okCount}</strong> de {checked.length} filas listas.
               {preview.ignored.length > 0 && (
                 <span className="text-fg3"> Columnas que no se usan: {preview.ignored.join(", ")}.</span>
@@ -154,9 +154,9 @@ export function Importer({ existing }: { existing: string[] }) {
             </button>
           </div>
           <div className="max-h-[420px] overflow-auto">
-            <table className="w-full text-[14px]">
+            <table className="w-full text-[16px]">
               <thead className="sticky top-0 bg-s1">
-                <tr className="text-left font-mono text-[12px] uppercase tracking-[0.06em] text-fg3">
+                <tr className="text-left text-[16px] font-semibold text-fg2">
                   <th className="px-3 py-2">Fila</th>
                   <th className="px-3 py-2">Nombre</th>
                   <th className="px-3 py-2">Fabricante · ref.</th>
@@ -190,7 +190,7 @@ export function Importer({ existing }: { existing: string[] }) {
                 ))}
               </tbody>
             </table>
-            {checked.length > 200 && <p className="p-3 text-[14px] text-fg3">Y {checked.length - 200} filas más…</p>}
+            {checked.length > 200 && <p className="p-3 text-[16px] text-fg3">Y {checked.length - 200} filas más…</p>}
           </div>
         </Card>
       )}

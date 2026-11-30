@@ -28,7 +28,7 @@ export function LoginForm({ notice, info, next }: { notice?: string; info?: stri
             role="tab"
             aria-selected={mode === m || (m === "entrar" && mode === "recuperar")}
             onClick={() => setMode(m)}
-            className={`h-10 rounded-[9px] text-[15px] font-medium ${mode === m || (m === "entrar" && mode === "recuperar") ? "bg-s2 text-fg" : "text-fg3 hover:text-fg"}`}
+            className={`h-10 rounded-[9px] text-[17px] font-medium ${mode === m || (m === "entrar" && mode === "recuperar") ? "bg-s2 text-fg" : "text-fg3 hover:text-fg"}`}
           >
             {m === "entrar" ? "Entrar" : "Crear cuenta"}
           </button>
@@ -64,7 +64,7 @@ export function LoginForm({ notice, info, next }: { notice?: string; info?: stri
           />
         </div>
         {mode === "recuperar" ? (
-          <p className="text-[15px] text-fg2">
+          <p className="text-[17px] text-fg2">
             Te enviaremos un enlace para entrar y elegir una contraseña nueva.{" "}
             <button type="button" onClick={() => setMode("entrar")} className="text-ambtx hover:underline">
               Volver
@@ -88,7 +88,7 @@ export function LoginForm({ notice, info, next }: { notice?: string; info?: stri
               <button
                 type="button"
                 onClick={() => setMode("recuperar")}
-                className="mt-2 text-[14px] text-fg3 hover:text-ambtx"
+                className="mt-2 text-[16px] text-fg3 hover:text-ambtx"
               >
                 ¿Has olvidado la contraseña?
               </button>
@@ -97,12 +97,12 @@ export function LoginForm({ notice, info, next }: { notice?: string; info?: stri
         )}
 
         {error && (
-          <p role="alert" className="rounded-[10px] border border-red/40 bg-red2 px-3 py-2.5 text-[15px] text-red">
+          <p role="alert" className="rounded-[10px] border border-red/40 bg-red2 px-3 py-2.5 text-[17px] text-red">
             {error}
           </p>
         )}
         {message && (
-          <p role="status" className="rounded-[10px] border border-grn/40 bg-grn2 px-3 py-2.5 text-[15px] text-grn">
+          <p role="status" className="rounded-[10px] border border-grn/40 bg-grn2 px-3 py-2.5 text-[17px] text-grn">
             {message}
           </p>
         )}

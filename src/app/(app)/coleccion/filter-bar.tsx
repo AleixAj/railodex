@@ -2,11 +2,11 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { LayoutGrid, List, Search, Table2, X } from "lucide-react";
+import { LayoutGrid, List, Search, SlidersHorizontal, Table2, X } from "lucide-react";
 import { EPOCHS, KINDS, SCALES, STATUSES } from "@/lib/catalog";
 
 const SELECT =
-  "h-11 rounded-[10px] border border-ln2 bg-s1 px-3 pr-8 text-[15px] text-fg focus:border-amb focus:outline-none data-[on=true]:border-amb data-[on=true]:bg-amb2";
+  "h-12 cursor-pointer rounded-xl border border-ln2 bg-s1 px-3 pr-8 text-[17px] text-fg transition-[border-color,box-shadow] duration-200 hover:border-fg3 focus:border-amb focus:shadow-[0_0_0_4px_var(--amb2)] focus:outline-none data-[on=true]:border-amb data-[on=true]:bg-amb2";
 
 export function FilterBar({ manufacturers, railways }: { manufacturers: string[]; railways: string[] }) {
   const router = useRouter();
@@ -39,6 +39,11 @@ export function FilterBar({ manufacturers, railways }: { manufacturers: string[]
   const active = ["q", "escala", "tipo", "sistema", "compania", "epoca", "fabricante", "situacion"].some((k) =>
     params.get(k),
   );
+  const picked = ["escala", "tipo", "sistema", "compania", "epoca", "fabricante", "situacion"].filter((k) =>
+    params.get(k),
+  ).length;
+  // On a phone seven dropdowns pushed every piece off the screen, so they fold away.
+  const [showFilters, setShowFilters] = useState(false);
 
   const select = (key: string, label: string, options: { value: string; label: string }[]) => (
     <select
@@ -68,7 +73,7 @@ export function FilterBar({ manufacturers, railways }: { manufacturers: string[]
             set("q", text.trim());
           }}
         >
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-fg3" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-fg3" />
           <input
             name="q"
             type="search"
@@ -76,43 +81,60 @@ export function FilterBar({ manufacturers, railways }: { manufacturers: string[]
             onChange={(e) => search(e.target.value)}
             placeholder="Buscar en la colección"
             aria-label="Buscar en la colección"
-            className="h-11 w-full rounded-[10px] border border-ln2 bg-s1 pl-10 pr-3 text-[15px] placeholder:text-fg3 focus:border-amb focus:outline-none"
+            className="h-12 w-full rounded-xl border border-ln2 bg-s1 pl-11 pr-3 text-[17px] transition-[border-color,box-shadow] duration-200 placeholder:text-fg3 hover:border-fg3 focus:border-amb focus:shadow-[0_0_0_4px_var(--amb2)] focus:outline-none"
           />
         </form>
-        {select(
-          "escala",
-          "Escala",
-          SCALES.map((s) => ({ value: s.id, label: `${s.label} · ${s.ratio}` })),
-        )}
-        {select(
-          "tipo",
-          "Tipo",
-          KINDS.map((k) => ({ value: k.id, label: k.label })),
-        )}
-        {select(
-          "compania",
-          "Compañía",
-          railways.map((r) => ({ value: r, label: r })),
-        )}
-        {select(
-          "epoca",
-          "Época",
-          EPOCHS.map((e) => ({ value: e, label: `Época ${e}` })),
-        )}
-        {select("sistema", "Sistema", [
-          { value: "digital", label: "Digital" },
-          { value: "analogico", label: "Analógico" },
-        ])}
-        {select(
-          "fabricante",
-          "Fabricante",
-          manufacturers.map((m) => ({ value: m, label: m })),
-        )}
-        {select(
-          "situacion",
-          "Situación",
-          STATUSES.map((s) => ({ value: s.id, label: s.label })),
-        )}
+        <button
+          type="button"
+          onClick={() => setShowFilters((v) => !v)}
+          aria-expanded={showFilters}
+          aria-controls="filtros"
+          className={`press inline-flex h-12 items-center gap-2 rounded-xl border px-4 text-[17px] font-medium md:hidden ${
+            picked ? "border-amb bg-amb2 text-fg" : "border-ln2 bg-s1 text-fg"
+          }`}
+        >
+          <SlidersHorizontal className="h-5 w-5" />
+          Filtros{picked ? ` (${picked})` : ""}
+        </button>
+        <div
+          id="filtros"
+          className={`${showFilters ? "appear grid" : "hidden"} w-full grid-cols-2 gap-2 md:contents [&>select]:w-full md:[&>select]:w-auto`}
+        >
+          {select(
+            "escala",
+            "Escala",
+            SCALES.map((s) => ({ value: s.id, label: `${s.label} · ${s.ratio}` })),
+          )}
+          {select(
+            "tipo",
+            "Tipo",
+            KINDS.map((k) => ({ value: k.id, label: k.label })),
+          )}
+          {select(
+            "compania",
+            "Compañía",
+            railways.map((r) => ({ value: r, label: r })),
+          )}
+          {select(
+            "epoca",
+            "Época",
+            EPOCHS.map((e) => ({ value: e, label: `Época ${e}` })),
+          )}
+          {select("sistema", "Sistema", [
+            { value: "digital", label: "Digital" },
+            { value: "analogico", label: "Analógico" },
+          ])}
+          {select(
+            "fabricante",
+            "Fabricante",
+            manufacturers.map((m) => ({ value: m, label: m })),
+          )}
+          {select(
+            "situacion",
+            "Situación",
+            STATUSES.map((s) => ({ value: s.id, label: s.label })),
+          )}
+        </div>
         {active && (
           <button
             onClick={() => {
@@ -129,9 +151,9 @@ export function FilterBar({ manufacturers, railways }: { manufacturers: string[]
                 router.replace(`${pathname}${qs ? `?${qs}` : ""}`, { transitionTypes: ["filter"] }),
               );
             }}
-            className="inline-flex h-11 items-center gap-1.5 rounded-[10px] px-3 text-[15px] text-ambtx hover:bg-s2"
+            className="press inline-flex h-12 items-center gap-1.5 rounded-xl px-3 text-[17px] font-medium text-ambtx hover:bg-s2"
           >
-            <X className="h-4 w-4" /> Quitar filtros
+            <X className="h-5 w-5" /> Quitar filtros
           </button>
         )}
 
@@ -148,7 +170,7 @@ export function FilterBar({ manufacturers, railways }: { manufacturers: string[]
             <option value="referencia">Referencia</option>
             <option value="compra">Fecha de compra</option>
           </select>
-          <div className="flex rounded-[10px] border border-ln2 bg-s1 p-0.5" role="group" aria-label="Vista">
+          <div className="flex rounded-xl border border-ln2 bg-s1 p-1" role="group" aria-label="Vista">
             {[
               { id: "cuadricula", icon: LayoutGrid, label: "Cuadrícula" },
               { id: "lista", icon: List, label: "Lista" },
@@ -158,10 +180,11 @@ export function FilterBar({ manufacturers, railways }: { manufacturers: string[]
                 key={v.id}
                 onClick={() => set("vista", v.id === "cuadricula" ? "" : v.id)}
                 aria-pressed={view === v.id}
-                title={v.label}
-                className={`flex h-10 w-10 items-center justify-center rounded-[8px] ${view === v.id ? "bg-s2 text-ambtx" : "text-fg3 hover:text-fg"}`}
+                aria-label={v.label}
+                className={`press flex h-10 min-w-10 items-center justify-center gap-2 rounded-lg px-2.5 text-[16px] font-medium ${view === v.id ? "bg-s2 text-fg shadow-[inset_0_0_0_1px_var(--ln2)]" : "text-fg2 hover:text-fg"}`}
               >
-                <v.icon className="h-[18px] w-[18px]" />
+                <v.icon className={`h-5 w-5 ${view === v.id ? "text-ambtx" : ""}`} />
+                <span className="hidden md:inline">{v.label}</span>
               </button>
             ))}
           </div>

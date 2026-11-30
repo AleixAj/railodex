@@ -171,7 +171,7 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
         <div className="min-w-0 rounded-xl border border-ln bg-s1 p-5 sm:p-7">
           {/* Keyed by step so each new step animates in from the side it comes from. */}
           <div key={step} className={direction === "back" ? "step-back" : "step-forward"}>
-            <p className="font-mono text-[13px] text-fg3">
+            <p className="font-mono text-[15px] text-fg3">
               Paso {idx + 1} de {steps.length}
             </p>
             <h2 className="mt-1 font-display text-[28px] font-bold tracking-tight">{STEP_LABELS[step]}</h2>
@@ -228,7 +228,7 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
               )}
               {step === "revision" ? (
                 <button onClick={() => save()} disabled={saving || !canSave} className={btn.primary}>
-                  <Check className="h-[18px] w-[18px]" />{" "}
+                  <Check className="h-5 w-5" />{" "}
                   {saving ? "Guardando…" : mode === "editar" ? "Guardar cambios" : "Guardar pieza"}
                 </button>
               ) : (
@@ -258,10 +258,10 @@ function Stepper({ steps, current, onPick }: { steps: StepId[]; current: StepId;
             <button
               onClick={() => onPick(i)}
               aria-current={active ? "step" : undefined}
-              className={`flex h-10 items-center gap-2 rounded-full px-3 text-[15px] ${active ? "bg-amb2 font-semibold text-ambtx" : done ? "text-fg2 hover:bg-s2" : "text-fg3 hover:bg-s2"}`}
+              className={`flex h-10 items-center gap-2 rounded-full px-3 text-[17px] ${active ? "bg-amb2 font-semibold text-ambtx" : done ? "text-fg2 hover:bg-s2" : "text-fg3 hover:bg-s2"}`}
             >
               <span
-                className={`flex h-6 w-6 items-center justify-center rounded-full font-mono text-[12px] ${active ? "bg-amb text-[#1a1714]" : done ? "bg-grn text-[#12110f]" : "border border-ln2"}`}
+                className={`flex h-6 w-6 items-center justify-center rounded-full font-mono text-[14px] ${active ? "bg-amb text-[#1a1714]" : done ? "bg-grn text-[#12110f]" : "border border-ln2"}`}
               >
                 {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
               </span>

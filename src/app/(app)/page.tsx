@@ -5,6 +5,7 @@ import { coversOf } from "@/lib/photos";
 import { EPOCHS, KINDS, scaleInfo, labelOf, EVENT_KINDS } from "@/lib/catalog";
 import { completeness, longToday, money, shortDate } from "@/lib/format";
 import type { Item, ItemEvent } from "@/lib/types";
+import { CountUp } from "@/components/count-up";
 import { Card, EmptyState, PhotoBox, ScaleBadge, SectionTitle } from "@/components/ui";
 
 export default async function InicioPage() {
@@ -66,13 +67,13 @@ export default async function InicioPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="font-mono text-[13px] uppercase tracking-[0.08em] text-fg3">{longToday()}</p>
-        <h1 className="mt-1 font-display text-[34px] font-bold tracking-tight">
+        <h1 className="font-display text-[38px] font-bold tracking-tight">
           {firstName ? `Hola, ${firstName}` : "Tu colección"}
         </h1>
+        <p className="mt-1 text-[18px] text-fg2 first-letter:uppercase">{longToday()}</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <QuickAction
           href="/anadir"
           icon={Plus}
@@ -103,48 +104,54 @@ export default async function InicioPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="stagger grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Stat
               label="Piezas en colección"
-              value={String(owned.length)}
+              value={<CountUp value={owned.length} />}
               sub={`${plural(owned.filter((i) => i.kind === "locomotora" || i.kind === "automotor").length, "tractora", "tractoras")} · ${plural(owned.filter((i) => i.kind === "coche" || i.kind === "vagon").length, "remolcada", "remolcadas")}`}
             />
-            <Stat label="Valor estimado" value={money(value)} sub={`Invertido ${money(invested)}`} />
+            <Stat
+              label="Valor estimado"
+              value={<CountUp value={value} format="money" />}
+              sub={`Invertido ${money(invested)}`}
+            />
             <Stat
               label="Ficha completa (media)"
-              value={`${avgComplete} %`}
+              value={<CountUp value={avgComplete} format="pct" />}
               sub="Completa las fichas desde cada pieza"
             />
             <Stat
               label="Direcciones digitales"
-              value={String(addresses.length)}
+              value={<CountUp value={addresses.length} />}
               sub={duplicated.length ? `Duplicadas: ${duplicated.join(", ")}` : "Ninguna duplicada"}
               alert={duplicated.length > 0}
             />
           </div>
 
-          <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-4">
+          <div className="stagger grid gap-3 lg:grid-cols-2 xl:grid-cols-4">
             <Card className="p-5">
               <SectionTitle
                 aside={
-                  <span className="font-mono text-[13px] text-fg3">{plural(owned.length, "pieza", "piezas")}</span>
+                  <span className="font-mono text-[15px] text-fg3">{plural(owned.length, "pieza", "piezas")}</span>
                 }
               >
                 Por escala
               </SectionTitle>
-              <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-s2">
-                {byScale.map(([s, n]) => (
-                  <div
-                    key={s}
-                    style={{ width: `${(n / owned.length) * 100}%`, background: scaleInfo(s)?.color ?? "var(--fg3)" }}
-                  />
-                ))}
+              <div className="mt-4 h-3 overflow-hidden rounded-full bg-s2">
+                <div className="bar-grow flex h-full">
+                  {byScale.map(([s, n]) => (
+                    <div
+                      key={s}
+                      style={{ width: `${(n / owned.length) * 100}%`, background: scaleInfo(s)?.color ?? "var(--fg3)" }}
+                    />
+                  ))}
+                </div>
               </div>
               <ul className="mt-4 flex flex-col gap-2">
                 {byScale.map(([s, n]) => (
-                  <li key={s} className="flex items-center gap-2 text-[15px]">
+                  <li key={s} className="flex items-center gap-2 text-[17px]">
                     <ScaleBadge scale={s} />
-                    <span className="font-mono text-[13px] text-fg3">{scaleInfo(s)?.ratio}</span>
+                    <span className="font-mono text-[15px] text-fg3">{scaleInfo(s)?.ratio}</span>
                     <span className="ml-auto font-mono">{n}</span>
                   </li>
                 ))}
@@ -156,13 +163,13 @@ export default async function InicioPage() {
               <ul className="mt-4 flex flex-col gap-3">
                 {KINDS.filter((k) => byKind.get(k.id)).map((k) => (
                   <li key={k.id}>
-                    <div className="flex justify-between text-[15px]">
+                    <div className="flex justify-between text-[17px]">
                       <span>{k.label}</span>
                       <span className="font-mono">{byKind.get(k.id)}</span>
                     </div>
-                    <div className="mt-1 h-1.5 rounded-full bg-s2">
+                    <div className="mt-1.5 h-2.5 rounded-full bg-s2">
                       <div
-                        className="h-full rounded-full bg-amb"
+                        className="bar-grow h-full rounded-full bg-amb"
                         style={{ width: `${((byKind.get(k.id) ?? 0) / owned.length) * 100}%` }}
                       />
                     </div>
@@ -179,7 +186,7 @@ export default async function InicioPage() {
             <Card className="p-5">
               <SectionTitle>Digital / analógico</SectionTitle>
               <Donut pct={Math.round((digital / owned.length) * 100)} />
-              <ul className="mt-3 flex flex-col gap-1.5 text-[15px]">
+              <ul className="mt-3 flex flex-col gap-1.5 text-[17px]">
                 <li className="flex justify-between">
                   <span className="flex items-center gap-2">
                     <i className="h-2.5 w-2.5 rounded-sm bg-amb" />
@@ -206,7 +213,7 @@ export default async function InicioPage() {
             <Card className="p-5">
               <SectionTitle
                 aside={
-                  <Link href="/coleccion" className="text-[15px] text-ambtx hover:underline">
+                  <Link href="/coleccion" className="text-[17px] text-ambtx hover:underline">
                     Ver colección
                   </Link>
                 }
@@ -215,15 +222,15 @@ export default async function InicioPage() {
               </SectionTitle>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {latest.map((i) => (
-                  <Link key={i.id} href={`/coleccion/${i.id}`} className="group">
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-ln">
+                  <Link key={i.id} href={`/coleccion/${i.id}`} className="group zoom-on-hover rounded-lg">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-ln transition-[border-color] duration-200 group-hover:border-ln2">
                       <PhotoBox src={covers[i.id]} alt={i.name} kind={i.kind} />
                     </div>
-                    <p className="mt-2 truncate text-[15px] font-semibold group-hover:text-ambtx">{i.name}</p>
+                    <p className="mt-2 truncate text-[17px] font-semibold group-hover:text-ambtx">{i.name}</p>
                     {/* The badge sat on the photo before, where its tinted colours got lost. */}
                     <div className="mt-1 flex min-w-0 items-center gap-1.5">
                       <ScaleBadge scale={i.scale} />
-                      <p className="truncate font-mono text-[13px] text-fg3">
+                      <p className="truncate font-mono text-[15px] text-fg3">
                         {[i.manufacturer, i.catalog_ref].filter(Boolean).join(" ")}
                       </p>
                     </div>
@@ -236,7 +243,7 @@ export default async function InicioPage() {
               <Card className="p-5">
                 <SectionTitle>Historial reciente</SectionTitle>
                 {events.length === 0 ? (
-                  <p className="mt-3 text-[15px] text-fg3">
+                  <p className="mt-3 text-[17px] text-fg3">
                     Aún no hay mantenimientos apuntados. Se añaden desde la ficha de cada pieza.
                   </p>
                 ) : (
@@ -244,8 +251,8 @@ export default async function InicioPage() {
                     {events.map((e) => (
                       <li key={e.id}>
                         <Link href={`/coleccion/${e.item_id}`} className="block hover:text-ambtx">
-                          <p className="text-[15px] font-semibold">{e.title}</p>
-                          <p className="text-[14px] text-fg3">
+                          <p className="text-[17px] font-semibold">{e.title}</p>
+                          <p className="text-[16px] text-fg3">
                             {labelOf(EVENT_KINDS, e.kind)} · {e.items?.name} · {shortDate(e.happened_on)}
                           </p>
                         </Link>
@@ -258,7 +265,7 @@ export default async function InicioPage() {
                 <Card className="p-5">
                   <SectionTitle
                     aside={
-                      <Link href="/deseos" className="text-[15px] text-ambtx hover:underline">
+                      <Link href="/deseos" className="text-[17px] text-ambtx hover:underline">
                         Ver todas
                       </Link>
                     }
@@ -269,8 +276,8 @@ export default async function InicioPage() {
                     {(reservedWishes ?? []).map((w) => (
                       <li key={w.id}>
                         <Link href="/deseos" className="block hover:text-ambtx">
-                          <p className="text-[15px] font-semibold">{w.name}</p>
-                          <p className="font-mono text-[13px] text-fg3">
+                          <p className="text-[17px] font-semibold">{w.name}</p>
+                          <p className="font-mono text-[15px] text-fg3">
                             {[w.manufacturer, w.catalog_ref].filter(Boolean).join(" ")}
                             {w.expected_date ? ` · llega ${shortDate(w.expected_date)}` : ""}
                           </p>
@@ -280,8 +287,8 @@ export default async function InicioPage() {
                     {preorders.slice(0, 4).map((p) => (
                       <li key={p.id}>
                         <Link href={`/coleccion/${p.id}`} className="block hover:text-ambtx">
-                          <p className="text-[15px] font-semibold">{p.name}</p>
-                          <p className="font-mono text-[13px] text-fg3">
+                          <p className="text-[17px] font-semibold">{p.name}</p>
+                          <p className="font-mono text-[15px] text-fg3">
                             {p.manufacturer} {p.catalog_ref}
                           </p>
                         </Link>
@@ -318,7 +325,7 @@ function QuickAction({
   return (
     <Link
       href={href}
-      className={`press flex items-center gap-4 rounded-xl border p-4 ${
+      className={`press lift card-surface flex items-center gap-4 rounded-2xl border p-4 sm:p-5 ${
         primary ? "border-amb/60 bg-amb2 hover:border-amb" : "border-ln bg-s1 hover:border-ln2"
       }`}
     >
@@ -328,19 +335,19 @@ function QuickAction({
         <Icon className="h-6 w-6" strokeWidth={1.75} />
       </span>
       <span className="min-w-0">
-        <span className="flex items-center gap-2 text-[17px] font-semibold">{title}</span>
-        <span className="block text-[15px] text-fg2">{text}</span>
+        <span className="flex items-center gap-2 text-[19px] font-semibold">{title}</span>
+        <span className="block text-[17px] text-fg2">{text}</span>
       </span>
     </Link>
   );
 }
 
-function Stat({ label, value, sub, alert }: { label: string; value: string; sub: string; alert?: boolean }) {
+function Stat({ label, value, sub, alert }: { label: string; value: React.ReactNode; sub: string; alert?: boolean }) {
   return (
     <Card className="p-4 sm:p-5">
-      <p className="text-[14px] text-fg2 sm:text-[15px]">{label}</p>
-      <p className="mt-1 font-display text-[24px] font-bold tracking-tight sm:text-[32px]">{value}</p>
-      <p className={`text-[14px] ${alert ? "text-red" : "text-fg3"}`}>{sub}</p>
+      <p className="text-[16px] text-fg2 sm:text-[17px]">{label}</p>
+      <p className="mt-1 font-display text-[26px] font-bold tracking-tight sm:text-[34px]">{value}</p>
+      <p className={`text-[16px] ${alert ? "text-red" : "text-fg3"}`}>{sub}</p>
     </Card>
   );
 }
@@ -349,16 +356,21 @@ function EpochBars({ counts }: { counts: Map<string, number> }) {
   const max = Math.max(1, ...counts.values());
   return (
     <div className="mt-4 flex h-[150px] items-end gap-2">
-      {EPOCHS.map((e) => {
+      {EPOCHS.map((e, index) => {
         const n = counts.get(e) ?? 0;
         return (
           <div key={e} className="flex flex-1 flex-col items-center gap-1">
-            <span className="font-mono text-[12px] text-fg3">{n || ""}</span>
+            <span className="font-mono text-[14px] text-fg3">{n || ""}</span>
             <div
-              className="w-full rounded-t bg-amb"
-              style={{ height: `${(n / max) * 100}px`, opacity: n ? 1 : 0.15, minHeight: 3 }}
+              className="bar-rise w-full rounded-t-md bg-amb"
+              style={{
+                height: `${(n / max) * 100}px`,
+                opacity: n ? 1 : 0.15,
+                minHeight: 3,
+                ["--i" as string]: index,
+              }}
             />
-            <span className="font-mono text-[13px] text-fg2">{e}</span>
+            <span className="font-mono text-[15px] text-fg2">{e}</span>
           </div>
         );
       })}
@@ -370,7 +382,7 @@ function Donut({ pct }: { pct: number }) {
   const r = 38;
   const c = 2 * Math.PI * r;
   return (
-    <div className="relative mx-auto mt-3 h-[100px] w-[100px]">
+    <div className="relative mx-auto mt-3 h-[120px] w-[120px]">
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
         <circle cx="50" cy="50" r={r} fill="none" stroke="var(--s2)" strokeWidth="12" />
         <circle
@@ -380,10 +392,14 @@ function Donut({ pct }: { pct: number }) {
           fill="none"
           stroke="var(--amb)"
           strokeWidth="12"
-          strokeDasharray={`${(pct / 100) * c} ${c}`}
+          strokeLinecap={pct > 0 && pct < 100 ? "round" : "butt"}
+          className="ring-draw"
+          style={{ strokeDasharray: `${(pct / 100) * c} ${c}` }}
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center font-display text-xl font-bold">{pct} %</span>
+      <span className="absolute inset-0 flex items-center justify-center font-display text-[22px] font-bold">
+        <CountUp value={pct} format="pct" />
+      </span>
     </div>
   );
 }

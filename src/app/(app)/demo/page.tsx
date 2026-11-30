@@ -27,7 +27,7 @@ export default async function DemoPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-5">
       <div>
-        <p className="font-mono text-[13px] uppercase tracking-[0.08em] text-ambtx">Solo en desarrollo</p>
+        <p className="font-mono text-[15px] uppercase tracking-[0.08em] text-ambtx">Solo en desarrollo</p>
         <h1 className="mt-1 font-display text-[34px] font-bold tracking-tight">Colección de ejemplo</h1>
         <p className="mt-1 text-fg2">
           Carga {pieces.length} piezas con fotos reales de Wikimedia Commons para ver la app como quedaría con una

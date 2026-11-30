@@ -57,7 +57,7 @@ export default async function ComposicionesPage() {
             >
               <div className="flex items-baseline justify-between gap-3">
                 <p className="truncate text-[18px] font-semibold">{c.name}</p>
-                <span className="flex-none font-mono text-[13px] text-fg3">
+                <span className="flex-none font-mono text-[15px] text-fg3">
                   {c.members.length} {c.members.length === 1 ? "pieza" : "piezas"}
                 </span>
               </div>

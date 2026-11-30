@@ -45,7 +45,7 @@ export default async function UbicacionesPage({ searchParams }: PageProps<"/ubic
         </div>
         {roots.length > 0 && (
           <Link href="/ubicaciones/etiquetas" className={btn.secondary}>
-            <Printer className="h-[18px] w-[18px]" /> Imprimir etiquetas QR
+            <Printer className="h-5 w-5" /> Imprimir etiquetas QR
           </Link>
         )}
       </div>
@@ -65,9 +65,9 @@ export default async function UbicacionesPage({ searchParams }: PageProps<"/ubic
               {unassigned > 0 && (
                 <Link
                   href="/ubicaciones?l=__sin__"
-                  className={`mt-1 flex h-10 items-center justify-between rounded-lg px-3 text-[15px] ${selected === "__sin__" ? "bg-amb2 text-ambtx" : "text-fg3 hover:bg-s2"}`}
+                  className={`mt-1 flex h-10 items-center justify-between rounded-lg px-3 text-[17px] ${selected === "__sin__" ? "bg-amb2 text-ambtx" : "text-fg3 hover:bg-s2"}`}
                 >
-                  Sin ubicación <span className="font-mono text-[13px]">{unassigned}</span>
+                  Sin ubicación <span className="font-mono text-[15px]">{unassigned}</span>
                 </Link>
               )}
             </nav>
@@ -96,7 +96,7 @@ export default async function UbicacionesPage({ searchParams }: PageProps<"/ubic
                       ))}
                     </h2>
                   )}
-                  <span className="font-mono text-[14px] text-fg3">
+                  <span className="font-mono text-[16px] text-fg3">
                     {inside.length} {inside.length === 1 ? "pieza" : "piezas"} ·{" "}
                     {money(inside.reduce((s, i) => s + Number(i.estimated_value ?? i.purchase_price ?? 0), 0))}
                   </span>
@@ -117,7 +117,7 @@ export default async function UbicacionesPage({ searchParams }: PageProps<"/ubic
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{i.name}</p>
-                        <p className="truncate text-[14px] text-fg3">{i.location ?? "—"}</p>
+                        <p className="truncate text-[16px] text-fg3">{i.location ?? "—"}</p>
                       </div>
                       <ScaleBadge scale={i.scale} />
                     </Link>
@@ -142,11 +142,11 @@ function Tree({ nodes, selected, depth = 0 }: { nodes: LocationNode[]; selected:
             <Link
               href={`/ubicaciones?l=${encodeURIComponent(n.path)}`}
               aria-current={active ? "page" : undefined}
-              className={`flex h-10 items-center justify-between gap-2 rounded-lg pr-3 text-[15px] ${active ? "bg-amb2 font-semibold text-ambtx" : "text-fg2 hover:bg-s2 hover:text-fg"}`}
+              className={`flex h-10 items-center justify-between gap-2 rounded-lg pr-3 text-[17px] ${active ? "bg-amb2 font-semibold text-ambtx" : "text-fg2 hover:bg-s2 hover:text-fg"}`}
               style={{ paddingLeft: 12 + depth * 16 }}
             >
               <span className="truncate">{n.name}</span>
-              <span className="font-mono text-[13px] text-fg3">{n.count}</span>
+              <span className="font-mono text-[15px] text-fg3">{n.count}</span>
             </Link>
             {n.children.length > 0 && <Tree nodes={n.children} selected={selected} depth={depth + 1} />}
           </li>

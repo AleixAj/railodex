@@ -93,14 +93,14 @@ export default async function MantenimientoPage({ searchParams }: PageProps<"/ma
                   <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-amb bg-bg" />
                   <div className="flex items-start gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="flex flex-wrap items-center gap-2 font-mono text-[13px] text-fg3">
+                      <p className="flex flex-wrap items-center gap-2 font-mono text-[15px] text-fg3">
                         {shortDate(e.happened_on)} <Tag>{labelOf(EVENT_KINDS, e.kind)}</Tag>
                       </p>
                       <p className="mt-1 font-semibold">{e.title}</p>
-                      <Link href={`/coleccion/${e.item_id}`} className="text-[15px] text-ambtx hover:underline">
+                      <Link href={`/coleccion/${e.item_id}`} className="text-[17px] text-ambtx hover:underline">
                         {e.items?.name}
                       </Link>
-                      {e.notes && <p className="text-[15px] text-fg2">{e.notes}</p>}
+                      {e.notes && <p className="text-[17px] text-fg2">{e.notes}</p>}
                     </div>
                     {e.cost !== null && <span className="font-mono">{money(e.cost)}</span>}
                   </div>
@@ -111,18 +111,18 @@ export default async function MantenimientoPage({ searchParams }: PageProps<"/ma
         </Card>
 
         <Card className="p-5">
-          <h2 className="text-[17px] font-semibold">Para revisar</h2>
-          <p className="mt-1 text-[14px] text-fg3">Locomotoras sin limpieza ni engrase apuntados en el último año.</p>
+          <h2 className="text-[19px] font-semibold">Para revisar</h2>
+          <p className="mt-1 text-[16px] text-fg3">Locomotoras sin limpieza ni engrase apuntados en el último año.</p>
           {overdue.length === 0 ? (
             <p className="mt-3 text-grn">Todas al día.</p>
           ) : (
-            <ul className="mt-3 flex flex-col gap-2 text-[15px]">
+            <ul className="mt-3 flex flex-col gap-2 text-[17px]">
               {overdue.slice(0, 15).map((t) => (
                 <li key={t.id} className="flex justify-between gap-3">
                   <Link href={`/coleccion/${t.id}`} className="truncate hover:text-ambtx">
                     {t.name}
                   </Link>
-                  <span className="flex-none font-mono text-[13px] text-fg3">
+                  <span className="flex-none font-mono text-[15px] text-fg3">
                     {lastByItem.get(t.id) ? shortDate(lastByItem.get(t.id)!) : "nunca"}
                   </span>
                 </li>
@@ -140,7 +140,7 @@ function FilterLink({ href, active, children }: { href: string; active: boolean;
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`inline-flex h-9 items-center rounded-full border px-3 text-[14px] ${active ? "border-amb bg-amb2 text-ambtx" : "border-ln2 text-fg2 hover:text-fg"}`}
+      className={`inline-flex h-9 items-center rounded-full border px-3 text-[16px] ${active ? "border-amb bg-amb2 text-ambtx" : "border-ln2 text-fg2 hover:text-fg"}`}
     >
       {children}
     </Link>
@@ -150,7 +150,7 @@ function FilterLink({ href, active, children }: { href: string; active: boolean;
 function Mini({ label, value }: { label: string; value: string }) {
   return (
     <Card className="p-4">
-      <p className="text-[15px] text-fg2">{label}</p>
+      <p className="text-[17px] text-fg2">{label}</p>
       <p className="mt-1 font-display text-[24px] font-bold">{value}</p>
     </Card>
   );

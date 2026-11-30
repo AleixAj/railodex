@@ -65,7 +65,7 @@ export function CompositionHeader({ id, name }: { id: string; name: string }) {
         </>
       )}
       <button onClick={() => dialog.current?.showModal()} className={`${btn.danger} ml-auto`}>
-        <Trash2 className="h-[18px] w-[18px]" /> Eliminar
+        <Trash2 className="h-5 w-5" /> Eliminar
       </button>
       <dialog
         ref={dialog}
@@ -130,18 +130,18 @@ export function Train({
                   >
                     <div className="relative aspect-[16/9]">
                       <PhotoBox src={m.cover} alt={m.name} kind={m.kind} />
-                      <span className="absolute left-1.5 top-1.5 rounded bg-bg/80 px-1.5 font-mono text-[12px]">
+                      <span className="absolute left-1.5 top-1.5 rounded bg-bg/80 px-1.5 font-mono text-[14px]">
                         {i + 1}
                       </span>
                       {m.sold && (
-                        <span className="absolute right-1.5 top-1.5 rounded bg-red2 px-1.5 text-[12px] text-red">
+                        <span className="absolute right-1.5 top-1.5 rounded bg-red2 px-1.5 text-[14px] text-red">
                           Vendida
                         </span>
                       )}
                     </div>
                   </Link>
-                  <p className="mt-1.5 truncate text-[15px] font-semibold">{m.name}</p>
-                  <p className="flex items-center gap-1.5 truncate font-mono text-[12px] text-fg3">
+                  <p className="mt-1.5 truncate text-[17px] font-semibold">{m.name}</p>
+                  <p className="flex items-center gap-1.5 truncate font-mono text-[14px] text-fg3">
                     <ScaleBadge scale={m.scale} /> {m.ref}
                   </p>
                   <div className="mt-1.5 flex gap-1">
@@ -213,7 +213,7 @@ export function Train({
           ))}
         </select>
         <button className={btn.primary} disabled={!toAdd || pending}>
-          <Plus className="h-[18px] w-[18px]" /> Añadir al final
+          <Plus className="h-5 w-5" /> Añadir al final
         </button>
       </form>
     </div>

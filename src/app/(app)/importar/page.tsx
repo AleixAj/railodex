@@ -76,7 +76,7 @@ function ExportCard({
       </span>
       <span>
         <span className="block font-semibold">{title}</span>
-        <span className="text-[15px] text-fg2">{text}</span>
+        <span className="text-[17px] text-fg2">{text}</span>
       </span>
     </>
   );

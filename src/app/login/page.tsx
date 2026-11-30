@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <section className="photo-placeholder relative hidden flex-col justify-end p-12 lg:flex">
         <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent" aria-hidden />
         <div className="relative max-w-lg">
-          <p className="mb-3 font-mono text-[13px] tracking-[0.08em] text-fg3">RAILODEX · TU COLECCIÓN</p>
+          <p className="mb-3 font-mono text-[15px] tracking-[0.08em] text-fg3">RAILODEX · TU COLECCIÓN</p>
           <h1 className="font-display text-5xl font-bold leading-[1.02] tracking-tight">
             Cada locomotora, en su sitio.
           </h1>

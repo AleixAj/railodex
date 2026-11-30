@@ -29,7 +29,7 @@ export function AddPaths({ startScanning }: { startScanning: boolean }) {
           <ScanBarcode className="h-6 w-6 flex-none text-ambtx" strokeWidth={1.5} />
           <span className="min-w-0">
             <span className="block font-semibold">Escanear código de barras</span>
-            <span className="block truncate text-[14px] text-fg3">Apunta al EAN de la caja</span>
+            <span className="block truncate text-[16px] text-fg3">Apunta al EAN de la caja</span>
           </span>
         </button>
         <Soon icon={Search} title="Buscar en el catálogo" text="Escribe «Roco 73845» y se rellena solo" />
@@ -49,9 +49,9 @@ function Soon({ icon: Icon, title, text }: { icon: typeof Search; title: string;
       <Icon className="h-6 w-6 flex-none" strokeWidth={1.5} />
       <span className="min-w-0">
         <span className="flex items-center gap-2 font-semibold text-fg2">
-          {title} <span className="rounded border border-ln2 px-1 font-mono text-[11px] font-normal">pronto</span>
+          {title} <span className="rounded border border-ln2 px-1 font-mono text-[13px] font-normal">pronto</span>
         </span>
-        <span className="block truncate text-[14px]">{text}</span>
+        <span className="block truncate text-[16px]">{text}</span>
       </span>
     </div>
   );

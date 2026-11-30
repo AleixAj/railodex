@@ -42,7 +42,7 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
     <>
       {trigger === "nuevo" ? (
         <button onClick={() => dialog.current?.showModal()} className={btn.primary}>
-          <Plus className="h-[18px] w-[18px]" /> Añadir deseo
+          <Plus className="h-5 w-5" /> Añadir deseo
         </button>
       ) : (
         <button
@@ -175,7 +175,7 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
                   role="radio"
                   aria-checked={status === s}
                   onClick={() => setStatus(s)}
-                  className={`h-10 rounded-full border px-3.5 text-[15px] ${status === s ? "border-amb bg-amb2 text-ambtx" : "border-ln2 bg-s3 text-fg2"}`}
+                  className={`h-10 rounded-full border px-3.5 text-[17px] ${status === s ? "border-amb bg-amb2 text-ambtx" : "border-ln2 bg-s3 text-fg2"}`}
                 >
                   {s === "deseo" ? "La quiero" : "Reservada / preventa"}
                 </button>
@@ -244,7 +244,7 @@ export function WishActions({ wish }: { wish: Wish }) {
             })
           }
           disabled={pending}
-          className="inline-flex h-9 items-center gap-1.5 rounded-md border border-grn/40 bg-grn2 px-2.5 text-[14px] font-medium text-grn hover:brightness-110"
+          className="inline-flex h-9 items-center gap-1.5 rounded-md border border-grn/40 bg-grn2 px-2.5 text-[16px] font-medium text-grn hover:brightness-110"
           title="Pasar a la colección"
         >
           <PackageCheck className="h-4 w-4" /> <span className="hidden sm:inline">Ya la tengo</span>
@@ -259,7 +259,7 @@ export function WishActions({ wish }: { wish: Wish }) {
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
-      {error && <p className="max-w-[260px] text-right text-[13px] text-red">{error}</p>}
+      {error && <p className="max-w-[260px] text-right text-[15px] text-red">{error}</p>}
     </div>
   );
 }
@@ -280,7 +280,7 @@ export function CopyListButton({ text }: { text: string }) {
       }}
       className={btn.secondary}
     >
-      {done ? <Check className="h-[18px] w-[18px] text-grn" /> : <ClipboardCopy className="h-[18px] w-[18px]" />}
+      {done ? <Check className="h-5 w-5 text-grn" /> : <ClipboardCopy className="h-5 w-5" />}
       {done ? "Copiada" : "Copiar lista"}
     </button>
   );

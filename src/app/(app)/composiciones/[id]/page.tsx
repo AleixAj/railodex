@@ -131,9 +131,9 @@ export default async function ComposicionPage({ params }: PageProps<"/composicio
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <Card className="p-4">
-      <p className="text-[15px] text-fg2">{label}</p>
+      <p className="text-[17px] text-fg2">{label}</p>
       <p className="mt-1 font-display text-[24px] font-bold">{value}</p>
-      {sub && <p className="text-[13px] text-fg3">{sub}</p>}
+      {sub && <p className="text-[15px] text-fg3">{sub}</p>}
     </Card>
   );
 }

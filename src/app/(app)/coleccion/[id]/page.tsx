@@ -107,14 +107,14 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
       )}
       <div className="flex flex-wrap items-center gap-2">
         <Link href="/coleccion" className={btn.ghost}>
-          <ChevronLeft className="h-4 w-4" /> Colección
+          <ChevronLeft className="h-5 w-5" /> Volver a la colección
         </Link>
-        <div className="ml-auto flex flex-wrap gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap">
           <Link href={`/coleccion/${item.id}/editar`} className={btn.secondary}>
-            <Pencil className="h-[18px] w-[18px]" /> Editar
+            <Pencil className="h-5 w-5" /> Editar
           </Link>
-          <Link href={`/anadir?duplicar=${item.id}`} className={`${btn.secondary} max-sm:px-3`} title="Duplicar">
-            <Copy className="h-[18px] w-[18px]" /> <span className="max-sm:sr-only">Duplicar</span>
+          <Link href={`/anadir?duplicar=${item.id}`} className={`${btn.secondary}`} title="Duplicar">
+            <Copy className="h-5 w-5" /> <span>Duplicar</span>
           </Link>
           <CompositionPicker itemId={item.id} compositions={compositions} />
           <DeleteItemButton itemId={item.id} name={item.name} />
@@ -132,7 +132,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
           </div>
           <div>
             <h1 className="font-display text-[36px] font-bold leading-[1.05] tracking-tight">{item.name}</h1>
-            <p className="mt-1 text-[17px] text-fg2">
+            <p className="mt-1 text-[19px] text-fg2">
               {[kindLine, item.railway, item.manufacturer].filter(Boolean).join(" · ")}
             </p>
           </div>
@@ -149,14 +149,14 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
 
           <div className="grid grid-cols-2 gap-3">
             <Card className="p-4">
-              <p className="text-[15px] text-fg2">Valor estimado</p>
+              <p className="text-[17px] text-fg2">Valor estimado</p>
               <p className="mt-1 font-display text-[28px] font-bold">
                 {money(item.estimated_value ?? item.purchase_price, item.currency)}
               </p>
-              <p className="text-[14px] text-fg3">Compra {money(item.purchase_price, item.currency)}</p>
+              <p className="text-[16px] text-fg3">Compra {money(item.purchase_price, item.currency)}</p>
             </Card>
             <Card className="p-4">
-              <p className="text-[15px] text-fg2">Ficha completa</p>
+              <p className="text-[17px] text-fg2">Ficha completa</p>
               <p className="mt-1 font-display text-[28px] font-bold">{pct} %</p>
               <div className="mt-2 h-1.5 rounded-full bg-s2">
                 <div className="h-full rounded-full bg-amb" style={{ width: `${pct}%` }} />
@@ -166,7 +166,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
 
           {(item.location || item.condition) && (
             <Card className="flex items-center gap-3 px-4 py-3">
-              <MapPin className="h-[18px] w-[18px] text-fg3" />
+              <MapPin className="h-5 w-5 text-fg3" />
               <span className="flex-1">{item.location ?? "Sin ubicación"}</span>
               {item.condition && <span className="text-fg2">{labelOf(CONDITIONS, item.condition)}</span>}
             </Card>
@@ -181,16 +181,16 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
             {d.wheelArrangement && (
               <Card className="p-5">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-[15px] text-fg2">Rodaje</span>
+                  <span className="text-[17px] text-fg2">Rodaje</span>
                   {wa?.alt && (
-                    <span className="font-mono text-[13px] text-fg3">
+                    <span className="font-mono text-[15px] text-fg3">
                       {altLabel} {wa.alt}
                     </span>
                   )}
                 </div>
                 <p className="mt-1 font-mono text-[30px] font-semibold">{d.wheelArrangement}</p>
                 <WheelDiagram uic={d.wheelArrangement} />
-                <p className="mt-2 flex gap-4 text-[13px] text-fg3">
+                <p className="mt-2 flex gap-4 text-[15px] text-fg3">
                   <span className="flex items-center gap-1.5">
                     <i className="h-2.5 w-2.5 rounded-full bg-amb" />
                     Eje motor
@@ -203,7 +203,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
               </Card>
             )}
             <Card className="p-5">
-              <p className="text-[15px] text-fg2">Medidas y rodadura</p>
+              <p className="text-[17px] text-fg2">Medidas y rodadura</p>
               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
                 <Spec label="Longitud" value={d.lengthMm ? `${d.lengthMm} mm` : undefined} />
                 <Spec
@@ -237,13 +237,13 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
             </Card>
             <Card className="p-5">
               <div className="flex items-center justify-between">
-                <span className="text-[15px] text-fg2">Sistema</span>
+                <span className="text-[17px] text-fg2">Sistema</span>
                 {item.system === "digital" && d.protocol && <Tag tone="amb">{d.protocol}</Tag>}
               </div>
               {item.system === "digital" ? (
                 <>
                   <p className="mt-1 text-[20px] font-semibold">{d.decoder ?? "Decoder sin indicar"}</p>
-                  <dl className="mt-3 flex flex-col gap-1.5 text-[15px]">
+                  <dl className="mt-3 flex flex-col gap-1.5 text-[17px]">
                     <Row
                       label="Origen"
                       value={
@@ -264,7 +264,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
                   <p className="mt-1 text-[20px] font-semibold">
                     Analógico · {d.current === "ac" ? "alterna (3 carriles)" : "continua (2 carriles)"}
                   </p>
-                  <dl className="mt-3 flex flex-col gap-1.5 text-[15px]">
+                  <dl className="mt-3 flex flex-col gap-1.5 text-[17px]">
                     <Row
                       label="Preparada para digital"
                       value={d.digitalReady ? `Sí${d.interface ? ` · ${d.interface}` : ""}` : "No"}
@@ -281,7 +281,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
               {duplicate && (
                 <Link
                   href={`/coleccion/${duplicate.id}`}
-                  className="mt-3 flex items-start gap-2 rounded-lg border border-red/40 bg-red2 p-2.5 text-[14px] text-red"
+                  className="mt-3 flex items-start gap-2 rounded-lg border border-red/40 bg-red2 p-2.5 text-[16px] text-red"
                 >
                   <TriangleAlert className="mt-0.5 h-4 w-4 flex-none" />
                   La dirección {item.dcc_address} también la usa {duplicate.name}
@@ -293,7 +293,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
           {item.system === "digital" && d.functions && d.functions.length > 0 && (
             <Card className="p-5">
               <SectionTitle
-                aside={<span className="font-mono text-[13px] text-fg3">{d.functions.length} funciones</span>}
+                aside={<span className="font-mono text-[15px] text-fg3">{d.functions.length} funciones</span>}
               >
                 Funciones del decoder
               </SectionTitle>
@@ -301,7 +301,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
                 {d.functions.map((f) => (
                   <div key={f.key} className="flex items-start gap-2.5 rounded-lg border border-ln bg-s3 px-3 py-2.5">
                     <span className="font-mono font-semibold text-ambtx">{f.key}</span>
-                    <span className="text-[15px] leading-snug">{f.label}</span>
+                    <span className="text-[17px] leading-snug">{f.label}</span>
                   </div>
                 ))}
               </div>
@@ -313,7 +313,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
       <div className="grid gap-3 lg:grid-cols-3">
         <Card className="p-5">
           <SectionTitle>Identificación</SectionTitle>
-          <dl className="mt-3 flex flex-col gap-2 text-[15px]">
+          <dl className="mt-3 flex flex-col gap-2 text-[17px]">
             <Row label="Fabricante" value={item.manufacturer} />
             <Row label="Referencia" value={item.catalog_ref ?? undefined} mono />
             <Row label="Año del modelo" value={d.modelYear?.toString()} />
@@ -323,7 +323,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
         </Card>
         <Card className="p-5">
           <SectionTitle>El tren real</SectionTitle>
-          <dl className="mt-3 flex flex-col gap-2 text-[15px]">
+          <dl className="mt-3 flex flex-col gap-2 text-[17px]">
             <Row label="Compañía" value={item.railway ?? undefined} />
             <Row label="Matrícula" value={item.road_number ?? undefined} mono />
             <Row label="Época NEM" value={item.epoch ?? undefined} />
@@ -334,7 +334,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
         </Card>
         <Card className="p-5">
           <SectionTitle>Compra</SectionTitle>
-          <dl className="mt-3 flex flex-col gap-2 text-[15px]">
+          <dl className="mt-3 flex flex-col gap-2 text-[17px]">
             <Row
               label="Precio"
               value={item.purchase_price !== null ? money(item.purchase_price, item.currency) : undefined}
@@ -354,14 +354,14 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
       <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr]">
         <Card className="p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[17px] font-semibold">Historial</h2>
+            <h2 className="text-[19px] font-semibold">Historial</h2>
             <div className="flex items-center gap-3">
-              {eventsTotal > 0 && <span className="font-mono text-[13px] text-fg3">Total {money(eventsTotal)}</span>}
+              {eventsTotal > 0 && <span className="font-mono text-[15px] text-fg3">Total {money(eventsTotal)}</span>}
               <AddEventForm itemId={item.id} />
             </div>
           </div>
           {events.length === 0 ? (
-            <p className="mt-3 text-[15px] text-fg3">
+            <p className="mt-3 text-[17px] text-fg3">
               Apunta aquí limpiezas, engrases, reparaciones o la digitalización.
             </p>
           ) : (
@@ -371,11 +371,11 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
                   <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-amb bg-bg" />
                   <div className="flex items-start gap-2">
                     <div className="flex-1">
-                      <p className="flex flex-wrap items-center gap-2 font-mono text-[13px] text-fg3">
+                      <p className="flex flex-wrap items-center gap-2 font-mono text-[15px] text-fg3">
                         {shortDate(e.happened_on)} <Tag>{labelOf(EVENT_KINDS, e.kind)}</Tag>
                       </p>
                       <p className="mt-1 font-semibold">{e.title}</p>
-                      {e.notes && <p className="text-[15px] text-fg2">{e.notes}</p>}
+                      {e.notes && <p className="text-[17px] text-fg2">{e.notes}</p>}
                     </div>
                     {e.cost !== null && <span className="font-mono">{money(e.cost)}</span>}
                     <DeleteEventButton itemId={item.id} eventId={e.id} />
@@ -387,7 +387,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
         </Card>
         <Card className="p-5">
           <SectionTitle>Notas</SectionTitle>
-          <p className="mt-3 whitespace-pre-line text-[15px] text-fg2">{item.notes || "Sin notas."}</p>
+          <p className="mt-3 whitespace-pre-line text-[17px] text-fg2">{item.notes || "Sin notas."}</p>
           {item.tags.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-1.5">
               {item.tags.map((t) => (
@@ -404,8 +404,8 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
 function Mono({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="px-4 py-3">
-      <p className="font-mono text-[12px] uppercase tracking-[0.06em] text-fg3">{label}</p>
-      <p className={`mt-0.5 font-mono text-[17px] ${accent ? "text-ambtx" : ""}`}>{value}</p>
+      <p className="text-[16px] text-fg3">{label}</p>
+      <p className={`mt-0.5 font-mono text-[19px] ${accent ? "text-ambtx" : ""}`}>{value}</p>
     </div>
   );
 }
@@ -413,7 +413,7 @@ function Mono({ label, value, accent }: { label: string; value: string; accent?:
 function Spec({ label, value }: { label: string; value?: string }) {
   return (
     <div>
-      <dt className="text-[13px] text-fg3">{label}</dt>
+      <dt className="text-[15px] text-fg3">{label}</dt>
       <dd className="font-mono">{value || "—"}</dd>
     </div>
   );
