@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-11-30T13:58:20.054Z",
+        "reason": "Claude: reminder email HTML; email clients don't load web fonts, so a system font is the safe choice"
+      }
+    ]
+  }
+}
