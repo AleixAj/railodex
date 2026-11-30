@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import type { TextSize } from "@/lib/text-size";
 
 const SIZES: { id: TextSize; label: string; sample: string }[] = [
+  { id: "pequena", label: "Pequeña", sample: "text-[15px]" },
   { id: "normal", label: "Normal", sample: "text-[18px]" },
   { id: "grande", label: "Grande", sample: "text-[22px]" },
   { id: "muy-grande", label: "Muy grande", sample: "text-[26px]" },
@@ -25,7 +26,7 @@ export function TextSizePicker({ initial }: { initial: TextSize }) {
   );
 
   return (
-    <div role="radiogroup" aria-label="Tamaño de letra" className="grid gap-3 sm:grid-cols-3">
+    <div role="radiogroup" aria-label="Tamaño de letra" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {SIZES.map((s) => {
         const on = size === s.id;
         return (

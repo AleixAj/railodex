@@ -103,6 +103,9 @@ body {
 
 /* "Tamaño de letra" in Ajustes. zoom scales text, icons, buttons and gaps together,
    so nothing ends up big text in a small box. */
+html[data-text="pequena"] {
+  --zoom: 0.9;
+}
 html[data-text="grande"] {
   --zoom: 1.12;
 }

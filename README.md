@@ -22,20 +22,20 @@ Web app for cataloguing model railway collections: locomotives, coaches and wago
 
 ## Screens
 
-| Screen              | What it does                                                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Inicio              | Summary: pieces, value, breakdown by scale/type/epoch, latest additions, history, pre-orders                                          |
-| Colección           | Grid, list and table, with search, filters and sorting                                                                                |
-| Ficha               | Photos, wheel arrangement drawing, decoder and functions, history, documents, "add to composition"                                    |
-| Añadir / Editar     | Step-by-step wizard whose fields change with the type, traction and digital/analogue choice; barcode scanner                          |
-| Composiciones       | Build trains, reorder them, totals and warnings when things don't match                                                               |
-| Deseos y preventas  | Wish list with priority, pre-orders with deposit and date, "Ya la tengo" moves it into the collection                                 |
-| Mantenimiento       | All the history together, spending, and locos without a service in a year                                                             |
-| Ubicaciones         | Tree of shelves and display cases, printable QR labels                                                                                |
-| Digital             | DCC addresses (duplicates in red), decoders, locos ready to digitise                                                                  |
-| Estadísticas        | Value vs. invested, spending per year, by maker and by railway                                                                        |
-| Importar / exportar | Import CSV with preview, export to CSV (status and tags included), JSON backup, printable insurance report                            |
-| Ajustes             | Name, text size (normal, large, very large), theme, password (also reset by email from the login page), plans and the 100-piece limit |
+| Screen              | What it does                                                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Inicio              | Summary: pieces, value, breakdown by scale/type/epoch, latest additions, history, pre-orders                                                 |
+| Colección           | Grid, list and table, with search, filters and sorting                                                                                       |
+| Ficha               | Photos, wheel arrangement drawing, decoder and functions, history, documents, "add to composition"                                           |
+| Añadir / Editar     | Step-by-step wizard whose fields change with the type, traction and digital/analogue choice; barcode scanner                                 |
+| Composiciones       | Build trains, reorder them, totals and warnings when things don't match                                                                      |
+| Deseos y preventas  | Wish list with priority, pre-orders with deposit and date, "Ya la tengo" moves it into the collection                                        |
+| Mantenimiento       | All the history together, spending, and locos without a service in a year                                                                    |
+| Ubicaciones         | Tree of shelves and display cases, printable QR labels                                                                                       |
+| Digital             | DCC addresses (duplicates in red), decoders, locos ready to digitise                                                                         |
+| Estadísticas        | Value vs. invested, spending per year, by maker and by railway                                                                               |
+| Importar / exportar | Import CSV with preview, export to CSV (status and tags included), JSON backup, printable insurance report                                   |
+| Ajustes             | Name, text size (small, normal, large, very large), theme, password (also reset by email from the login page), plans and the 100-piece limit |
 
 ## Structure
 
