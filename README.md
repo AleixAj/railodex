@@ -1,119 +1,225 @@
-# Railodex
+<p align="center">
+  <img src="public/logo.png" alt="Railodex" width="112">
+</p>
 
-Web app for cataloguing model railway collections: locomotives, coaches and wagons in full detail. The web comes first (Next.js); the mobile app (Expo) comes later, sharing the same database. Data, login and photos live in Supabase.
+<h1 align="center">RAILODEX</h1>
 
-## Setup
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=fff" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=111" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=fff" alt="TypeScript 5">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=fff" alt="Tailwind CSS 4">
+  <img src="https://img.shields.io/badge/Supabase-Postgres_+_Auth-3ecf8e?logo=supabase&logoColor=fff" alt="Supabase">
+  <img src="https://img.shields.io/badge/Cloudflare-Workers-f38020?logo=cloudflare&logoColor=fff" alt="Cloudflare Workers">
+</p>
 
-1. Create a free project at [supabase.com](https://supabase.com).
-2. In the project's **SQL Editor**, run these files in order (it creates the tables, permissions and photo storage):
-   - `supabase/migrations/20261125025818_init_coleccion.sql`
-   - `supabase/migrations/20261125110913_composiciones_y_deseos.sql`
-   - `supabase/migrations/20261126120000_limites_en_la_base.sql` (the database also enforces the 100-piece limit, 8 photos per piece and text sizes, so nobody can skip them by calling the API directly)
-   - `supabase/migrations/20261130120000_prestamos_documentos_compartir.sql` (loans, documents, the share link, reminder settings and deleting your own account)
-   - `supabase/migrations/20261130180000_catalogo_comun.sql` (the shared catalogue of models that fills itself from saved pieces)
-   - `supabase/migrations/20261130210000_revision_seguridad.sql` (shared links only open the photos they show; the catalogue stops copying each piece's own name)
-   - `supabase/migrations/20261201090000_demo_publica.sql` (public demo: no uploads, sharing or catalogue learning for demo visitors; deletes their accounts after a day). It also needs **Authentication → Sign In / Providers → Allow anonymous sign-ins** turned on.
-3. In **Project Settings → API Keys**, copy the project URL and the _publishable_ key into `.env.local` (use `.env.example` as the template).
-4. In **Authentication → URL Configuration**, add `http://localhost:3000/auth/**` to _Redirect URLs_ (it covers the confirmation email and the "forgot password" link).
-5. Start it up:
+<p align="center">
+  <a href="https://railodex.aleixaj.com"><strong>railodex.aleixaj.com</strong></a> ·
+  <a href="https://railodex.aleixaj.com/login">Ver la demo sin cuenta</a>
+</p>
+
+App web para catalogar colecciones de **modelismo ferroviario**: locomotoras, automotores, coches de viajeros, vagones y accesorios, con todo el detalle que le importa a un coleccionista (referencia, escala, época, rodaje, decoder y funciones, compra, estado, mantenimiento y dónde está guardada cada pieza).
+
+Está pensada sobre todo para **personas mayores**, que son buena parte de los aficionados: letra grande que se puede agrandar más, alto contraste, botones grandes, textos sin jerga y ayudas «¿Qué es esto?» en los campos difíciles. Es una app real y publicada, con base de datos, login, fotos, demo pública y decisiones técnicas documentadas.
+
+## Alcance del proyecto
+
+- **Colección** en cuadrícula, lista o tabla, con búsqueda, filtros (escala, tipo, compañía, época, sistema, fabricante, situación) y orden.
+- **Ficha de cada pieza:** galería de fotos, datos del modelo y del tren real, sistema analógico o digital con dirección DCC, decoder y tabla de funciones, compra y valor, historial de mantenimiento, préstamos, documentos (PDF o fotos) y una **ficha imprimible** de una hoja.
+- **Añadir pieza** con un asistente por pasos y vista previa en directo. Al escribir fabricante y referencia busca en el **catálogo común** de Railodex y rellena el formulario al momento. Si el modelo no está, se le puede preguntar a la IA (Gemini, opcional).
+- **Composiciones:** montar trenes con piezas de la colección, ordenarlas y ver avisos si se mezclan épocas o escalas.
+- **Deseos y preventas:** lista de deseos con prioridad y precio objetivo, y preventas con señal y fecha prevista. «Ya la tengo» la pasa a la colección.
+- **Mantenimiento:** todo el historial junto, el gasto y las locomotoras que llevan más de un año sin revisar.
+- **Ubicaciones:** árbol de vitrinas y estanterías con **etiquetas QR** imprimibles que llevan a la pieza.
+- **Digital:** direcciones DCC (las repetidas en rojo), decoders y locomotoras preparadas para digitalizar.
+- **Estadísticas:** valor frente a lo invertido, gasto por año, por fabricante y por compañía.
+- **Importar y exportar:** CSV con vista previa, exportación a CSV, copia de seguridad en JSON e informe para el seguro.
+- **Préstamos:** a quién se ha dejado una pieza y cuándo tiene que volver, con aviso si se pasa la fecha.
+- **Enseñar la colección:** un enlace de solo lectura para el club o la familia, sin login, que no muestra dónde se guardan las piezas, las notas ni lo que se pagó.
+- **Avisos en Inicio** (préstamos vencidos, preventas que llegan, locomotoras sin revisar) y, opcionalmente, por email.
+- **Instalable en el móvil** como una app más (PWA), sin pasar por la tienda.
+- **Demo pública sin cuenta** con una colección de ejemplo ([ver sección](#demo-sin-cuenta)).
+- **Ajustes:** nombre, tamaño de letra, tema claro u oscuro, contraseña, planes y borrar la cuenta con todos sus datos.
+
+## Demo sin cuenta
+
+En la pantalla de entrada, **«Ver la demo sin cuenta»** abre la app ya llena: 21 piezas con fotos reales, historial de mantenimiento, un préstamo vencido, deseos, preventas y tres composiciones.
+
+- **Cada visitante tiene su propia demo.** Es una cuenta anónima de Supabase, así que puede añadir, editar y borrar sin estropearle nada a nadie.
+- **Se borra sola.** Al pulsar «Salir» la cuenta se elimina en el momento, y las que se quedan abiertas las borra cada hora un trabajo de `pg_cron` cuando tienen más de un día.
+- **Límites de la demo**, aplicados en la base de datos y no solo en la interfaz: no puede subir archivos (el almacenamiento no se llena con ficheros que nadie borraría), no puede crear el enlace para compartir, no usa la IA (su cupo gratuito es de todos) y el catálogo común no aprende de ella.
+- **Las fotos de ejemplo** son archivos estáticos compartidos (`public/demo/`), no copias en el almacenamiento para cada visitante.
+
+## Catálogo común
+
+Railodex no depende de ninguna API externa de modelos: construye su propio catálogo con lo que guardan sus usuarios.
+
+- Cada pieza nueva enseña al catálogo **solo los datos del modelo** (fabricante, referencia, escala, época, compañía, matrícula, rodaje, decoder…). Nunca el nombre que le pone cada uno, el precio, las notas, dónde la guarda ni quién es.
+- Se busca por fabricante y referencia normalizados («Roco 73845», «roco-73845»…), al instante y gratis.
+- La primera respuesta para cada campo se queda; las siguientes solo rellenan los huecos.
+- Lo hace un _trigger_ de Postgres que nunca bloquea el guardado: si el catálogo falla, la pieza se guarda igual.
+
+## Seguridad y privacidad
+
+- **Cada usuario solo ve y toca sus propias filas** gracias a Row Level Security en todas las tablas. Fotos, préstamos, documentos y composiciones comprueban además que la pieza a la que apuntan es suya.
+- **Límites en la propia base de datos:** 100 piezas en el plan gratis, 8 fotos por pieza, 10 documentos y tamaño máximo de los textos. Así nadie se los salta llamando a la API directamente con la clave pública.
+- **Fotos privadas** en un bucket por usuario, servidas por la app tras comprobar la sesión. El enlace compartido solo abre las fotos exactas que enseña, y nunca las de piezas vendidas.
+- **Borrar la cuenta** elimina las filas, las fotos y los documentos de verdad, no solo los esconde.
+- **Cabeceras de seguridad** (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`) y sesión validada en el servidor en cada petición.
+
+## Accesibilidad
+
+- Tipografía **Atkinson Hyperlegible**, diseñada para personas con baja visión, a 17 px de base y con cuatro tamaños elegibles en Ajustes.
+- Contraste alto en los temas claro y oscuro, y botones grandes (los principales, de 48 px de alto).
+- Textos en lenguaje llano, ayudas «¿Qué es esto?» en los términos técnicos y mensajes de error que dicen qué hacer.
+- Animaciones suaves que se desactivan si el sistema pide **reducir movimiento**.
+
+## Rendimiento
+
+- Las fotos se guardan dos veces (hasta 1600 px para la ficha y una miniatura de 800 px para las listas), en WebP, y se sirven con una URL fija para que el navegador las guarde para siempre.
+- Una página es una sola ronda de consultas: las fotos vienen dentro de la misma consulta que las piezas.
+- La comprobación de sesión se comparte entre el layout y la página (`cache()` en `requireUser`).
+- El Worker comprimido ocupa unos 2,8 MB de los 3 MB del plan gratuito de Cloudflare.
+
+## Stack técnico
+
+| Capa               | Elección                           | Motivo                                                                                                               |
+| ------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Framework          | Next.js 16 (App Router)            | Server Components y Server Actions: casi toda la lógica corre en el servidor y el navegador descarga poco.           |
+| UI                 | React 19                           | `useActionState` y transiciones para formularios sin librerías extra.                                                |
+| Lenguaje           | TypeScript 5                       | Modelos de datos compartidos entre formularios, acciones y consultas.                                                |
+| Estilos            | Tailwind CSS 4 + tokens            | Un sistema de colores con temas claro y oscuro definido en CSS.                                                      |
+| Datos y login      | Supabase (Postgres, Auth, Storage) | Base de datos con RLS, login por email, cuentas anónimas para la demo y almacenamiento privado, en el plan gratuito. |
+| Tareas programadas | `pg_cron`                          | La limpieza de demos vive en la base de datos, sin un servidor aparte.                                               |
+| IA (opcional)      | Gemini (Google AI Studio)          | Plan gratuito, con varios modelos de respaldo si uno está saturado.                                                  |
+| Iconos             | Lucide + iconos propios            | El coche de viajeros está dibujado a mano en la misma rejilla que Lucide.                                            |
+| Despliegue         | Cloudflare Workers con OpenNext    | Gratis, rápido en todo el mundo y con dominio propio.                                                                |
+
+## Arquitectura
+
+```txt
+Navegador
+   │  formularios y enlaces (Server Actions, sin API REST propia)
+   ▼
+Next.js en Cloudflare Workers
+   ├─ src/proxy.ts           refresca la sesión y manda al login lo privado
+   ├─ Server Components      leen con el cliente de Supabase del usuario
+   └─ Server Actions         validan y escriben (buildItemRow, límites, mensajes)
+   │
+   ▼
+Supabase
+   ├─ Postgres + RLS         cada fila con user_id; políticas por tabla
+   ├─ triggers               límites del plan, catálogo común
+   ├─ pg_cron                borra las demos de más de un día
+   └─ Storage privado        item-photos, item-docs (<usuario>/<pieza>/<archivo>)
+```
+
+Las consultas se hacen siempre con la sesión del propio usuario, nunca con una clave de administrador, así que una fuga en la app no puede saltarse RLS. Las únicas funciones `security definer` (ver la colección compartida, el catálogo común y borrar la propia cuenta) están acotadas y documentadas en sus migraciones.
+
+## Estructura del proyecto
+
+```txt
+src/
+├── app/
+│   ├── login/              entrada, registro, recuperar contraseña y demo
+│   ├── auth/               vuelta de los emails de confirmación y recuperación
+│   ├── (app)/              todo lo que pide sesión, una carpeta por pantalla
+│   ├── ver/[token]/        colección compartida de solo lectura
+│   ├── foto/, documento/   sirven fotos y documentos privados comprobando la sesión
+│   └── creditos/           autores y licencias de las fotos
+├── components/
+│   ├── item-wizard/        asistente para añadir y editar piezas
+│   ├── shell/              barra lateral y barra superior
+│   └── ui.tsx              piezas compartidas (botones, tarjetas, insignias)
+└── lib/
+    ├── catalog.ts          listas de opciones (escalas, épocas, rodajes…)
+    ├── item-row.ts         valida el formulario y lo convierte en una fila
+    ├── demo/               datos de la colección de ejemplo y su carga
+    └── supabase/           clientes para navegador, servidor y proxy
+supabase/migrations/        esquema, RLS, límites, catálogo y demo
+public/demo/, public/login/ fotos de ejemplo y del mosaico de entrada
+design/                     maquetas de diseño y el logo original
+```
+
+## Puesta en marcha local
+
+1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
+2. En el **SQL Editor**, ejecuta en orden los archivos de `supabase/migrations/`:
+   - `20261125025818_init_coleccion.sql`: piezas, fotos e historial.
+   - `20261125110913_composiciones_y_deseos.sql`: composiciones y lista de deseos.
+   - `20261126120000_limites_en_la_base.sql`: límites del plan, de fotos y de textos.
+   - `20261130120000_prestamos_documentos_compartir.sql`: préstamos, documentos, enlace para compartir, avisos y borrar la cuenta.
+   - `20261130180000_catalogo_comun.sql`: catálogo común.
+   - `20261130210000_revision_seguridad.sql`: el enlace compartido solo abre sus fotos y el catálogo no guarda nombres.
+   - `20261201090000_demo_publica.sql`: límites de la demo y limpieza diaria.
+3. En **Authentication → Sign In / Providers**, activa **Allow anonymous sign-ins** (lo necesita la demo).
+4. En **Authentication → URL Configuration**, añade `http://localhost:3000/auth/**` a _Redirect URLs_.
+5. Copia `.env.example` a `.env.local` y rellena la URL del proyecto y la clave _publishable_ (Project Settings → API Keys).
+6. Arranca:
 
    ```bash
    npm install
    npm run dev
    ```
 
-   and open http://localhost:3000.
-
-## Screens
-
-| Screen              | What it does                                                                                                                                               |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Inicio              | Reminders (late loans, pre-orders arriving, locos without a service), pieces, value, breakdowns, latest additions, history, pre-orders                     |
-| Colección           | Grid, list and table, with search, filters and sorting                                                                                                     |
-| Ficha               | Photos, wheel arrangement, decoder and functions, loans, documents (PDF/photos), history, printable one-page sheet, "add to composition"                   |
-| Añadir / Editar     | Search Railodex's shared catalogue by maker and reference (fills the form instantly); "¿Qué es?" help on tricky fields; AI fallback with Gemini (optional) |
-| Composiciones       | Build trains, reorder them, totals and warnings when things don't match                                                                                    |
-| Deseos y preventas  | Wish list with priority, pre-orders with deposit and date, "Ya la tengo" moves it into the collection                                                      |
-| Mantenimiento       | All the history together, spending, and locos without a service in a year                                                                                  |
-| Ubicaciones         | Tree of shelves and display cases, printable QR labels                                                                                                     |
-| Digital             | DCC addresses (duplicates in red), decoders, locos ready to digitise                                                                                       |
-| Estadísticas        | Value vs. invested, spending per year, by maker and by railway                                                                                             |
-| Importar / exportar | Import CSV with preview, export to CSV (status and tags included), JSON backup, printable insurance report                                                 |
-| Ajustes             | Name, text size, theme, install on the phone, read-only share link, email reminders, password, plans, delete the account                                   |
-
-## Structure
-
-```
-src/
-  app/
-    login/              sign in and sign up
-    auth/callback/      landing page for the confirmation email
-    (app)/              everything behind login, one folder per screen
-  components/
-    item-wizard/        add/edit wizard: steps, fields, preview, photo upload
-    shell/              sidebar and top bar
-    ui.tsx              small shared pieces (buttons, badges, cards)
-  lib/
-    catalog.ts          every list of options (makers, scales, wheel arrangements...)
-    supabase/           Supabase clients for browser, server and proxy
-    csv.ts, import-row.ts, locations.ts, plan.ts ...
-supabase/migrations/    database schema with per-user security (RLS)
-design/                 Claude Design mockups (visual reference)
-docs/                   the prompt used for the design
-```
-
-## Example collection (development only)
-
-To see the app with a realistic collection:
-
-1. `python scripts/demo-photos.py` downloads real, freely licensed photos of each train and accessory from Wikimedia Commons and crops them around the train. Extra gallery photos are saved as `<slug>-2.jpg`. They go to `public/demo/`, which isn't committed. The pieces themselves are written by `python scripts/demo-pieces.py`; edit that file to add or change one.
-2. Open `/demo` (or Ajustes → Colección de ejemplo) and press **Cargar colección de ejemplo**. It also adds a few wishes and pre-orders from `wishes.json` , example trains from `compositions.json` and a maintenance history from `events.json` (real models; deposits and dates are made up). **Quitar la colección de ejemplo** clears it again, for example after changing the photos.
-
-The page doesn't exist in production. Each photo's author and licence are in `src/app/(app)/demo/pieces.json` and get copied into the piece's notes (the CC licences ask for credit). Catalogue numbers, running numbers, lengths and epochs come from the makers' or dealers' product pages; prices, dates and locations are made up. Model details nobody could confirm (length, interface) are left empty rather than guessed.
+   y abre http://localhost:3000. Para probar la demo sin cerrar tu sesión, abre http://127.0.0.1:3000, que tiene sus propias cookies.
 
 ## Scripts
 
-| Command          | What it does                                    |
-| ---------------- | ----------------------------------------------- |
-| `npm run dev`    | Local server at http://localhost:3000           |
-| `npm run build`  | Production build                                |
-| `npm run check`  | Types, lint and formatting, run before a commit |
-| `npm run format` | Formats every file with Prettier                |
+```bash
+npm run dev       # servidor de desarrollo en http://localhost:3000
+npm run build     # build de producción de Next.js
+npm run check     # tipos, lint y formato (antes de cada commit)
+npm run format    # formatea todo con Prettier
+npm run preview   # build para Cloudflare y lo sirve en local igual que en producción
+npm run deploy    # build y publicación en Cloudflare desde tu ordenador
+```
 
-## Going online
+## Producción
 
-It runs on **Cloudflare Workers** through the OpenNext adapter (`wrangler.jsonc`, `open-next.config.ts`). `npm run preview` builds it and serves it locally exactly as Cloudflare would (put the variables in `.dev.vars`, same format as `.env.local`); `npm run deploy` publishes it from your computer.
+- Web: [`https://railodex.aleixaj.com`](https://railodex.aleixaj.com), en **Cloudflare Workers** con el adaptador OpenNext (`wrangler.jsonc`, `open-next.config.ts`).
+- Cada push a `main` se compila y publica solo (Workers → Builds):
+  - Build: `npx opennextjs-cloudflare build`
+  - Deploy: `npx opennextjs-cloudflare deploy`
+  - Ramas que no son producción: `npx opennextjs-cloudflare upload`
+- **Variables de build** (quedan dentro del build): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y, opcionalmente, `NEXT_PUBLIC_SITE_URL`.
+- **Secretos del Worker** (Settings → Variables and Secrets): `GEMINI_API_KEY` y los del email.
+- En Supabase, la _Site URL_ apunta al dominio público y `https://railodex.aleixaj.com/auth/**` está entre las _Redirect URLs_.
 
-To deploy from GitHub (Workers → Create → Import a repository):
+Extras opcionales, cada uno se activa con sus variables (ver `.env.example`):
 
-- Build command: `npx opennextjs-cloudflare build`
-- Deploy command: `npx opennextjs-cloudflare deploy`
-- Non-production branch deploy command: `npx opennextjs-cloudflare upload`
-- Build variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL` (they get baked into the build). Runtime secrets, like `GEMINI_API_KEY`, go in the Worker's Settings → Variables and Secrets.
+- **IA:** `GEMINI_API_KEY` de [Google AI Studio](https://aistudio.google.com). Sin `GEMINI_MODEL` usa `gemini-3-flash-preview` y, si falla, `gemini-3.6-flash`. La búsqueda web no entra en el plan gratuito, así que responde con lo que el modelo ya sabe y puede equivocarse.
+- **Avisos por email:** `RESEND_API_KEY` ([Resend](https://resend.com)), `REMINDERS_FROM`, `SUPABASE_SECRET_KEY` y `CRON_SECRET`. Cualquier programador de tareas puede llamar a `/api/avisos` con `Authorization: Bearer <CRON_SECRET>`.
 
-The compressed Worker is about 2.8 MB; the free plan allows 3 MB, so watch that number before adding large dependencies. Next 16 runs `src/proxy.ts` in Node.js, which OpenNext supports as experimental; it was tested locally with `wrangler dev`. The daily reminder job in `vercel.json` only runs on Vercel: on Cloudflare it would need a Cron Trigger.
+## Límites conocidos
 
-Set `NEXT_PUBLIC_SITE_URL` to the public address (e.g. `https://railodex.app`) so confirmation emails and QR labels point there, and add `<that address>/auth/**` to Supabase's _Redirect URLs_.
+- Supabase devuelve como mucho 1.000 filas por consulta. Sobra con el plan gratuito de 100 piezas; la colección necesitará paginar antes de que el plan Pro sea ilimitado.
+- El catálogo común no tiene moderación: si la primera entrada de un modelo está mal, se queda hasta que alguien la corrija en la base de datos.
+- El límite de 10 preguntas a la IA cada 10 minutos se guarda en la memoria del servidor, así que se reinicia con cada despliegue.
+- Los avisos por email necesitan un _Cron Trigger_ de Cloudflare que todavía no está configurado.
+- `src/proxy.ts` corre en Node.js, que OpenNext soporta como experimental en Workers.
 
-Optional extras, each switched on by its environment variables (see `.env.example`):
+## Hoja de ruta
 
-- **AI (fallback when a model isn't in the shared catalogue):** `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com). Without `GEMINI_MODEL` it uses `gemini-3-flash-preview` and falls back to `gemini-3.6-flash`. Web search (grounding) is not in the free tier, so the catalogue search relies on what the model already knows and can be wrong.
-- **Email reminders:** `RESEND_API_KEY` ([Resend](https://resend.com), free tier), `REMINDERS_FROM` (a sender on a domain verified in Resend), `SUPABASE_SECRET_KEY` (Project Settings → API Keys, the _secret_ one; never expose it) and `CRON_SECRET`. On Vercel, `vercel.json` calls `/api/avisos` every morning; elsewhere, have any scheduler call it with `Authorization: Bearer <CRON_SECRET>`.
+- [x] Colección, ficha completa, fotos y asistente para añadir piezas.
+- [x] Composiciones, deseos y preventas, mantenimiento, ubicaciones con QR y digital.
+- [x] Estadísticas, importar y exportar, copia de seguridad e informe para el seguro.
+- [x] Préstamos, documentos, enlace para compartir, avisos e instalación como app.
+- [x] Catálogo común que aprende de las piezas guardadas, con la IA como respaldo.
+- [x] Revisión de seguridad: límites en la base de datos, fotos compartidas acotadas y borrado real de la cuenta.
+- [x] Publicación en Cloudflare Workers con dominio propio.
+- [x] Demo pública sin cuenta, aislada y con limpieza automática.
+- [ ] Avisos por email en producción (Cron Trigger).
+- [ ] Planes de pago.
+- [ ] App móvil con Expo, sobre la misma base de datos.
 
-## Performance notes
+## Créditos
 
-- Photos are served from `/foto/...` with a fixed URL, so the browser caches them for good. Each photo is stored twice: up to 1600px for the ficha and an 800px thumbnail for lists.
-- Photos come embedded in the same query as the pieces (`item_photos(path, position)`), so a page is one round of queries to Supabase.
-- The session check is shared between layout and page (`cache()` in `requireUser`).
+- **Fotos:** trenes reales de [Wikimedia Commons](https://commons.wikimedia.org), con licencias libres (CC BY, CC BY-SA, CC0 y dominio público). Las de la pantalla de entrada son «imágenes destacadas» de Commons. El autor y la licencia de cada una están en la página [`/creditos`](https://railodex.aleixaj.com/creditos).
+- **Tipografía:** Atkinson Hyperlegible (Braille Institute) y Bricolage Grotesque, vía Google Fonts.
+- **Iconos:** [Lucide](https://lucide.dev) y un icono propio para el coche de viajeros.
+- **Logo:** generado con Gemini a partir de un prompt propio y retocado para la app.
 
-## Known limits
+---
 
-- Supabase returns at most 1,000 rows per query by default. Fine with the 100-piece free plan; the collection will need pagination before Pro goes unlimited.
-
-## Still to do
-
-- The shared catalogue only knows models someone has already saved. It learns from every new piece (model data only: no names, prices, places, notes or owner) and keeps the first answer for each field. Nobody moderates it yet, so a wrong first entry stays until someone fixes it in the database.
-- The limit of 10 AI questions per person every 10 minutes is kept in the server's memory, so it resets on restarts and isn't shared between servers.
-- Paid plans: the screen exists, but there's no payment yet.
-- Mobile app with Expo.
-- Putting it online (e.g. Vercel or Cloudflare Pages).
+Proyecto de portfolio de [AleixAj](https://github.com/AleixAj).
