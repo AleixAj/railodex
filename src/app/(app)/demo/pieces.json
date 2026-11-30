@@ -6,7 +6,16 @@
       "author": "Falk2",
       "license": "CC BY 3.0",
       "page": "https://commons.wikimedia.org/wiki/File:Bf_Sevilla_S.J.,_333_077.jpg",
-      "crop": [0.45, 0.62, 0.85]
+      "crop": [0.45, 0.62, 0.85],
+      "extra": [
+        {
+          "file": "File:Ord Talgo con 333 a madrid en Lerma.jpg",
+          "author": "Marcos Maté Luna.",
+          "license": "CC BY-SA 3.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Ord_Talgo_con_333_a_madrid_en_Lerma.jpg",
+          "crop": [0.45, 0.62, 0.9]
+        }
+      ]
     },
     "item": {
       "traction": "diesel",
@@ -39,7 +48,7 @@
         "seller": "Bolsa de Alcalá",
         "hasBox": true
       },
-      "notes": "Foto del tren real: Falk2 (CC BY 3.0), Wikimedia Commons."
+      "notes": "Foto del tren real: Falk2 (CC BY 3.0); Marcos Maté Luna. (CC BY-SA 3.0), Wikimedia Commons."
     }
   },
   {
@@ -49,7 +58,16 @@
       "author": "Hugh Llewelyn",
       "license": "CC BY-SA 2.0",
       "page": "https://commons.wikimedia.org/wiki/File:Hugh_llewelyn_141F-2413_(5373848550).jpg",
-      "crop": [0.55, 0.55, 0.95]
+      "crop": [0.55, 0.55, 0.95],
+      "extra": [
+        {
+          "file": "File:RENFE 141F-2295 FOTO 11.jpg",
+          "author": "19Tarrestnom65",
+          "license": "CC BY-SA 4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:RENFE_141F-2295_FOTO_11.jpg",
+          "crop": [0.5, 0.5, 1.0]
+        }
+      ]
     },
     "item": {
       "traction": "vapor",
@@ -84,7 +102,7 @@
         "hasBox": true,
         "hasInstructions": true
       },
-      "notes": "Foto del tren real: Hugh Llewelyn (CC BY-SA 2.0), Wikimedia Commons."
+      "notes": "Foto del tren real: Hugh Llewelyn (CC BY-SA 2.0); 19Tarrestnom65 (CC BY-SA 4.0), Wikimedia Commons."
     }
   },
   {
@@ -139,7 +157,16 @@
       "author": "Iván Rivera",
       "license": "CC BY-SA 2.0",
       "page": "https://commons.wikimedia.org/wiki/File:RENFE_319-201_TCR_Villaverde.jpg",
-      "crop": [0.55, 0.55, 0.95]
+      "crop": [0.55, 0.55, 0.95],
+      "extra": [
+        {
+          "file": "File:Renfe 319.407 (50108803138).jpg",
+          "author": "Nelso Silva",
+          "license": "CC BY-SA 2.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Renfe_319.407_(50108803138).jpg",
+          "crop": [0.45, 0.65, 0.8]
+        }
+      ]
     },
     "item": {
       "traction": "diesel",
@@ -171,7 +198,7 @@
         "hasBox": true,
         "hasInstructions": true
       },
-      "notes": "Foto del tren real: Iván Rivera (CC BY-SA 2.0), Wikimedia Commons."
+      "notes": "Foto del tren real: Iván Rivera (CC BY-SA 2.0); Nelso Silva (CC BY-SA 2.0), Wikimedia Commons."
     }
   },
   {
@@ -226,15 +253,63 @@
         "functions": [
           {
             "key": "F0",
-            "label": "Luces"
+            "label": "Luces de cabeza"
           },
           {
             "key": "F1",
-            "label": "Sonido motor"
+            "label": "Luz de sala de máquinas"
           },
           {
             "key": "F2",
-            "label": "Bocina"
+            "label": "Sonido de marcha"
+          },
+          {
+            "key": "F3",
+            "label": "Silbato"
+          },
+          {
+            "key": "F4",
+            "label": "Inercia de arranque y frenado, desactivar"
+          },
+          {
+            "key": "F5",
+            "label": "Chirrido de frenos, desactivar"
+          },
+          {
+            "key": "F6",
+            "label": "Luces de la cabina 2, apagar"
+          },
+          {
+            "key": "F7",
+            "label": "Silbato del jefe de tren"
+          },
+          {
+            "key": "F8",
+            "label": "Luces de la cabina 1, apagar"
+          },
+          {
+            "key": "F9",
+            "label": "Anuncios de estación"
+          },
+          {
+            "key": "F10",
+            "label": "Compresor"
+          },
+          {
+            "key": "F11",
+            "label": "Aire comprimido"
+          },
+          {
+            "key": "F12",
+            "label": "Marcha de maniobras"
+          },
+          {
+            "key": "F13",
+            "label": "Luz de la cabina 1"
+          },
+          {
+            "key": "F14",
+            "label": "Luz de la cabina 2"
           }
         ]
       },
@@ -332,7 +407,16 @@
       "author": "Falk2",
       "license": "CC BY 3.0",
       "page": "https://commons.wikimedia.org/wiki/File:Bf_Granada,_Talgo-III-Endwagen_TG1-26.jpg",
-      "crop": [0.42, 0.58, 0.7]
+      "crop": [0.42, 0.58, 0.7],
+      "extra": [
+        {
+          "file": "File:Talgo III- Interior coche cafetería.jpg",
+          "author": "José Ignacio Esnarriaga San José",
+          "license": "CC BY 4.0",
+          "page": "https://commons.wikimedia.org/wiki/File:Talgo_III-_Interior_coche_cafeter%C3%ADa.jpg",
+          "crop": [0.5, 0.55, 1.0]
+        }
+      ]
     },
     "item": {
       "traction": null,
@@ -360,7 +444,7 @@
         "origin": "online",
         "hasBox": true
       },
-      "notes": "Foto del tren real: Falk2 (CC BY 3.0), Wikimedia Commons."
+      "notes": "Foto del tren real: Falk2 (CC BY 3.0); José Ignacio Esnarriaga San José (CC BY 4.0), Wikimedia Commons."
     }
   },
   {
@@ -588,6 +672,91 @@
         "hasBox": true
       },
       "notes": "Foto del tren real: Falk2 (CC BY-SA 4.0), Wikimedia Commons."
+    }
+  },
+  {
+    "slug": "db-br218-z",
+    "photo": {
+      "file": "File:218 446-3 DB Regio Munich Hbf 03.05.15 (17361396902).jpg",
+      "author": "Paul Smith from UK",
+      "license": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:218_446-3_DB_Regio_Munich_Hbf_03.05.15_(17361396902).jpg",
+      "crop": [0.4, 0.55, 0.85]
+    },
+    "item": {
+      "traction": "diesel",
+      "system": "analogico",
+      "dcc_address": "",
+      "status": "coleccion",
+      "kind": "locomotora",
+      "name": "DB AG 218 446-3",
+      "manufacturer": "Märklin",
+      "catalog_ref": "88808",
+      "scale": "Z",
+      "epoch": "VI",
+      "railway": "DB AG",
+      "road_number": "218 446-3",
+      "condition": "nuevo",
+      "purchase_price": "189",
+      "estimated_value": "199",
+      "purchase_date": "2025-12-13",
+      "location": "Salón › Vitrina 2",
+      "tags": "Miniclub, Diésel",
+      "details": {
+        "wheelArrangement": "B'B'",
+        "transmission": "hidraulica",
+        "current": "dc",
+        "directionalLights": true,
+        "livery": "Azul océano y marfil",
+        "lengthMm": 75,
+        "origin": "tienda",
+        "hasBox": true,
+        "hasInstructions": true
+      },
+      "notes": "Foto del tren real: Paul Smith from UK (CC BY 2.0), Wikimedia Commons."
+    }
+  },
+  {
+    "slug": "renfe-269-n",
+    "photo": {
+      "file": "File:Bf Madrid Atocha, 269 263.jpg",
+      "author": "Falk2",
+      "license": "CC BY 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Bf_Madrid_Atocha,_269_263.jpg",
+      "crop": [0.66, 0.55, 0.72]
+    },
+    "item": {
+      "traction": "electrica",
+      "system": "analogico",
+      "dcc_address": "",
+      "status": "preventa",
+      "kind": "locomotora",
+      "name": "RENFE 269.400 «Talgo 200»",
+      "manufacturer": "Arnold",
+      "catalog_ref": "HN2592",
+      "scale": "N",
+      "epoch": "V",
+      "railway": "RENFE",
+      "road_number": "",
+      "condition": "nuevo",
+      "purchase_price": "246.29",
+      "estimated_value": "246.29",
+      "purchase_date": "2026-10-03",
+      "location": "",
+      "tags": "Talgo, Eléctrica",
+      "details": {
+        "wheelArrangement": "B'B'",
+        "pantographs": 2,
+        "current": "dc",
+        "digitalReady": true,
+        "interface": "Next18",
+        "directionalLights": true,
+        "livery": "Talgo 200, con franjas amarillas",
+        "lengthMm": 108,
+        "ean": "5063129008758",
+        "origin": "tienda"
+      },
+      "notes": "Pagada en la tienda; el fabricante aún no la ha servido. Foto del tren real: Falk2 (CC BY 3.0), Wikimedia Commons."
     }
   },
   {
