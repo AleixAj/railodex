@@ -1,15 +1,5 @@
 import Link from "next/link";
-import {
-  BellRing,
-  ChevronRight,
-  FileUp,
-  Handshake,
-  Library,
-  PackageCheck,
-  Plus,
-  ScanBarcode,
-  Wrench,
-} from "lucide-react";
+import { BellRing, ChevronRight, FileUp, Handshake, Library, PackageCheck, Plus, Heart, Wrench } from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
 import { remindersFor, type Reminder } from "@/lib/reminders";
 import { coversOf } from "@/lib/photos";
@@ -90,7 +80,7 @@ export default async function InicioPage() {
           href="/anadir"
           icon={Plus}
           title="Añadir una pieza"
-          text="Busca, escanea o rellénala a mano"
+          text="Busca la referencia o rellénala a mano"
           primary
         />
         <QuickAction
@@ -99,12 +89,7 @@ export default async function InicioPage() {
           title="Ver mi colección"
           text={plural(owned.length, "pieza", "piezas")}
         />
-        <QuickAction
-          href="/anadir?camino=escanear"
-          icon={ScanBarcode}
-          title="Escanear una caja"
-          text="Con el código de barras"
-        />
+        <QuickAction href="/deseos" icon={Heart} title="Deseos y preventas" text="Lo que quieres y lo que esperas" />
         <QuickAction href="/importar" icon={FileUp} title="Importar mi lista" text="Desde Excel o CSV" />
       </div>
 

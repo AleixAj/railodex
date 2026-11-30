@@ -24,5 +24,5 @@ export const HELP = {
     "El enchufe donde se coloca el decoder si un día la quieres hacer digital. Viene en las instrucciones, por ejemplo «Next18» o «PluX22».",
   coupler:
     "La pieza que engancha unos vagones con otros. Conviene que todos los de un mismo tren tengan el mismo tipo.",
-  ean: "El número del código de barras de la caja, normalmente de 13 cifras. Puedes escanearlo con la cámara en el primer paso.",
+  ean: "El número del código de barras de la caja, normalmente de 13 cifras.",
 } as const;

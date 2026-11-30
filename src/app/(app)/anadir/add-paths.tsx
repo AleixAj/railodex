@@ -1,111 +1,119 @@
 "use client";
 
-import { useCallback, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { Loader2, ScanBarcode, Search, Sparkles, X } from "lucide-react";
-import { BarcodeScanner } from "@/components/barcode-scanner";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { BookOpen, Camera, Check, Loader2, Search, Sparkles, X } from "lucide-react";
 import { btn, field } from "@/components/ui";
 import type { Item } from "@/lib/types";
 import { ItemWizard } from "@/components/item-wizard/item-wizard";
 import { lookupModel, recognizePhoto, type Suggestion } from "./ai-actions";
+import { searchCatalog, type CatalogMatch } from "./catalog-actions";
 
 type WizardProps = Omit<React.ComponentProps<typeof ItemWizard>, "initial" | "mode">;
+type Filled = { fields: Partial<Item>; from: "catalogo" | "ia"; summary?: string };
 
 /**
- * The quick ways to add a piece (barcode, catalogue search, photo) and the
- * step-by-step form below. A suggestion from the AI refills the form.
+ * Above the step-by-step form: type a maker and reference and pick the model from
+ * Railodex's own catalogue (instant). When it isn't there yet, the AI can try.
  */
 export function AddPiece({
-  startScanning,
   aiReady,
   initial,
   formKey,
   wizard,
 }: {
-  startScanning: boolean;
   aiReady: boolean;
   initial?: Partial<Item>;
   formKey: string;
   wizard: WizardProps;
 }) {
-  const router = useRouter();
-  const [scanning, setScanning] = useState(startScanning);
-  const [mode, setMode] = useState<"buscar" | "foto" | null>(null);
   const [query, setQuery] = useState("");
-  const [result, setResult] = useState<Suggestion & { n: number }>({ n: 0 });
-  const [pending, start] = useTransition();
+  const [matches, setMatches] = useState<CatalogMatch[] | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [filled, setFilled] = useState<Filled | null>(null);
+  const [aiError, setAiError] = useState("");
+  const [aiPending, startAi] = useTransition();
+  // Each fill bumps this, which remounts the form with the new values.
+  const [version, setVersion] = useState(0);
   const photoInput = useRef<HTMLInputElement>(null);
+  const latest = useRef("");
 
-  // Reload the page with the code; the server checks whether you already own it.
-  const handleCode = useCallback(
-    (code: string) => {
-      setScanning(false);
-      router.push(`/anadir?ean=${encodeURIComponent(code)}`);
-    },
-    [router],
-  );
+  // Search as they type, after a short pause, and ignore answers to older text.
+  useEffect(() => {
+    const q = query.trim();
+    latest.current = q;
+    if (q.length < 3) return;
+    const t = setTimeout(async () => {
+      setSearching(true);
+      const found = await searchCatalog(q);
+      if (latest.current !== q) return;
+      setMatches(found);
+      setSearching(false);
+    }, 250);
+    return () => clearTimeout(t);
+  }, [query]);
 
-  // Each new suggestion bumps `n`, which remounts the form with the new values.
-  const apply = (res: Suggestion) => setResult((r) => ({ ...res, n: res.fields ? r.n + 1 : r.n }));
+  const fill = (next: Filled | null) => {
+    setFilled(next);
+    setVersion((v) => v + 1);
+  };
+
+  const fromAi = (res: Suggestion) => {
+    if (res.fields) {
+      setAiError("");
+      fill({ fields: res.fields, from: "ia", summary: res.summary });
+    } else setAiError(res.error ?? "No se ha podido identificar.");
+  };
 
   const onPhoto = (file?: File) => {
     if (!file) return;
-    start(async () => {
+    startAi(async () => {
       try {
-        const base64 = await smallJpeg(file);
-        apply(await recognizePhoto(base64, "image/jpeg"));
+        fromAi(await recognizePhoto(await smallJpeg(file), "image/jpeg"));
       } catch {
-        apply({ error: "No se ha podido leer la foto." });
+        setAiError("No se ha podido leer la foto.");
       }
     });
   };
 
-  const merged: Partial<Item> | undefined = result.fields
+  const shown = query.trim().length >= 3 ? matches : null;
+  const merged: Partial<Item> | undefined = filled
     ? {
         ...initial,
-        ...dropEmpty(result.fields),
-        details: { ...initial?.details, ...dropEmpty(result.fields.details ?? {}) },
+        ...dropEmpty(filled.fields),
+        details: { ...initial?.details, ...dropEmpty(filled.fields.details ?? {}) },
       }
     : initial;
 
   return (
     <>
-      <div className="flex flex-col gap-3">
-        <div className="grid gap-3 sm:grid-cols-3">
-          <PathButton
-            icon={ScanBarcode}
-            title="Escanear código de barras"
-            text="Apunta al EAN de la caja"
-            onClick={() => setScanning(true)}
-          />
-          {aiReady ? (
-            <>
-              <PathButton
-                icon={Search}
-                title="Buscar en el catálogo"
-                text="Escribe «Roco 73845» y se rellena solo"
-                active={mode === "buscar"}
-                onClick={() => setMode(mode === "buscar" ? null : "buscar")}
-              />
-              <PathButton
-                icon={Sparkles}
-                title="Reconocer por foto"
-                text="Haz una foto al tren o a su caja"
-                active={mode === "foto"}
-                onClick={() => {
-                  setMode("foto");
-                  photoInput.current?.click();
-                }}
-              />
-            </>
-          ) : (
-            <>
-              <Soon icon={Search} title="Buscar en el catálogo" text="Escribe «Roco 73845» y se rellena solo" />
-              <Soon icon={Sparkles} title="Foto con IA" text="Propone fabricante, modelo y escala" />
-            </>
+      <section className="card-surface flex flex-col gap-3 rounded-2xl border border-ln bg-s1 p-5">
+        <div>
+          <h2 className="flex items-center gap-2 text-[19px] font-semibold">
+            <BookOpen className="h-5 w-5 text-ambtx" /> ¿Tienes la referencia?
+          </h2>
+          <p className="text-[17px] text-fg3">
+            Escribe el fabricante y el número de la caja. Si el modelo ya está en el catálogo de Railodex, se rellena
+            solo.
+          </p>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-fg3" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="p. ej. Roco 73845"
+              aria-label="Fabricante y referencia"
+              className={`${field} pl-11`}
+              autoComplete="off"
+            />
+          </div>
+          {aiReady && (
+            <button type="button" onClick={() => photoInput.current?.click()} className={`${btn.secondary} flex-none`}>
+              <Camera className="h-5 w-5" /> Reconocer por foto
+            </button>
           )}
         </div>
-
         <input
           ref={photoInput}
           type="file"
@@ -120,109 +128,86 @@ export function AddPiece({
           }}
         />
 
-        {mode === "buscar" && (
-          <form
-            className="appear flex flex-col gap-2 sm:flex-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              start(async () => apply(await lookupModel(query)));
-            }}
-          >
-            <input
-              autoFocus
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Fabricante y referencia, p. ej. Roco 73845"
-              aria-label="Fabricante y referencia"
-              className={field}
-            />
-            <button disabled={pending} className={`${btn.primary} flex-none`}>
-              <Search className="h-5 w-5" /> Buscar
-            </button>
-          </form>
+        {shown && shown.length > 0 && (
+          <ul className="appear flex flex-col gap-2" aria-label="Modelos encontrados">
+            {shown.map((m) => (
+              <li key={m.id}>
+                <button
+                  type="button"
+                  onClick={() => fill({ fields: m.fields, from: "catalogo" })}
+                  className="press flex min-h-14 w-full items-center gap-3 rounded-xl border border-ln2 bg-s3 px-4 py-2.5 text-left hover:border-amb"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{m.label}</span>
+                    <span className="block truncate text-[16px] text-fg3">{m.sub}</span>
+                  </span>
+                  <span className="flex-none text-[16px] font-medium text-ambtx">Usar este</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {shown && shown.length === 0 && !searching && (
+          <div className="appear flex flex-col gap-2 rounded-xl border border-dashed border-ln2 p-4">
+            <p className="text-[17px] text-fg2">
+              Todavía no está en el catálogo. Rellénala a mano abajo: cuando la guardes, quedará para la próxima vez.
+            </p>
+            {aiReady && (
+              <button
+                type="button"
+                disabled={aiPending}
+                onClick={() => startAi(async () => fromAi(await lookupModel(query)))}
+                className={`${btn.secondary} self-start`}
+              >
+                <Sparkles className="h-5 w-5" /> Preguntar a la IA
+              </button>
+            )}
+          </div>
         )}
 
-        {pending && (
+        {aiPending && (
           <p role="status" className="flex items-center gap-2 text-[17px] text-ambtx">
-            <Loader2 className="h-5 w-5 animate-spin" />
-            {mode === "foto" ? "Mirando la foto…" : "Buscando el modelo…"} Puede tardar unos segundos.
+            <Loader2 className="h-5 w-5 animate-spin" /> La IA lo está mirando. Puede tardar unos segundos…
           </p>
         )}
-        {!pending && result.error && (
+        {!aiPending && aiError && (
           <p role="alert" className="rounded-xl border border-red/40 bg-red2 p-3 text-red">
-            {result.error}
+            {aiError}
           </p>
         )}
-        {!pending && result.fields && !result.error && (
-          <div role="status" className="appear flex items-start gap-3 rounded-xl border border-amb/50 bg-amb2 p-4">
-            <Sparkles className="mt-0.5 h-5 w-5 flex-none text-ambtx" />
+        {filled && (
+          <div
+            role="status"
+            className={`appear flex items-start gap-3 rounded-xl border p-4 ${
+              filled.from === "ia" ? "border-amb/50 bg-amb2" : "border-grn/40 bg-grn2"
+            }`}
+          >
+            {filled.from === "ia" ? (
+              <Sparkles className="mt-0.5 h-5 w-5 flex-none text-ambtx" />
+            ) : (
+              <Check className="mt-0.5 h-5 w-5 flex-none text-grn" />
+            )}
             <div className="flex-1">
               <p className="font-semibold">
-                He rellenado el formulario con lo que sabe la IA. Puede equivocarse: revísalo antes de guardar.
+                {filled.from === "ia"
+                  ? "He rellenado el formulario con lo que sabe la IA. Puede equivocarse: revísalo antes de guardar."
+                  : "Formulario rellenado con el catálogo. Completa lo que es solo tuyo: precio, estado, fotos…"}
               </p>
-              {result.summary && <p className="mt-1 text-fg2">{result.summary}</p>}
+              {filled.summary && <p className="mt-1 text-fg2">{filled.summary}</p>}
             </div>
             <button
-              onClick={() => setResult((r) => ({ n: r.n + 1 }))}
-              aria-label="Deshacer lo que ha puesto la IA"
+              onClick={() => fill(null)}
+              aria-label="Deshacer y vaciar el formulario"
               className="rounded-lg p-1.5 text-fg3 hover:bg-s2 hover:text-fg"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
         )}
-        {scanning && <BarcodeScanner onCode={handleCode} onClose={() => setScanning(false)} />}
-      </div>
+      </section>
 
-      <ItemWizard key={`${formKey}-${result.n}`} mode="crear" initial={merged} {...wizard} />
+      <ItemWizard key={`${formKey}-${version}`} mode="crear" initial={merged} {...wizard} />
     </>
-  );
-}
-
-function PathButton({
-  icon: Icon,
-  title,
-  text,
-  onClick,
-  active,
-}: {
-  icon: typeof Search;
-  title: string;
-  text: string;
-  onClick: () => void;
-  active?: boolean;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      aria-pressed={active}
-      className={`press flex items-center gap-3 rounded-xl border bg-s1 p-3.5 text-left hover:border-amb ${
-        active ? "border-amb" : "border-ln2"
-      }`}
-    >
-      <Icon className="h-6 w-6 flex-none text-ambtx" strokeWidth={1.5} />
-      <span className="min-w-0">
-        <span className="block font-semibold">{title}</span>
-        <span className="block truncate text-[16px] text-fg3">{text}</span>
-      </span>
-    </button>
-  );
-}
-
-function Soon({ icon: Icon, title, text }: { icon: typeof Search; title: string; text: string }) {
-  return (
-    <div
-      className="hidden items-center gap-3 rounded-xl border border-dashed border-ln2 p-3.5 text-fg3 sm:flex"
-      aria-disabled
-    >
-      <Icon className="h-6 w-6 flex-none" strokeWidth={1.5} />
-      <span className="min-w-0">
-        <span className="flex items-center gap-2 font-semibold text-fg2">
-          {title} <span className="rounded border border-ln2 px-1 font-mono text-[13px] font-normal">pronto</span>
-        </span>
-        <span className="block truncate text-[16px]">{text}</span>
-      </span>
-    </div>
   );
 }
 

@@ -10,6 +10,7 @@ Web app for cataloguing model railway collections: locomotives, coaches and wago
    - `supabase/migrations/20261125110913_composiciones_y_deseos.sql`
    - `supabase/migrations/20261126120000_limites_en_la_base.sql` (the database also enforces the 100-piece limit, 8 photos per piece and text sizes, so nobody can skip them by calling the API directly)
    - `supabase/migrations/20261130120000_prestamos_documentos_compartir.sql` (loans, documents, the share link, reminder settings and deleting your own account)
+   - `supabase/migrations/20261130180000_catalogo_comun.sql` (the shared catalogue of models that fills itself from saved pieces)
 3. In **Project Settings → API Keys**, copy the project URL and the _publishable_ key into `.env.local` (use `.env.example` as the template).
 4. In **Authentication → URL Configuration**, add `http://localhost:3000/auth/**` to _Redirect URLs_ (it covers the confirmation email and the "forgot password" link).
 5. Start it up:
@@ -23,20 +24,20 @@ Web app for cataloguing model railway collections: locomotives, coaches and wago
 
 ## Screens
 
-| Screen              | What it does                                                                                                                              |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Inicio              | Reminders (late loans, pre-orders arriving, locos without a service), pieces, value, breakdowns, latest additions, history, pre-orders    |
-| Colección           | Grid, list and table, with search, filters and sorting                                                                                    |
-| Ficha               | Photos, wheel arrangement, decoder and functions, loans, documents (PDF/photos), history, printable one-page sheet, "add to composition"  |
-| Añadir / Editar     | Step-by-step wizard with "¿Qué es?" help on tricky fields; barcode scanner; catalogue search and photo recognition with Gemini (optional) |
-| Composiciones       | Build trains, reorder them, totals and warnings when things don't match                                                                   |
-| Deseos y preventas  | Wish list with priority, pre-orders with deposit and date, "Ya la tengo" moves it into the collection                                     |
-| Mantenimiento       | All the history together, spending, and locos without a service in a year                                                                 |
-| Ubicaciones         | Tree of shelves and display cases, printable QR labels                                                                                    |
-| Digital             | DCC addresses (duplicates in red), decoders, locos ready to digitise                                                                      |
-| Estadísticas        | Value vs. invested, spending per year, by maker and by railway                                                                            |
-| Importar / exportar | Import CSV with preview, export to CSV (status and tags included), JSON backup, printable insurance report                                |
-| Ajustes             | Name, text size, theme, install on the phone, read-only share link, email reminders, password, plans, delete the account                  |
+| Screen              | What it does                                                                                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Inicio              | Reminders (late loans, pre-orders arriving, locos without a service), pieces, value, breakdowns, latest additions, history, pre-orders                     |
+| Colección           | Grid, list and table, with search, filters and sorting                                                                                                     |
+| Ficha               | Photos, wheel arrangement, decoder and functions, loans, documents (PDF/photos), history, printable one-page sheet, "add to composition"                   |
+| Añadir / Editar     | Search Railodex's shared catalogue by maker and reference (fills the form instantly); "¿Qué es?" help on tricky fields; AI fallback with Gemini (optional) |
+| Composiciones       | Build trains, reorder them, totals and warnings when things don't match                                                                                    |
+| Deseos y preventas  | Wish list with priority, pre-orders with deposit and date, "Ya la tengo" moves it into the collection                                                      |
+| Mantenimiento       | All the history together, spending, and locos without a service in a year                                                                                  |
+| Ubicaciones         | Tree of shelves and display cases, printable QR labels                                                                                                     |
+| Digital             | DCC addresses (duplicates in red), decoders, locos ready to digitise                                                                                       |
+| Estadísticas        | Value vs. invested, spending per year, by maker and by railway                                                                                             |
+| Importar / exportar | Import CSV with preview, export to CSV (status and tags included), JSON backup, printable insurance report                                                 |
+| Ajustes             | Name, text size, theme, install on the phone, read-only share link, email reminders, password, plans, delete the account                                   |
 
 ## Structure
 
@@ -95,11 +96,10 @@ Optional extras, each switched on by its environment variables (see `.env.exampl
 ## Known limits
 
 - Supabase returns at most 1,000 rows per query by default. Fine with the 100-piece free plan; the collection will need pagination before Pro goes unlimited.
-- The camera barcode scanner works on Chrome for Android and on Macs; elsewhere the code is typed in.
 
 ## Still to do
 
-- Catalogue search and photo recognition depend on the AI finding the model; there's no catalogue database of our own yet.
+- The shared catalogue only knows models someone has already saved. It learns from every new piece (model data only: no prices, places, notes or owner), keeping the first answer for each field.
 - Paid plans: the screen exists, but there's no payment yet.
 - Mobile app with Expo.
 - Putting it online (e.g. Vercel or Cloudflare Pages).
