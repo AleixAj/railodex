@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { EPOCHS, KINDS, SCALES, TRACTIONS } from "@/lib/catalog";
 import type { Item } from "@/lib/types";
 
-// Fills the form from a catalogue number ("Roco 73845") or a photo, using Google's
+// Fills the form from a catalogue number ("Roco 73845") when it isn't in our own catalogue yet, using Google's
 // Gemini. It's a first draft for the person to check, never saved straight away.
 
 export type Suggestion = { fields?: Partial<Item>; summary?: string; error?: string };
@@ -15,7 +15,6 @@ export type Suggestion = { fields?: Partial<Item>; summary?: string; error?: str
 const MODELS = [process.env.GEMINI_MODEL, "gemini-3-flash-preview", "gemini-3.6-flash"].filter(
   (m, i, all): m is string => Boolean(m) && all.indexOf(m) === i,
 );
-const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 const SHAPE = `Devuelve SOLO un objeto JSON, sin texto alrededor, con estas claves (omite las que no sepas con seguridad, no inventes):
 {
@@ -46,19 +45,6 @@ export async function lookupModel(query: string): Promise<Suggestion> {
   return ask([
     {
       text: `Eres un experto en modelismo ferroviario. Dime los datos del modelo «${q}» (fabricante y número de catálogo). Si no reconoces esa referencia con seguridad, responde {"found": false, "summary": "..."} en vez de suponer.\n${SHAPE}`,
-    },
-  ]);
-}
-
-export async function recognizePhoto(base64: string, mime: string): Promise<Suggestion> {
-  await requireUser();
-  if (!["image/jpeg", "image/webp", "image/png"].includes(mime))
-    return { error: "La foto tiene que ser JPG, PNG o WebP." };
-  if (base64.length * 0.75 > MAX_PHOTO_BYTES) return { error: "La foto es demasiado grande." };
-  return ask([
-    { inlineData: { mimeType: mime, data: base64 } },
-    {
-      text: `Eres un experto en modelismo ferroviario. Mira esta foto de un modelo de tren (o de su caja) e identifícalo: tipo, compañía, serie, época, escala si se puede deducir y, si se lee en la caja, fabricante y referencia.\n${SHAPE}`,
     },
   ]);
 }

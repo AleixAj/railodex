@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { BookOpen, Camera, Check, Loader2, Search, Sparkles, X } from "lucide-react";
+import { BookOpen, Check, Loader2, Search, Sparkles, X } from "lucide-react";
 import { btn, field } from "@/components/ui";
 import type { Item } from "@/lib/types";
 import { ItemWizard } from "@/components/item-wizard/item-wizard";
-import { lookupModel, recognizePhoto, type Suggestion } from "./ai-actions";
+import { lookupModel, type Suggestion } from "./ai-actions";
 import { searchCatalog, type CatalogMatch } from "./catalog-actions";
 
 type WizardProps = Omit<React.ComponentProps<typeof ItemWizard>, "initial" | "mode">;
@@ -34,7 +34,6 @@ export function AddPiece({
   const [aiPending, startAi] = useTransition();
   // Each fill bumps this, which remounts the form with the new values.
   const [version, setVersion] = useState(0);
-  const photoInput = useRef<HTMLInputElement>(null);
   const latest = useRef("");
 
   // Search as they type, after a short pause, and ignore answers to older text.
@@ -62,17 +61,6 @@ export function AddPiece({
       setAiError("");
       fill({ fields: res.fields, from: "ia", summary: res.summary });
     } else setAiError(res.error ?? "No se ha podido identificar.");
-  };
-
-  const onPhoto = (file?: File) => {
-    if (!file) return;
-    startAi(async () => {
-      try {
-        fromAi(await recognizePhoto(await smallJpeg(file), "image/jpeg"));
-      } catch {
-        setAiError("No se ha podido leer la foto.");
-      }
-    });
   };
 
   const shown = query.trim().length >= 3 ? matches : null;
@@ -108,25 +96,7 @@ export function AddPiece({
               autoComplete="off"
             />
           </div>
-          {aiReady && (
-            <button type="button" onClick={() => photoInput.current?.click()} className={`${btn.secondary} flex-none`}>
-              <Camera className="h-5 w-5" /> Reconocer por foto
-            </button>
-          )}
         </div>
-        <input
-          ref={photoInput}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="sr-only"
-          tabIndex={-1}
-          aria-label="Foto del tren o de la caja"
-          onChange={(e) => {
-            onPhoto(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
 
         {shown && shown.length > 0 && (
           <ul className="appear flex flex-col gap-2" aria-label="Modelos encontrados">
@@ -215,18 +185,4 @@ function dropEmpty<T extends object>(o: T): Partial<T> {
   return Object.fromEntries(
     Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== ""),
   ) as Partial<T>;
-}
-
-// Server actions accept about 1 MB, so the photo goes as a 1280px JPEG (~200 KB).
-// That's plenty to recognise a train.
-async function smallJpeg(file: File) {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
-  return dataUrl.slice(dataUrl.indexOf(",") + 1);
 }

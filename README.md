@@ -84,7 +84,7 @@ Set `NEXT_PUBLIC_SITE_URL` to the public address (e.g. `https://railodex.app`) s
 
 Optional extras, each switched on by its environment variables (see `.env.example`):
 
-- **AI (catalogue search and photo recognition):** `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com). Without `GEMINI_MODEL` it uses `gemini-3-flash-preview` and falls back to `gemini-3.6-flash`. Web search (grounding) is not in the free tier, so the catalogue search relies on what the model already knows and can be wrong.
+- **AI (fallback when a model isn't in the shared catalogue):** `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com). Without `GEMINI_MODEL` it uses `gemini-3-flash-preview` and falls back to `gemini-3.6-flash`. Web search (grounding) is not in the free tier, so the catalogue search relies on what the model already knows and can be wrong.
 - **Email reminders:** `RESEND_API_KEY` ([Resend](https://resend.com), free tier), `REMINDERS_FROM` (a sender on a domain verified in Resend), `SUPABASE_SECRET_KEY` (Project Settings → API Keys, the _secret_ one; never expose it) and `CRON_SECRET`. On Vercel, `vercel.json` calls `/api/avisos` every morning; elsewhere, have any scheduler call it with `Authorization: Bearer <CRON_SECRET>`.
 
 ## Performance notes

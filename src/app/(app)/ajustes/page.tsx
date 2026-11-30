@@ -36,7 +36,6 @@ const PLANS = [
     note: "o 29 € al año",
     features: [
       "Piezas ilimitadas",
-      "Reconocimiento por foto con IA",
       "Valor de mercado y su evolución",
       "Informe para el seguro con tu marca",
       "Recordatorios de mantenimiento",
