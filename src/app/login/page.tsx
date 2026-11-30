@@ -5,9 +5,13 @@ import { LoginForm } from "./login-form";
 export const metadata: Metadata = { title: "Entrar" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { error, confirmado, next } = await searchParams;
+  const { error, confirmado, next, borrada } = await searchParams;
   const notice = error ? "El enlace no es válido o ha caducado. Vuelve a intentarlo." : undefined;
-  const info = confirmado ? "Email confirmado. Ya puedes entrar con tu email y contraseña." : undefined;
+  const info = borrada
+    ? "Tu cuenta y todos tus datos se han borrado. Gracias por haber usado Railodex."
+    : confirmado
+      ? "Email confirmado. Ya puedes entrar con tu email y contraseña."
+      : undefined;
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">

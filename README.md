@@ -9,6 +9,7 @@ Web app for cataloguing model railway collections: locomotives, coaches and wago
    - `supabase/migrations/20261125025818_init_coleccion.sql`
    - `supabase/migrations/20261125110913_composiciones_y_deseos.sql`
    - `supabase/migrations/20261126120000_limites_en_la_base.sql` (the database also enforces the 100-piece limit, 8 photos per piece and text sizes, so nobody can skip them by calling the API directly)
+   - `supabase/migrations/20261130120000_prestamos_documentos_compartir.sql` (loans, documents, the share link, reminder settings and deleting your own account)
 3. In **Project Settings → API Keys**, copy the project URL and the _publishable_ key into `.env.local` (use `.env.example` as the template).
 4. In **Authentication → URL Configuration**, add `http://localhost:3000/auth/**` to _Redirect URLs_ (it covers the confirmation email and the "forgot password" link).
 5. Start it up:
@@ -22,20 +23,20 @@ Web app for cataloguing model railway collections: locomotives, coaches and wago
 
 ## Screens
 
-| Screen              | What it does                                                                                                                                 |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Inicio              | Summary: pieces, value, breakdown by scale/type/epoch, latest additions, history, pre-orders                                                 |
-| Colección           | Grid, list and table, with search, filters and sorting                                                                                       |
-| Ficha               | Photos, wheel arrangement drawing, decoder and functions, history, documents, "add to composition"                                           |
-| Añadir / Editar     | Step-by-step wizard whose fields change with the type, traction and digital/analogue choice; barcode scanner                                 |
-| Composiciones       | Build trains, reorder them, totals and warnings when things don't match                                                                      |
-| Deseos y preventas  | Wish list with priority, pre-orders with deposit and date, "Ya la tengo" moves it into the collection                                        |
-| Mantenimiento       | All the history together, spending, and locos without a service in a year                                                                    |
-| Ubicaciones         | Tree of shelves and display cases, printable QR labels                                                                                       |
-| Digital             | DCC addresses (duplicates in red), decoders, locos ready to digitise                                                                         |
-| Estadísticas        | Value vs. invested, spending per year, by maker and by railway                                                                               |
-| Importar / exportar | Import CSV with preview, export to CSV (status and tags included), JSON backup, printable insurance report                                   |
-| Ajustes             | Name, text size (small, normal, large, very large), theme, password (also reset by email from the login page), plans and the 100-piece limit |
+| Screen              | What it does                                                                                                                              |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Inicio              | Reminders (late loans, pre-orders arriving, locos without a service), pieces, value, breakdowns, latest additions, history, pre-orders    |
+| Colección           | Grid, list and table, with search, filters and sorting                                                                                    |
+| Ficha               | Photos, wheel arrangement, decoder and functions, loans, documents (PDF/photos), history, printable one-page sheet, "add to composition"  |
+| Añadir / Editar     | Step-by-step wizard with "¿Qué es?" help on tricky fields; barcode scanner; catalogue search and photo recognition with Gemini (optional) |
+| Composiciones       | Build trains, reorder them, totals and warnings when things don't match                                                                   |
+| Deseos y preventas  | Wish list with priority, pre-orders with deposit and date, "Ya la tengo" moves it into the collection                                     |
+| Mantenimiento       | All the history together, spending, and locos without a service in a year                                                                 |
+| Ubicaciones         | Tree of shelves and display cases, printable QR labels                                                                                    |
+| Digital             | DCC addresses (duplicates in red), decoders, locos ready to digitise                                                                      |
+| Estadísticas        | Value vs. invested, spending per year, by maker and by railway                                                                            |
+| Importar / exportar | Import CSV with preview, export to CSV (status and tags included), JSON backup, printable insurance report                                |
+| Ajustes             | Name, text size, theme, install on the phone, read-only share link, email reminders, password, plans, delete the account                  |
 
 ## Structure
 
@@ -80,6 +81,11 @@ The page doesn't exist in production. Each photo's author and licence are in `sr
 
 Set `NEXT_PUBLIC_SITE_URL` to the public address (e.g. `https://railodex.app`) so confirmation emails and QR labels point there, and add `<that address>/auth/**` to Supabase's _Redirect URLs_.
 
+Optional extras, each switched on by its environment variables (see `.env.example`):
+
+- **AI (catalogue search and photo recognition):** `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com). `GEMINI_MODEL` picks the model; check which ones have a free tier on Google's pricing page.
+- **Email reminders:** `RESEND_API_KEY` ([Resend](https://resend.com), free tier), `REMINDERS_FROM` (a sender on a domain verified in Resend), `SUPABASE_SECRET_KEY` (Project Settings → API Keys, the _secret_ one; never expose it) and `CRON_SECRET`. On Vercel, `vercel.json` calls `/api/avisos` every morning; elsewhere, have any scheduler call it with `Authorization: Bearer <CRON_SECRET>`.
+
 ## Performance notes
 
 - Photos are served from `/foto/...` with a fixed URL, so the browser caches them for good. Each photo is stored twice: up to 1600px for the ficha and an 800px thumbnail for lists.
@@ -93,8 +99,7 @@ Set `NEXT_PUBLIC_SITE_URL` to the public address (e.g. `https://railodex.app`) s
 
 ## Still to do
 
-- Catalog search ("Roco 73845" fills everything in): needs a catalogue database.
-- Photo recognition with AI: needs an AI API (e.g. Google Gemini, free tier).
+- Catalogue search and photo recognition depend on the AI finding the model; there's no catalogue database of our own yet.
 - Paid plans: the screen exists, but there's no payment yet.
 - Mobile app with Expo.
 - Putting it online (e.g. Vercel or Cloudflare Pages).

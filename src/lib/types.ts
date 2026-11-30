@@ -82,3 +82,24 @@ export type ItemEvent = {
   cost: number | null;
   notes: string | null;
 };
+
+export type ItemLoan = {
+  id: string;
+  item_id: string;
+  borrower: string;
+  contact: string | null;
+  lent_on: string;
+  due_on: string | null;
+  returned_on: string | null;
+  notes: string | null;
+};
+
+export type ItemDocument = {
+  id: string;
+  item_id: string;
+  path: string;
+  name: string;
+  mime: string;
+  size_bytes: number;
+  created_at: string;
+};

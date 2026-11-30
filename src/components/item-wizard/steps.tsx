@@ -24,6 +24,8 @@ import {
 } from "@/lib/catalog";
 import type { ItemDetails } from "@/lib/types";
 import { KIND_ICONS, field, Label } from "@/components/ui";
+import { HelpLabel } from "@/components/help";
+import { HELP } from "@/lib/help";
 import { WheelDiagram } from "@/components/wheel-diagram";
 import type { ItemPayload } from "@/app/(app)/anadir/actions";
 import { Choice, FunctionsEditor, PhotoThumb, Toggle } from "./fields";
@@ -84,9 +86,13 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
       {form.traction && (
         <div className="grid gap-5 sm:grid-cols-[1fr_auto]">
           <div>
-            <Label htmlFor="wa" hint={form.traction === "vapor" ? "UIC · Whyte" : "UIC · AAR"}>
+            <HelpLabel
+              htmlFor="wa"
+              hint={form.traction === "vapor" ? "UIC · Whyte" : "UIC · AAR"}
+              help={HELP.wheelArrangement}
+            >
               Rodaje
-            </Label>
+            </HelpLabel>
             <select
               id="wa"
               className={field}
@@ -251,7 +257,7 @@ export function StepSystem({
       {form.system === "digital" && (
         <>
           <div>
-            <Label>Protocolo</Label>
+            <HelpLabel help={HELP.protocol}>Protocolo</HelpLabel>
             <Choice
               options={PROTOCOLS.map((p) => ({ id: p, label: p }))}
               value={form.details.protocol ?? ""}
@@ -260,7 +266,7 @@ export function StepSystem({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label>Decoder</Label>
+              <HelpLabel help={HELP.decoder}>Decoder</HelpLabel>
               <Choice
                 options={[
                   { id: "fabrica", label: "De fábrica" },
@@ -287,9 +293,9 @@ export function StepSystem({
               </datalist>
             </div>
             <div>
-              <Label htmlFor="addr" hint="1 – 10239">
+              <HelpLabel htmlFor="addr" hint="1 – 10239" help={HELP.address}>
                 Dirección digital
-              </Label>
+              </HelpLabel>
               <input
                 id="addr"
                 inputMode="numeric"
@@ -349,7 +355,7 @@ export function StepSystem({
       {form.system === "analogico" && (
         <>
           <div>
-            <Label>Corriente</Label>
+            <HelpLabel help={HELP.current}>Corriente</HelpLabel>
             <Choice
               options={[
                 { id: "dc", label: "Continua · 2 carriles" },
@@ -367,7 +373,7 @@ export function StepSystem({
             />
             {form.details.digitalReady && (
               <div>
-                <Label>Interfaz</Label>
+                <HelpLabel help={HELP.interface}>Interfaz</HelpLabel>
                 <Choice
                   options={INTERFACES.map((i) => ({ id: i, label: i }))}
                   value={form.details.interface ?? ""}
@@ -410,7 +416,9 @@ export function StepIdentity({ form, set, setD }: StepProps) {
         </datalist>
       </div>
       <div>
-        <Label htmlFor="ref">Referencia de catálogo</Label>
+        <HelpLabel htmlFor="ref" help={HELP.catalogRef}>
+          Referencia de catálogo
+        </HelpLabel>
         <input
           id="ref"
           className={`${field} font-mono`}
@@ -420,7 +428,9 @@ export function StepIdentity({ form, set, setD }: StepProps) {
         />
       </div>
       <div className="sm:col-span-2">
-        <Label hint="obligatorio">Escala</Label>
+        <HelpLabel hint="obligatorio" help={HELP.scale}>
+          Escala
+        </HelpLabel>
         <Choice
           options={SCALES.map((s) => ({ id: s.id, label: `${s.label} · ${s.ratio}` }))}
           value={form.scale}
@@ -457,7 +467,9 @@ export function StepIdentity({ form, set, setD }: StepProps) {
         </datalist>
       </div>
       <div>
-        <Label htmlFor="road">Serie y número (matrícula)</Label>
+        <HelpLabel htmlFor="road" help={HELP.roadNumber}>
+          Serie y número (matrícula)
+        </HelpLabel>
         <input
           id="road"
           className={`${field} font-mono`}
@@ -467,7 +479,7 @@ export function StepIdentity({ form, set, setD }: StepProps) {
         />
       </div>
       <div className="sm:col-span-2">
-        <Label>Época NEM</Label>
+        <HelpLabel help={HELP.epoch}>Época NEM</HelpLabel>
         <Choice
           options={EPOCHS.map((e) => ({ id: e, label: e }))}
           value={form.epoch}
@@ -486,7 +498,9 @@ export function StepIdentity({ form, set, setD }: StepProps) {
         />
       </div>
       <div>
-        <Label htmlFor="coupler">Enganche</Label>
+        <HelpLabel htmlFor="coupler" help={HELP.coupler}>
+          Enganche
+        </HelpLabel>
         <select
           id="coupler"
           className={field}
@@ -530,7 +544,9 @@ export function StepIdentity({ form, set, setD }: StepProps) {
         />
       </div>
       <div>
-        <Label htmlFor="ean">Código EAN</Label>
+        <HelpLabel htmlFor="ean" help={HELP.ean}>
+          Código EAN
+        </HelpLabel>
         <input
           id="ean"
           inputMode="numeric"

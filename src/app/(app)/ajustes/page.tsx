@@ -9,7 +9,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { TextSizePicker } from "@/components/text-size-picker";
 import { readTextSize } from "@/lib/text-size";
 import { Card, btn } from "@/components/ui";
+import { siteOrigin } from "@/lib/site";
 import { NameForm, PasswordForm } from "./forms";
+import { DeleteAccountForm, InstallApp, RemindersSwitch, ShareSettings } from "./more-forms";
 
 export const metadata: Metadata = { title: "Ajustes y perfil" };
 
@@ -57,7 +59,14 @@ const PLANS = [
 export default async function AjustesPage({ searchParams }: PageProps<"/ajustes">) {
   const { recuperar } = await searchParams;
   const { supabase, email, name } = await requireUser();
-  const { count } = await supabase.from("items").select("id", { count: "exact", head: true });
+  const [{ count }, { data: share }, { data: settings }, origin] = await Promise.all([
+    supabase.from("items").select("id", { count: "exact", head: true }),
+    supabase.from("shares").select("token, show_values").maybeSingle(),
+    supabase.from("user_settings").select("email_reminders").maybeSingle(),
+    siteOrigin(),
+  ]);
+  // Emails need a sending service and a daily job, which only exist once the app is online.
+  const emailReady = Boolean(process.env.RESEND_API_KEY && process.env.SUPABASE_SECRET_KEY);
   const jar = await cookies();
   const theme = jar.get("theme")?.value === "claro" ? "claro" : "oscuro";
   const textSize = readTextSize(jar.get("text")?.value);
@@ -86,6 +95,38 @@ export default async function AjustesPage({ searchParams }: PageProps<"/ajustes"
         <TextSizePicker initial={textSize} />
         <h3 className="mt-6 text-[17px] font-medium text-fg2">Colores</h3>
         <ThemeToggle initial={theme} withLabel className={`${btn.secondary} mt-2`} />
+      </Card>
+
+      <Card className="p-5">
+        <h2 className="text-[19px] font-semibold">Instalar en el móvil</h2>
+        <p className="mb-3 mt-1 text-[17px] text-fg3">
+          Railodex se queda como una app más, con su icono en la pantalla de inicio. No hace falta descargar nada de la
+          tienda.
+        </p>
+        <InstallApp />
+      </Card>
+
+      <Card id="compartir" className="scroll-mt-24 p-5">
+        <h2 className="text-[19px] font-semibold">Enseñar tu colección</h2>
+        <p className="mb-3 mt-1 text-[17px] text-fg3">
+          Un enlace para pasarlo al club o a la familia. Quien lo tenga verá tus piezas y sus fotos, pero no podrá
+          cambiar nada. No se ve dónde las guardas, tus notas ni lo que pagaste.
+        </p>
+        <ShareSettings url={share ? `${origin}/ver/${share.token}` : null} showValues={share?.show_values ?? false} />
+      </Card>
+
+      <Card className="p-5">
+        <h2 className="text-[19px] font-semibold">Avisos</h2>
+        <p className="mb-3 mt-1 text-[17px] text-fg3">
+          En Inicio te avisamos de los préstamos que se pasan de fecha, las preventas que llegan pronto y las
+          locomotoras que llevan más de un año sin revisar.
+        </p>
+        <RemindersSwitch on={settings?.email_reminders ?? false} available={emailReady} />
+        {!emailReady && (
+          <p className="mt-2 text-[16px] text-fg3">
+            El resumen por email estará disponible cuando Railodex esté publicada en internet.
+          </p>
+        )}
       </Card>
 
       <Card id="contrasena" className={`scroll-mt-24 p-5 ${recuperar ? "border-amb" : ""}`}>
@@ -147,6 +188,12 @@ export default async function AjustesPage({ searchParams }: PageProps<"/ajustes"
             </Link>
           )}
         </div>
+      </Card>
+
+      <Card className="border-red/30 p-5">
+        <h2 className="text-[19px] font-semibold">Borrar la cuenta</h2>
+        <p className="mb-3 mt-1 text-[17px] text-fg3">Si dejas de usar Railodex, puedes borrar todos tus datos.</p>
+        <DeleteAccountForm />
       </Card>
 
       <form action={signOut}>

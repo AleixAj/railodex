@@ -4,8 +4,7 @@ import { CircleCheck, Info } from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/ids";
 import type { Item } from "@/lib/types";
-import { ItemWizard } from "@/components/item-wizard/item-wizard";
-import { AddPaths } from "./add-paths";
+import { AddPiece } from "./add-paths";
 
 export const metadata: Metadata = { title: "Añadir pieza" };
 
@@ -41,8 +40,6 @@ export default async function AnadirPage({ searchParams }: PageProps<"/anadir">)
 
   return (
     <div className="flex flex-col gap-5">
-      <AddPaths startScanning={sp.camino === "escanear"} />
-
       {ean && owned && (
         <p
           role="status"
@@ -61,12 +58,15 @@ export default async function AnadirPage({ searchParams }: PageProps<"/anadir">)
         </p>
       )}
 
-      <ItemWizard
-        key={ean ?? duplicar ?? "nueva"}
-        mode="crear"
-        userId={userId}
+      <AddPiece
+        startScanning={sp.camino === "escanear"}
+        aiReady={Boolean(process.env.GEMINI_API_KEY)}
         initial={initial}
-        addresses={(addr ?? []).map((a) => ({ id: a.id, name: a.name, address: a.dcc_address as number }))}
+        formKey={ean ?? duplicar ?? "nueva"}
+        wizard={{
+          userId,
+          addresses: (addr ?? []).map((a) => ({ id: a.id, name: a.name, address: a.dcc_address as number })),
+        }}
       />
     </div>
   );

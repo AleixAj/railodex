@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { readTextSize } from "@/lib/text-size";
@@ -11,6 +11,14 @@ const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: [
 export const metadata: Metadata = {
   title: { default: "Railodex", template: "%s · Railodex" },
   description: "Cataloga tu colección de modelismo ferroviario: locomotoras, coches y vagones.",
+  appleWebApp: { capable: true, title: "Railodex", statusBarStyle: "black-translucent" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#12110f" },
+    { media: "(prefers-color-scheme: light)", color: "#f3eee4" },
+  ],
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

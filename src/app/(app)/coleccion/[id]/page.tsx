@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Copy, MapPin, Pencil, TriangleAlert } from "lucide-react";
+import { ChevronLeft, Copy, MapPin, Pencil, Printer, TriangleAlert } from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
 import { photoSrc } from "@/lib/photos";
 import { isUuid } from "@/lib/ids";
@@ -17,7 +17,7 @@ import {
   scaleInfo,
 } from "@/lib/catalog";
 import { completeness, money, shortDate } from "@/lib/format";
-import type { Item, ItemEvent, ItemPhoto } from "@/lib/types";
+import type { Item, ItemDocument, ItemEvent, ItemLoan, ItemPhoto } from "@/lib/types";
 import { Card, ScaleBadge, SectionTitle, Tag, btn } from "@/components/ui";
 import { WheelDiagram } from "@/components/wheel-diagram";
 import {
@@ -28,11 +28,14 @@ import {
   Gallery,
   StatusSelect,
 } from "./client-parts";
+import { DocumentsCard, LoanCard } from "./extras";
 
 type FichaItem = Item & {
   item_photos: ItemPhoto[];
   item_events: ItemEvent[];
   composition_items: { composition_id: string }[];
+  item_loans: ItemLoan[];
+  item_documents: ItemDocument[];
 };
 
 // One request-scoped loader, so the page title and the page share the same query.
@@ -40,10 +43,14 @@ const loadItem = cache(async (id: string) => {
   const { supabase } = await requireUser();
   const { data } = await supabase
     .from("items")
-    .select("*, item_photos(id, item_id, path, position), item_events(*), composition_items(composition_id)")
+    .select(
+      "*, item_photos(id, item_id, path, position), item_events(*), composition_items(composition_id), item_loans(*), item_documents(*)",
+    )
     .eq("id", id)
     .order("position", { referencedTable: "item_photos" })
     .order("happened_on", { referencedTable: "item_events", ascending: false })
+    .order("lent_on", { referencedTable: "item_loans", ascending: false })
+    .order("created_at", { referencedTable: "item_documents" })
     .maybeSingle();
   return data as FichaItem | null;
 });
@@ -58,7 +65,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
   const { id } = await params;
   const failedPhotos = Number((await searchParams).fotos_fallidas) || 0;
   if (!isUuid(id)) notFound();
-  const { supabase } = await requireUser();
+  const { supabase, userId } = await requireUser();
 
   // The piece, the trains list and the DCC addresses in use, all at once.
   const [item, { data: compsData }, { data: addressData }] = await Promise.all([
@@ -115,6 +122,9 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
           </Link>
           <Link href={`/anadir?duplicar=${item.id}`} className={`${btn.secondary}`} title="Duplicar">
             <Copy className="h-5 w-5" /> <span>Duplicar</span>
+          </Link>
+          <Link href={`/coleccion/${item.id}/imprimir`} className={btn.secondary}>
+            <Printer className="h-5 w-5" /> Imprimir
           </Link>
           <CompositionPicker itemId={item.id} compositions={compositions} />
           <DeleteItemButton itemId={item.id} name={item.name} />
@@ -349,6 +359,11 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
             />
           </dl>
         </Card>
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-2">
+        <LoanCard itemId={item.id} loans={item.item_loans} />
+        <DocumentsCard itemId={item.id} userId={userId} documents={item.item_documents} />
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr]">

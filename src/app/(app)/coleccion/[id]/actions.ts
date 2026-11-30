@@ -6,14 +6,19 @@ import { requireUser } from "@/lib/supabase/server";
 import { parseAmount } from "@/lib/numbers";
 import { isISODate, TIME_ZONE, todayISO } from "@/lib/dates";
 import { PHOTO_BUCKET, storageFiles } from "@/lib/photos";
+import { DOC_BUCKET } from "@/lib/documents";
 import { EVENT_KINDS, STATUSES } from "@/lib/catalog";
 
 export async function deleteItem(itemId: string) {
   const { supabase } = await requireUser();
-  const { data: photos } = await supabase.from("item_photos").select("path").eq("item_id", itemId);
+  const [{ data: photos }, { data: docs }] = await Promise.all([
+    supabase.from("item_photos").select("path").eq("item_id", itemId),
+    supabase.from("item_documents").select("path").eq("item_id", itemId),
+  ]);
   const { error } = await supabase.from("items").delete().eq("id", itemId);
   if (error) return { error: "No se ha podido borrar la pieza." };
   if (photos?.length) await supabase.storage.from(PHOTO_BUCKET).remove(photos.flatMap((p) => storageFiles(p.path)));
+  if (docs?.length) await supabase.storage.from(DOC_BUCKET).remove(docs.map((d) => d.path));
   revalidatePath("/", "layout");
   redirect("/coleccion");
 }

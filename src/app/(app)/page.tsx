@@ -1,6 +1,17 @@
 import Link from "next/link";
-import { FileUp, Library, Plus, ScanBarcode } from "lucide-react";
+import {
+  BellRing,
+  ChevronRight,
+  FileUp,
+  Handshake,
+  Library,
+  PackageCheck,
+  Plus,
+  ScanBarcode,
+  Wrench,
+} from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
+import { remindersFor, type Reminder } from "@/lib/reminders";
 import { coversOf } from "@/lib/photos";
 import { EPOCHS, KINDS, scaleInfo, labelOf, EVENT_KINDS } from "@/lib/catalog";
 import { completeness, longToday, money, shortDate } from "@/lib/format";
@@ -12,7 +23,7 @@ export default async function InicioPage() {
   const { supabase, name } = await requireUser();
 
   // Everything in one go; these queries don't depend on each other.
-  const [{ data: itemsData }, { data: eventsData }, { data: reservedWishes }] = await Promise.all([
+  const [{ data: itemsData }, { data: eventsData }, { data: reservedWishes }, reminders] = await Promise.all([
     supabase
       .from("items")
       .select(
@@ -30,6 +41,7 @@ export default async function InicioPage() {
       .eq("status", "reservada")
       .order("expected_date", { ascending: true, nullsFirst: false })
       .limit(4),
+    remindersFor(supabase),
   ]);
 
   const items = (itemsData ?? []) as Item[];
@@ -95,6 +107,8 @@ export default async function InicioPage() {
         />
         <QuickAction href="/importar" icon={FileUp} title="Importar mi lista" text="Desde Excel o CSV" />
       </div>
+
+      {reminders.length > 0 && <Reminders list={reminders} />}
 
       {owned.length === 0 ? (
         <EmptyState
@@ -401,5 +415,38 @@ function Donut({ pct }: { pct: number }) {
         <CountUp value={pct} format="pct" />
       </span>
     </div>
+  );
+}
+
+const REMINDER_ICONS = { prestamo: Handshake, preventa: PackageCheck, revision: Wrench };
+
+function Reminders({ list }: { list: Reminder[] }) {
+  return (
+    <Card className="appear p-5">
+      <SectionTitle>
+        <span className="flex items-center gap-2">
+          <BellRing className="h-5 w-5 text-ambtx" /> Avisos
+        </span>
+      </SectionTitle>
+      <ul className="mt-3 flex flex-col gap-2">
+        {list.map((r) => {
+          const Icon = REMINDER_ICONS[r.kind];
+          return (
+            <li key={r.text}>
+              <Link
+                href={r.href}
+                className={`press flex min-h-14 items-center gap-3 rounded-xl border px-4 py-3 text-[17px] hover:border-fg3 ${
+                  r.urgent ? "border-red/50 bg-red2" : "border-ln bg-s3"
+                }`}
+              >
+                <Icon className={`h-6 w-6 flex-none ${r.urgent ? "text-red" : "text-ambtx"}`} />
+                <span className="flex-1">{r.text}</span>
+                <ChevronRight className="h-5 w-5 flex-none text-fg3" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
   );
 }
