@@ -9,7 +9,12 @@ import type { Item } from "@/lib/types";
 
 export type Suggestion = { fields?: Partial<Item>; summary?: string; error?: string };
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+// Tried in order: if one is overloaded or out of quota, the next one answers.
+// The "lite" models were faster but made up wrong locos in tests, so they're left out.
+// Web search (google_search) would help with catalogue numbers, but it isn't in the free tier.
+const MODELS = [process.env.GEMINI_MODEL, "gemini-3-flash-preview", "gemini-3.6-flash"].filter(
+  (m, i, all): m is string => Boolean(m) && all.indexOf(m) === i,
+);
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 const SHAPE = `Devuelve SOLO un objeto JSON, sin texto alrededor, con estas claves (omite las que no sepas con seguridad, no inventes):
@@ -38,14 +43,11 @@ export async function lookupModel(query: string): Promise<Suggestion> {
   await requireUser();
   const q = query.trim().slice(0, 120);
   if (q.length < 3) return { error: "Escribe el fabricante y la referencia, por ejemplo «Roco 73845»." };
-  return ask(
-    [
-      {
-        text: `Eres un experto en modelismo ferroviario. Busca el modelo «${q}» (fabricante y número de catálogo) en las webs de los fabricantes y tiendas, y dime sus datos.\n${SHAPE}`,
-      },
-    ],
-    true,
-  );
+  return ask([
+    {
+      text: `Eres un experto en modelismo ferroviario. Dime los datos del modelo «${q}» (fabricante y número de catálogo). Si no reconoces esa referencia con seguridad, responde {"found": false, "summary": "..."} en vez de suponer.\n${SHAPE}`,
+    },
+  ]);
 }
 
 export async function recognizePhoto(base64: string, mime: string): Promise<Suggestion> {
@@ -53,39 +55,44 @@ export async function recognizePhoto(base64: string, mime: string): Promise<Sugg
   if (!["image/jpeg", "image/webp", "image/png"].includes(mime))
     return { error: "La foto tiene que ser JPG, PNG o WebP." };
   if (base64.length * 0.75 > MAX_PHOTO_BYTES) return { error: "La foto es demasiado grande." };
-  return ask(
-    [
-      { inlineData: { mimeType: mime, data: base64 } },
-      {
-        text: `Eres un experto en modelismo ferroviario. Mira esta foto de un modelo de tren (o de su caja) e identifícalo: tipo, compañía, serie, época, escala si se puede deducir y, si se lee en la caja, fabricante y referencia.\n${SHAPE}`,
-      },
-    ],
-    false,
-  );
+  return ask([
+    { inlineData: { mimeType: mime, data: base64 } },
+    {
+      text: `Eres un experto en modelismo ferroviario. Mira esta foto de un modelo de tren (o de su caja) e identifícalo: tipo, compañía, serie, época, escala si se puede deducir y, si se lee en la caja, fabricante y referencia.\n${SHAPE}`,
+    },
+  ]);
 }
 
-async function ask(parts: object[], search: boolean): Promise<Suggestion> {
+async function ask(parts: object[]): Promise<Suggestion> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return { error: "La IA todavía no está configurada." };
 
-  let res: Response;
-  try {
-    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts }],
-        // Searching the web is what makes "Roco 73845" work; a photo doesn't need it.
-        ...(search ? { tools: [{ google_search: {} }] } : {}),
-        generationConfig: { temperature: 0.2 },
-      }),
-      signal: AbortSignal.timeout(45_000),
-    });
-  } catch {
-    return { error: "La IA ha tardado demasiado. Vuelve a intentarlo." };
+  let res: Response | undefined;
+  let lastStatus = 0;
+  for (const model of MODELS) {
+    try {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts }],
+          // Low thinking: same answers in tests, but seconds instead of a minute.
+          generationConfig: { temperature: 0.2, thinkingConfig: { thinkingLevel: "low" } },
+        }),
+        signal: AbortSignal.timeout(30_000),
+      });
+    } catch {
+      res = undefined;
+      continue;
+    }
+    if (res.ok) break;
+    lastStatus = res.status;
+    res = undefined;
   }
-  if (res.status === 429) return { error: "Se ha llegado al límite gratuito de la IA por hoy. Prueba mañana." };
-  if (!res.ok) return { error: "La IA no ha podido responder. Vuelve a intentarlo en un rato." };
+  if (!res) {
+    if (lastStatus === 429) return { error: "Se ha llegado al límite gratuito de la IA por hoy. Prueba mañana." };
+    return { error: "La IA está muy ocupada ahora mismo. Vuelve a intentarlo en un rato." };
+  }
 
   const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
   const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";

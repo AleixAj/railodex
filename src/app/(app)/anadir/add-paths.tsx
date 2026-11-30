@@ -158,7 +158,7 @@ export function AddPiece({
             <Sparkles className="mt-0.5 h-5 w-5 flex-none text-ambtx" />
             <div className="flex-1">
               <p className="font-semibold">
-                He rellenado el formulario con lo que he encontrado. Revísalo antes de guardar.
+                He rellenado el formulario con lo que sabe la IA. Puede equivocarse: revísalo antes de guardar.
               </p>
               {result.summary && <p className="mt-1 text-fg2">{result.summary}</p>}
             </div>
