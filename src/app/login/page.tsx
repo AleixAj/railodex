@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { safeNext } from "@/lib/redirects";
 import { LoginForm } from "./login-form";
+import { LoginMosaic, MosaicCredit } from "@/components/login-mosaic";
 
 export const metadata: Metadata = { title: "Entrar" };
 
@@ -15,8 +16,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
-      <section className="photo-placeholder relative hidden flex-col justify-end p-12 lg:flex">
-        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent" aria-hidden />
+      <section className="relative hidden flex-col justify-end overflow-hidden bg-bg p-12 lg:flex">
+        <LoginMosaic />
+        <div className="absolute inset-0 bg-gradient-to-t from-bg from-15% via-bg/60 via-45% to-bg/0" aria-hidden />
+        <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-bg to-transparent" aria-hidden />
         <div className="relative max-w-lg">
           <p className="mb-3 font-mono text-[15px] tracking-[0.08em] text-fg3">RAILODEX · TU COLECCIÓN</p>
           <h1 className="font-display text-5xl font-bold leading-[1.02] tracking-tight">
@@ -25,6 +28,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <p className="mt-4 text-lg text-fg2">
             Cataloga tus locomotoras, coches y vagones con todo detalle: referencia, rodaje, decoder, compra y
             mantenimiento.
+          </p>
+          <p className="mt-6">
+            <MosaicCredit />
           </p>
         </div>
       </section>

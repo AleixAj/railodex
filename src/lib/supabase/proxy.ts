@@ -6,7 +6,7 @@ import { supabaseEnv } from "./env";
 // /ver is the read-only shared collection, open to anyone with the link.
 // /api/avisos is the daily email job; it checks its own secret.
 // The manifest and icons have to load before login too, or the phone can't install the app.
-const PUBLIC_PATHS = ["/login", "/auth", "/ver", "/api/avisos", "/manifest.webmanifest", "/icono", "/apple-icon"];
+const PUBLIC_PATHS = ["/login", "/creditos", "/auth", "/ver", "/api/avisos", "/manifest.webmanifest", "/icono", "/apple-icon"];
 
 /** Refreshes the session on every request and sends logged-out users to /login. */
 export async function updateSession(request: NextRequest) {

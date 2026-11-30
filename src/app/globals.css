@@ -518,3 +518,32 @@ html.theme-switching::view-transition-new(root) {
 [role="status"] {
   animation: page-enter 280ms var(--ease-out) both;
 }
+
+/* Login mosaic: columns of photos drifting slowly, one up, the next down. */
+.mosaic-column {
+  animation: mosaic-up 90s linear infinite;
+}
+.mosaic-down {
+  animation-name: mosaic-down;
+}
+@keyframes mosaic-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-100% / 3 - 4px));
+  }
+}
+@keyframes mosaic-down {
+  from {
+    transform: translateY(calc(-100% / 3 - 4px));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mosaic-column {
+    animation: none;
+  }
+}
