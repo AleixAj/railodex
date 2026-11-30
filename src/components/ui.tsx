@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Armchair, Container, Signpost, TrainFront, TramFront, type LucideIcon } from "lucide-react";
+import { Container, Signpost, TrainFront, TramFront, type LucideIcon } from "lucide-react";
+import { PassengerCoach } from "@/components/rail-icons";
 import { scaleInfo, type Kind } from "@/lib/catalog";
 
 export const KIND_ICONS: Record<Kind, LucideIcon> = {
   locomotora: TrainFront,
   automotor: TramFront,
-  coche: Armchair,
+  coche: PassengerCoach,
   vagon: Container,
   accesorio: Signpost,
 };

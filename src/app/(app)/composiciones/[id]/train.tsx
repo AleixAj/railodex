@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { addTransitionType, useOptimistic, useRef, useState, useTransition } from "react";
-import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2, X } from "lucide-react";
-import type { Kind } from "@/lib/catalog";
+import { Check, ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { KINDS, type Kind } from "@/lib/catalog";
 import { PhotoBox, ScaleBadge, btn, field } from "@/components/ui";
 import { ListItemMotion } from "@/components/motion";
 import {
@@ -13,6 +13,8 @@ import {
   renameComposition,
   reorderComposition,
 } from "../actions";
+
+export type Candidate = { id: string; name: string; kind: Kind; scale: string; ref: string; cover?: string };
 
 export type Member = {
   id: string;
@@ -86,18 +88,9 @@ export function CompositionHeader({ id, name }: { id: string; name: string }) {
   );
 }
 
-export function Train({
-  id,
-  members,
-  available,
-}: {
-  id: string;
-  members: Member[];
-  available: { id: string; label: string }[];
-}) {
+export function Train({ id, members, available }: { id: string; members: Member[]; available: Candidate[] }) {
   const [list, setList] = useOptimistic(members);
   const [pending, start] = useTransition();
-  const [toAdd, setToAdd] = useState("");
 
   const move = (from: number, to: number) => {
     if (to < 0 || to >= list.length) return;
@@ -187,35 +180,152 @@ export function Train({
         />
       </div>
 
-      <form
-        className="flex flex-col gap-2 sm:flex-row"
-        action={() =>
-          start(async () => {
-            addTransitionType("reorder");
-            await addToComposition(id, toAdd);
-            setToAdd("");
-          })
-        }
-      >
-        <select
-          aria-label="Pieza para añadir"
-          value={toAdd}
-          onChange={(e) => setToAdd(e.target.value)}
-          className={`${field} sm:max-w-md`}
-        >
-          <option value="">
-            {available.length ? "Elige una pieza de tu colección…" : "No quedan piezas por añadir"}
-          </option>
-          {available.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.label}
-            </option>
-          ))}
-        </select>
-        <button className={btn.primary} disabled={!toAdd || pending}>
-          <Plus className="h-5 w-5" /> Añadir al final
-        </button>
-      </form>
+      <PiecePicker compositionId={id} available={available} />
     </div>
+  );
+}
+
+const KIND_FILTERS: { id: "" | Kind; label: string }[] = [
+  { id: "", label: "Todas" },
+  ...KINDS.map((k) => ({ id: k.id, label: k.label })),
+];
+
+/**
+ * Picks pieces to add to the train. A window with a photo of each one, because by the
+ * name alone it's easy to mix up two coaches of the same series. Stays open so a whole
+ * train can be added in one go.
+ */
+function PiecePicker({ compositionId, available }: { compositionId: string; available: Candidate[] }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState<"" | Kind>("");
+  const [added, setAdded] = useState<string[]>([]);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [, start] = useTransition();
+
+  const q = query.trim().toLowerCase();
+  const shown = available.filter(
+    (a) => (!kind || a.kind === kind) && (!q || `${a.name} ${a.ref} ${a.scale}`.toLowerCase().includes(q)),
+  );
+  // Only offer the type filters that would show something.
+  const kinds = KIND_FILTERS.filter((k) => !k.id || available.some((a) => a.kind === k.id));
+
+  const add = (piece: Candidate) => {
+    setBusy(piece.id);
+    setError("");
+    start(async () => {
+      addTransitionType("reorder");
+      const res = await addToComposition(compositionId, piece.id).catch(() => ({ error: "Sin conexión." }));
+      if (res?.error) setError(res.error);
+      else setAdded((list) => [...list, piece.id]);
+      setBusy("");
+    });
+  };
+
+  return (
+    <>
+      <button
+        onClick={() => {
+          setAdded([]);
+          dialog.current?.showModal();
+        }}
+        disabled={available.length === 0}
+        className={`${btn.primary} self-start`}
+      >
+        <Plus className="h-5 w-5" /> {available.length ? "Añadir piezas al tren" : "No quedan piezas por añadir"}
+      </button>
+      <dialog
+        ref={dialog}
+        aria-labelledby="picker-title"
+        className="m-auto max-h-[min(860px,calc(100dvh-32px))] w-[min(760px,calc(100%-24px))] flex-col rounded-2xl border border-ln2 bg-s1 p-0 text-fg backdrop:bg-black/60 open:flex"
+      >
+        <div className="flex flex-col gap-3 border-b border-ln p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="picker-title" className="font-display text-2xl font-bold">
+              Añadir piezas al tren
+            </h2>
+            <button onClick={() => dialog.current?.close()} className={`${btn.secondary} h-11 min-h-11 px-4`}>
+              Listo
+            </button>
+          </div>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-fg3" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar por nombre o referencia"
+              aria-label="Buscar pieza"
+              className={`${field} pl-11`}
+            />
+          </div>
+          {kinds.length > 2 && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de pieza">
+              {kinds.map((k) => (
+                <button
+                  key={k.id}
+                  onClick={() => setKind(k.id)}
+                  aria-pressed={kind === k.id}
+                  className={`press h-10 rounded-full border px-4 text-[16px] ${
+                    kind === k.id ? "border-amb bg-amb2 text-ambtx" : "border-ln2 bg-s3 text-fg2 hover:text-fg"
+                  }`}
+                >
+                  {k.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {error && (
+            <p role="alert" className="text-red">
+              {error}
+            </p>
+          )}
+        </div>
+
+        <ul className="flex flex-col gap-2 overflow-y-auto p-4">
+          {shown.length === 0 && <li className="px-2 py-8 text-center text-fg3">Ninguna pieza coincide.</li>}
+          {shown.map((a) => {
+            const done = added.includes(a.id);
+            return (
+              <li key={a.id}>
+                <button
+                  onClick={() => add(a)}
+                  disabled={done || busy === a.id}
+                  className={`press flex w-full items-center gap-4 rounded-xl border p-2.5 pr-4 text-left ${
+                    done ? "border-grn/40 bg-grn2" : "border-ln bg-s3 hover:border-amb"
+                  }`}
+                >
+                  <span className="h-[72px] w-[108px] flex-none overflow-hidden rounded-lg border border-ln">
+                    <PhotoBox src={a.cover} alt="" kind={a.kind} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[18px] font-semibold leading-snug">{a.name}</span>
+                    <span className="mt-1 flex flex-wrap items-center gap-2 text-[16px] text-fg3">
+                      <ScaleBadge scale={a.scale} />
+                      <span className="font-mono">{a.ref}</span>
+                    </span>
+                  </span>
+                  <span
+                    className={`flex flex-none items-center gap-1.5 text-[16px] font-semibold ${done ? "text-grn" : "text-ambtx"}`}
+                  >
+                    {done ? (
+                      <>
+                        <Check className="h-5 w-5" /> Añadida
+                      </>
+                    ) : busy === a.id ? (
+                      "Añadiendo…"
+                    ) : (
+                      <>
+                        <Plus className="h-5 w-5" /> Añadir
+                      </>
+                    )}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </dialog>
+    </>
   );
 }

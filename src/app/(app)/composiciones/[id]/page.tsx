@@ -39,7 +39,7 @@ export default async function ComposicionPage({ params }: PageProps<"/composicio
   const byId = new Map(items.map((i) => [i.id, i]));
   const ordered = (links ?? []).map((l) => byId.get(l.item_id)).filter(Boolean) as Item[];
   const inTrain = new Set(ordered.map((i) => i.id));
-  const covers = coversOf(ordered);
+  const covers = coversOf(items);
 
   const members: Member[] = ordered.map((i) => ({
     id: i.id,
@@ -55,7 +55,11 @@ export default async function ComposicionPage({ params }: PageProps<"/composicio
     .filter((i) => !inTrain.has(i.id) && i.status !== "vendida")
     .map((i) => ({
       id: i.id,
-      label: `${i.name} · ${[i.manufacturer, i.catalog_ref].filter(Boolean).join(" ")} · ${i.scale}`,
+      name: i.name,
+      kind: i.kind,
+      scale: i.scale,
+      ref: [i.manufacturer, i.catalog_ref].filter(Boolean).join(" "),
+      cover: covers[i.id],
     }));
 
   const withLength = ordered.filter((i) => i.details?.lengthMm);
