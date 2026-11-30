@@ -41,8 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# AI demo photos (generated with scripts/demo-photos.py)
-/public/demo/
+# Demo photos: the downloaded originals stay local (scripts/demo-photos.py);
+# the WebP copies the public demo shows are committed (scripts/demo-webp.mjs).
+/public/demo/*.jpg
 
 # Cloudflare (OpenNext / wrangler)
 .open-next

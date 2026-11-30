@@ -12,6 +12,7 @@ Web app for cataloguing model railway collections: locomotives, coaches and wago
    - `supabase/migrations/20261130120000_prestamos_documentos_compartir.sql` (loans, documents, the share link, reminder settings and deleting your own account)
    - `supabase/migrations/20261130180000_catalogo_comun.sql` (the shared catalogue of models that fills itself from saved pieces)
    - `supabase/migrations/20261130210000_revision_seguridad.sql` (shared links only open the photos they show; the catalogue stops copying each piece's own name)
+   - `supabase/migrations/20261201090000_demo_publica.sql` (public demo: no uploads, sharing or catalogue learning for demo visitors; deletes their accounts after a day). It also needs **Authentication → Sign In / Providers → Allow anonymous sign-ins** turned on.
 3. In **Project Settings → API Keys**, copy the project URL and the _publishable_ key into `.env.local` (use `.env.example` as the template).
 4. In **Authentication → URL Configuration**, add `http://localhost:3000/auth/**` to _Redirect URLs_ (it covers the confirmation email and the "forgot password" link).
 5. Start it up:

@@ -1,8 +1,8 @@
 """
-Builds src/app/(app)/demo/pieces.json: every example piece, its Wikimedia Commons photo
+Builds src/lib/demo/pieces.json: every example piece, its Wikimedia Commons photo
 (author and licence fetched from Commons) and the crop used by scripts/demo-photos.py.
 
-    python scripts/demo-pieces.py && npx prettier --write "src/app/(app)/demo/pieces.json"
+    python scripts/demo-pieces.py && npx prettier --write "src/lib/demo/pieces.json"
 
 Run it from the repository root.
 """
@@ -211,5 +211,5 @@ for p in P:
     if p["item"]["status"] == "vendida":
         p["item"]["notes"] = "Vendida en la bolsa de Alcalá en marzo de 2026 por 210 €. " + p["item"]["notes"]
     print(p["slug"], "|", ph["author"], "|", ph["license"])
-with open("src/app/(app)/demo/pieces.json", "w", encoding="utf-8", newline="\n") as f:
+with open("src/lib/demo/pieces.json", "w", encoding="utf-8", newline="\n") as f:
     f.write(json.dumps(P, ensure_ascii=False, indent=2) + "\n")

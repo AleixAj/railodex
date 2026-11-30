@@ -17,7 +17,8 @@ export async function deleteItem(itemId: string) {
   ]);
   const { error } = await supabase.from("items").delete().eq("id", itemId);
   if (error) return { error: "No se ha podido borrar la pieza." };
-  if (photos?.length) await supabase.storage.from(PHOTO_BUCKET).remove(photos.flatMap((p) => storageFiles(p.path)));
+  const files = (photos ?? []).flatMap((p) => storageFiles(p.path));
+  if (files.length) await supabase.storage.from(PHOTO_BUCKET).remove(files);
   if (docs?.length) await supabase.storage.from(DOC_BUCKET).remove(docs.map((d) => d.path));
   revalidatePath("/", "layout");
   redirect("/coleccion");

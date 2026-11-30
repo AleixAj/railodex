@@ -24,6 +24,7 @@ export async function syncPhotos(
   }: { userId: string; itemId: string; before: Kept[]; kept: Kept[]; added: File[] },
 ) {
   const removed = before.filter((p) => !kept.some((k) => k.id === p.id));
+  const removedFiles = removed.flatMap((p) => storageFiles(p.path));
   // `before` comes in saved order, so only photos whose index changed need updating.
   const moved = kept.filter((p, index) => before.findIndex((b) => b.id === p.id) !== index);
 
@@ -37,7 +38,7 @@ export async function syncPhotos(
             removed.map((p) => p.id),
           )
       : null,
-    removed.length ? supabase.storage.from(PHOTO_BUCKET).remove(removed.flatMap((p) => storageFiles(p.path))) : null,
+    removedFiles.length ? supabase.storage.from(PHOTO_BUCKET).remove(removedFiles) : null,
     ...moved.map((p) =>
       supabase
         .from("item_photos")

@@ -11,8 +11,13 @@ export function thumbPath(path: string) {
   return path.replace(/\.webp$/, "_t.webp");
 }
 
+// The public demo's photos are static files (public/demo/...), shared by every demo
+// visitor instead of copied into storage for each one.
+export const isDemoPhoto = (path: string) => path.startsWith("demo/");
+
 export function photoSrc(path: string, size: PhotoSize = "full") {
-  return `/foto/${size === "thumb" ? thumbPath(path) : path}`;
+  const file = size === "thumb" ? thumbPath(path) : path;
+  return isDemoPhoto(path) ? `/${file}` : `/foto/${file}`;
 }
 
 /** The cover is the photo with the lowest position. */
@@ -36,5 +41,5 @@ export function coversOf(items: WithPhotos[], size: PhotoSize = "thumb") {
 
 /** Every file a photo row owns in storage, for deleting. */
 export function storageFiles(path: string) {
-  return [path, thumbPath(path)];
+  return isDemoPhoto(path) ? [] : [path, thumbPath(path)];
 }

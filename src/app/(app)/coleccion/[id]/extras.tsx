@@ -8,6 +8,7 @@ import { shortDate } from "@/lib/format";
 import { DOC_BUCKET, DOC_TYPES, MAX_DOC_BYTES, fileSize } from "@/lib/documents";
 import type { ItemDocument, ItemLoan } from "@/lib/types";
 import { Card, SectionTitle, btn, field, Label } from "@/components/ui";
+import { DEMO_UPLOAD_NOTE, useIsDemo } from "@/components/demo-context";
 import { deleteDocument, deleteLoan, lendItem, returnItem, saveDocument, type LoanState } from "./extra-actions";
 
 // ─── Loans ───────────────────────────────────────────────────
@@ -195,6 +196,7 @@ export function DocumentsCard({
   userId: string;
   documents: ItemDocument[];
 }) {
+  const isDemo = useIsDemo();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -233,9 +235,11 @@ export function DocumentsCard({
     <Card className="p-5">
       <SectionTitle
         aside={
-          <button onClick={() => input.current?.click()} disabled={Boolean(busy)} className={`${btn.secondary} h-10`}>
-            <Paperclip className="h-5 w-5" /> Añadir
-          </button>
+          isDemo ? undefined : (
+            <button onClick={() => input.current?.click()} disabled={Boolean(busy)} className={`${btn.secondary} h-10`}>
+              <Paperclip className="h-5 w-5" /> Añadir
+            </button>
+          )
         }
       >
         Documentos
@@ -262,7 +266,8 @@ export function DocumentsCard({
       )}
       {documents.length === 0 ? (
         <p className="mt-3 text-[17px] text-fg3">
-          Guarda aquí las instrucciones en PDF, la factura o el certificado. Hasta 10 por pieza, 10 MB cada uno.
+          {isDemo && <>{DEMO_UPLOAD_NOTE} </>}Guarda aquí las instrucciones en PDF, la factura o el certificado. Hasta
+          10 por pieza, 10 MB cada uno.
         </p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2">

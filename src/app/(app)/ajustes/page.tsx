@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import Link from "next/link";
-import { Check, DatabaseBackup, FileSpreadsheet, LogOut, Sparkles } from "lucide-react";
+import { Check, DatabaseBackup, FileSpreadsheet, LogOut } from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
 import { FREE_PLAN_LIMIT } from "@/lib/catalog";
 import { signOut } from "@/app/actions";
@@ -57,7 +56,7 @@ const PLANS = [
 
 export default async function AjustesPage({ searchParams }: PageProps<"/ajustes">) {
   const { recuperar } = await searchParams;
-  const { supabase, email, name } = await requireUser();
+  const { supabase, email, name, isDemo } = await requireUser();
   const [{ count }, { data: share }, { data: settings }, origin] = await Promise.all([
     supabase.from("items").select("id", { count: "exact", head: true }),
     supabase.from("shares").select("token, show_values").maybeSingle(),
@@ -78,7 +77,13 @@ export default async function AjustesPage({ searchParams }: PageProps<"/ajustes"
       <Card className="p-5">
         <h2 className="text-[19px] font-semibold">Perfil</h2>
         <p className="mt-1 text-[17px] text-fg3">
-          Entras con <span className="text-fg2">{email}</span>.
+          {isDemo ? (
+            "Estás probando la demo, sin cuenta. Lo que cambies se borra al salir."
+          ) : (
+            <>
+              Entras con <span className="text-fg2">{email}</span>.
+            </>
+          )}
         </p>
         <div className="mt-4">
           <NameForm name={name} />
@@ -105,40 +110,48 @@ export default async function AjustesPage({ searchParams }: PageProps<"/ajustes"
         <InstallApp />
       </Card>
 
-      <Card id="compartir" className="scroll-mt-24 p-5">
-        <h2 className="text-[19px] font-semibold">Enseñar tu colección</h2>
-        <p className="mb-3 mt-1 text-[17px] text-fg3">
-          Un enlace para pasarlo al club o a la familia. Quien lo tenga verá tus piezas y sus fotos, pero no podrá
-          cambiar nada. No se ve dónde las guardas, tus notas ni lo que pagaste.
-        </p>
-        <ShareSettings url={share ? `${origin}/ver/${share.token}` : null} showValues={share?.show_values ?? false} />
-      </Card>
+      {/* A demo account has no email or password, and sharing it makes no sense. */}
+      {!isDemo && (
+        <>
+          <Card id="compartir" className="scroll-mt-24 p-5">
+            <h2 className="text-[19px] font-semibold">Enseñar tu colección</h2>
+            <p className="mb-3 mt-1 text-[17px] text-fg3">
+              Un enlace para pasarlo al club o a la familia. Quien lo tenga verá tus piezas y sus fotos, pero no podrá
+              cambiar nada. No se ve dónde las guardas, tus notas ni lo que pagaste.
+            </p>
+            <ShareSettings
+              url={share ? `${origin}/ver/${share.token}` : null}
+              showValues={share?.show_values ?? false}
+            />
+          </Card>
 
-      <Card className="p-5">
-        <h2 className="text-[19px] font-semibold">Avisos</h2>
-        <p className="mb-3 mt-1 text-[17px] text-fg3">
-          En Inicio te avisamos de los préstamos que se pasan de fecha, las preventas que llegan pronto y las
-          locomotoras que llevan más de un año sin revisar.
-        </p>
-        <RemindersSwitch on={settings?.email_reminders ?? false} available={emailReady} />
-        {!emailReady && (
-          <p className="mt-2 text-[16px] text-fg3">
-            El resumen por email estará disponible cuando Railodex esté publicada en internet.
-          </p>
-        )}
-      </Card>
+          <Card className="p-5">
+            <h2 className="text-[19px] font-semibold">Avisos</h2>
+            <p className="mb-3 mt-1 text-[17px] text-fg3">
+              En Inicio te avisamos de los préstamos que se pasan de fecha, las preventas que llegan pronto y las
+              locomotoras que llevan más de un año sin revisar.
+            </p>
+            <RemindersSwitch on={settings?.email_reminders ?? false} available={emailReady} />
+            {!emailReady && (
+              <p className="mt-2 text-[16px] text-fg3">
+                El resumen por email estará disponible cuando Railodex esté publicada en internet.
+              </p>
+            )}
+          </Card>
 
-      <Card id="contrasena" className={`scroll-mt-24 p-5 ${recuperar ? "border-amb" : ""}`}>
-        <h2 className="text-[19px] font-semibold">Contraseña</h2>
-        {recuperar && (
-          <p role="status" className="mt-2 text-ambtx">
-            Has entrado con el enlace del email. Elige ahora tu contraseña nueva.
-          </p>
-        )}
-        <div className="mt-4">
-          <PasswordForm />
-        </div>
-      </Card>
+          <Card id="contrasena" className={`scroll-mt-24 p-5 ${recuperar ? "border-amb" : ""}`}>
+            <h2 className="text-[19px] font-semibold">Contraseña</h2>
+            {recuperar && (
+              <p role="status" className="mt-2 text-ambtx">
+                Has entrado con el enlace del email. Elige ahora tu contraseña nueva.
+              </p>
+            )}
+            <div className="mt-4">
+              <PasswordForm />
+            </div>
+          </Card>
+        </>
+      )}
 
       <section id="planes" className="flex scroll-mt-24 flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -181,23 +194,20 @@ export default async function AjustesPage({ searchParams }: PageProps<"/ajustes"
           <a href="/importar/copia" download className={btn.secondary}>
             <DatabaseBackup className="h-5 w-5" /> Copia de seguridad
           </a>
-          {process.env.NODE_ENV !== "production" && (
-            <Link href="/demo" className={btn.ghost}>
-              <Sparkles className="h-5 w-5" /> Colección de ejemplo
-            </Link>
-          )}
         </div>
       </Card>
 
-      <Card className="border-red/30 p-5">
-        <h2 className="text-[19px] font-semibold">Borrar la cuenta</h2>
-        <p className="mb-3 mt-1 text-[17px] text-fg3">Si dejas de usar Railodex, puedes borrar todos tus datos.</p>
-        <DeleteAccountForm />
-      </Card>
+      {!isDemo && (
+        <Card className="border-red/30 p-5">
+          <h2 className="text-[19px] font-semibold">Borrar la cuenta</h2>
+          <p className="mb-3 mt-1 text-[17px] text-fg3">Si dejas de usar Railodex, puedes borrar todos tus datos.</p>
+          <DeleteAccountForm />
+        </Card>
+      )}
 
       <form action={signOut}>
         <button className={btn.ghost}>
-          <LogOut className="h-5 w-5" /> Cerrar sesión
+          <LogOut className="h-5 w-5" /> {isDemo ? "Salir de la demo" : "Cerrar sesión"}
         </button>
       </form>
     </div>

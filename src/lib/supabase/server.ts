@@ -40,5 +40,7 @@ export const requireUser = cache(async () => {
     userId: claims.sub,
     email: (claims.email as string | undefined) ?? "",
     name: ((claims.user_metadata as { name?: string } | undefined)?.name ?? "").trim(),
+    // Visitors trying the demo from the login page, without an account.
+    isDemo: claims.is_anonymous === true,
   };
 });

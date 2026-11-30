@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/redirects";
 import { siteOrigin } from "@/lib/site";
+import { seedDemo } from "@/lib/demo/seed";
 
 export type AuthState = { error?: string; info?: string; email?: string };
 
@@ -70,4 +71,29 @@ async function sendResetLink(email: string): Promise<AuthState> {
   });
   if (error && MESSAGES[error.code ?? ""]) return { email, error: MESSAGES[error.code ?? ""] };
   return { email, info: "Si hay una cuenta con ese email, te llegará un enlace para cambiar la contraseña." };
+}
+
+/**
+ * "Ver la demo": a throwaway anonymous account, already filled with an example
+ * collection, so anyone can try everything without signing up. Each visitor gets
+ * their own, so nobody sees what others did, and the database deletes them after a while.
+ */
+export async function startDemo(): Promise<AuthState> {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInAnonymously({ options: { data: { name: "Visitante" } } });
+  if (error) {
+    return {
+      error:
+        error.code === "over_request_rate_limit"
+          ? "Se han abierto muchas demos seguidas. Espera un rato y vuelve a probar."
+          : "Ahora mismo no se puede abrir la demo. Inténtalo más tarde.",
+    };
+  }
+  try {
+    await seedDemo(supabase);
+  } catch (e) {
+    // An empty demo is still usable; just leave a trace of why it came out empty.
+    console.error("Demo seed failed", e);
+  }
+  redirect("/");
 }

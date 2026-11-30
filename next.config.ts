@@ -13,6 +13,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // In development, 127.0.0.1 is a second "site" with its own cookies: handy for trying
+  // the demo or a second account without logging out of localhost.
+  allowedDevOrigins: ["127.0.0.1"],
   // Off for now: almost every page depends on the logged-in user and renders per request.
   // Worth turning on once there are public pages.
   cacheComponents: false,

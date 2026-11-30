@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { authenticate, type AuthState } from "./actions";
+import { PlayCircle } from "lucide-react";
+import { authenticate, startDemo, type AuthState } from "./actions";
 import { btn, field, Label } from "@/components/ui";
 
 type Mode = "entrar" | "registro" | "recuperar";
@@ -117,6 +118,28 @@ export function LoginForm({ notice, info, next }: { notice?: string; info?: stri
                 : "Enviarme el enlace"}
         </button>
       </form>
+
+      <DemoButton />
     </div>
+  );
+}
+
+function DemoButton() {
+  const [state, action, pending] = useActionState<AuthState, FormData>(() => startDemo(), {});
+  return (
+    <form action={action} className="mt-8 flex flex-col gap-3 border-t border-ln pt-6">
+      <p className="text-center text-[17px] text-fg2">¿Quieres verla antes de crear una cuenta?</p>
+      <button className={`${btn.secondary} h-12`} disabled={pending}>
+        <PlayCircle className="h-5 w-5" /> {pending ? "Preparando la demo…" : "Ver la demo sin cuenta"}
+      </button>
+      <p className="text-center text-[16px] text-fg3">
+        Con una colección de ejemplo. Puedes tocarlo todo; se borra al salir.
+      </p>
+      {state.error && (
+        <p role="alert" className="rounded-[10px] border border-red/40 bg-red2 px-3 py-2.5 text-[17px] text-red">
+          {state.error}
+        </p>
+      )}
+    </form>
   );
 }

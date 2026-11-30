@@ -23,6 +23,7 @@ import {
   type Traction,
 } from "@/lib/catalog";
 import type { ItemDetails } from "@/lib/types";
+import { DEMO_UPLOAD_NOTE, useIsDemo } from "@/components/demo-context";
 import { KIND_ICONS, field, Label } from "@/components/ui";
 import { HelpLabel } from "@/components/help";
 import { HELP } from "@/lib/help";
@@ -660,6 +661,7 @@ export type PhotoState = {
 };
 
 export function StepPhotos({ form, set, keptPhotos, setKeptPhotos, newPhotos, setNewPhotos }: StepProps & PhotoState) {
+  const isDemo = useIsDemo();
   return (
     <>
       <div>
@@ -687,7 +689,12 @@ export function StepPhotos({ form, set, keptPhotos, setKeptPhotos, newPhotos, se
               }}
             />
           ))}
-          {keptPhotos.length + newPhotos.length < 8 && (
+          {isDemo && keptPhotos.length + newPhotos.length < 8 && (
+            <p className="flex aspect-[4/3] items-center justify-center rounded-lg border border-dashed border-ln2 bg-s3 p-3 text-center text-[16px] text-fg3">
+              {DEMO_UPLOAD_NOTE}
+            </p>
+          )}
+          {!isDemo && keptPhotos.length + newPhotos.length < 8 && (
             <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-ln2 bg-s3 text-fg2 hover:border-amb hover:text-ambtx">
               <ImagePlus className="h-7 w-7" strokeWidth={1.5} />
               <span className="text-[17px]">Añadir fotos</span>

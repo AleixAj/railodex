@@ -41,7 +41,8 @@ export async function updatePassword(prev: SettingsState, fd: FormData): Promise
 // ─── Share link ──────────────────────────────────────────────
 
 export async function createShare() {
-  const { supabase } = await requireUser();
+  const { supabase, isDemo } = await requireUser();
+  if (isDemo) return;
   // 24 random bytes: long enough that nobody can guess someone else's link.
   const token = randomBytes(24).toString("base64url");
   await supabase.from("shares").upsert({ token }, { onConflict: "user_id" });

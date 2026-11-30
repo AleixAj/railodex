@@ -53,7 +53,9 @@ function tooMany(userId: string) {
 }
 
 export async function lookupModel(query: string): Promise<Suggestion> {
-  const { userId } = await requireUser();
+  const { userId, isDemo } = await requireUser();
+  // The free AI quota is shared by everyone; anonymous demo visitors could use it all up.
+  if (isDemo) return { error: "En la demo no se puede preguntar a la IA. Con tu cuenta, sí." };
   if (tooMany(userId)) return { error: "Has preguntado muchas veces seguidas. Espera unos minutos." };
   const q = query.trim().slice(0, 120);
   if (q.length < 3) return { error: "Escribe el fabricante y la referencia, por ejemplo «Roco 73845»." };

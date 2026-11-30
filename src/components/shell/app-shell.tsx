@@ -7,17 +7,20 @@ import { LogOut, Menu, Plus, Search } from "lucide-react";
 import { Sidebar } from "./sidebar";
 import { signOut } from "@/app/actions";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { DemoProvider } from "@/components/demo-context";
 
 export function AppShell({
   children,
   count,
   theme,
   userLabel,
+  isDemo = false,
 }: {
   children: React.ReactNode;
   count: number;
   theme: "oscuro" | "claro";
   userLabel: string;
+  isDemo?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   // On phones the floating button covered the wizard's Next button.
@@ -65,8 +68,8 @@ export function AppShell({
             <form action={signOut}>
               <button
                 className="press flex h-12 flex-none items-center gap-2 rounded-xl px-3 text-[17px] text-fg2 hover:bg-s2 hover:text-fg"
-                title={`Cerrar sesión (${userLabel})`}
-                aria-label="Cerrar sesión"
+                title={isDemo ? "Salir de la demo" : `Cerrar sesión (${userLabel})`}
+                aria-label={isDemo ? "Salir de la demo" : "Cerrar sesión"}
               >
                 <LogOut className="h-5 w-5" />
                 <span className="hidden xl:inline">Salir</span>
@@ -74,10 +77,23 @@ export function AppShell({
             </form>
           </div>
           <div className="rail-rule" aria-hidden />
+          {isDemo && (
+            <form
+              action={signOut}
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-amb/40 bg-amb2 px-4 py-2.5 text-[17px] lg:px-8"
+            >
+              <p className="text-fg">
+                <strong>Estás probando la demo.</strong> Toca lo que quieras: todo se borra al salir.
+              </p>
+              <button className="font-semibold text-ambtx underline-offset-4 hover:underline">
+                Salir y crear mi cuenta
+              </button>
+            </form>
+          )}
         </header>
 
         <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 lg:px-8 lg:py-8 print:max-w-none print:p-0">
-          {children}
+          <DemoProvider value={isDemo}>{children}</DemoProvider>
         </main>
       </div>
 

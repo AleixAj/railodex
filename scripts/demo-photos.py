@@ -20,7 +20,7 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "demo"
-PIECES = json.loads((ROOT / "src" / "app" / "(app)" / "demo" / "pieces.json").read_text(encoding="utf-8"))
+PIECES = json.loads((ROOT / "src" / "lib" / "demo" / "pieces.json").read_text(encoding="utf-8"))
 # Wikimedia asks scripts for a descriptive User-Agent.
 HEADERS = {"User-Agent": "RailodexDemo/1.0 (https://github.com/AleixAj/railodex)"}
 API = "https://commons.wikimedia.org/w/api.php"
