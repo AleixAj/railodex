@@ -13,9 +13,9 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#12110f",
     theme_color: "#12110f",
     icons: [
-      { src: "/icono/192", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icono/512", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icono/512-maskable", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icono/192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icono/512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icono/512-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
       { name: "Añadir pieza", url: "/anadir" },

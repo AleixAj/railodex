@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { TrainFront } from "lucide-react";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { KINDS, TRACTIONS, labelOf, type Kind } from "@/lib/catalog";
 import { money } from "@/lib/format";
@@ -54,7 +53,8 @@ export default async function SharedCollectionPage({ params }: PageProps<"/ver/[
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="flex items-center gap-2 text-[17px] text-fg3">
-            <TrainFront className="h-5 w-5 text-ambtx" /> Railodex
+            {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
+            <img src="/logo.png" alt="" width={24} height={24} className="h-6 w-6" /> Railodex
           </p>
           <h1 className="mt-1 font-display text-[34px] font-bold tracking-tight">
             {owner ? `La colección de ${owner}` : "Colección de trenes"}

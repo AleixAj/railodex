@@ -12,7 +12,6 @@ import {
   Library,
   MapPin,
   Settings,
-  TrainFront,
   TrainTrack,
   Wrench,
   X,
@@ -83,9 +82,8 @@ export function Sidebar({ count, open, onClose }: { count: number; open: boolean
             className="flex items-center gap-3 rounded-xl"
             aria-label="Railodex, ir al inicio"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amb text-[#1a1714] shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
-              <TrainFront className="h-[22px] w-[22px]" strokeWidth={2} />
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
+            <img src="/logo.png" alt="" width={40} height={40} className="h-10 w-10" />
             <span className="font-display text-[24px] font-bold tracking-tight">Railodex</span>
           </Link>
           <button
