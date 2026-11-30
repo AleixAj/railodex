@@ -233,7 +233,8 @@ function PiecePicker({ compositionId, available }: { compositionId: string; avai
         disabled={available.length === 0}
         className={`${btn.primary} self-start`}
       >
-        <Plus className="h-5 w-5" /> {available.length ? "Añadir piezas al tren" : "No quedan piezas por añadir"}
+        <Plus className="h-5 w-5" />{" "}
+        {available.length ? "Añadir artículo a la composición" : "No quedan artículos por añadir"}
       </button>
       <dialog
         ref={dialog}
@@ -243,7 +244,7 @@ function PiecePicker({ compositionId, available }: { compositionId: string; avai
         <div className="flex flex-col gap-3 border-b border-ln p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 id="picker-title" className="font-display text-2xl font-bold">
-              Añadir piezas al tren
+              Añadir artículo a la composición
             </h2>
             <button onClick={() => dialog.current?.close()} className={`${btn.secondary} h-11 min-h-11 px-4`}>
               Listo
