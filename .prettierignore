@@ -7,3 +7,5 @@ supabase/.temp
 next-env.d.ts
 AGENTS.md
 .impeccable
+.open-next
+.wrangler

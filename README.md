@@ -81,6 +81,17 @@ The page doesn't exist in production. Each photo's author and licence are in `sr
 
 ## Going online
 
+It runs on **Cloudflare Workers** through the OpenNext adapter (`wrangler.jsonc`, `open-next.config.ts`). `npm run preview` builds it and serves it locally exactly as Cloudflare would (put the variables in `.dev.vars`, same format as `.env.local`); `npm run deploy` publishes it from your computer.
+
+To deploy from GitHub (Workers → Create → Import a repository):
+
+- Build command: `npx opennextjs-cloudflare build`
+- Deploy command: `npx opennextjs-cloudflare deploy`
+- Non-production branch deploy command: `npx opennextjs-cloudflare upload`
+- Build variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL` (they get baked into the build). Runtime secrets, like `GEMINI_API_KEY`, go in the Worker's Settings → Variables and Secrets.
+
+The compressed Worker is about 2.8 MB; the free plan allows 3 MB, so watch that number before adding large dependencies. Next 16 runs `src/proxy.ts` in Node.js, which OpenNext supports as experimental; it was tested locally with `wrangler dev`. The daily reminder job in `vercel.json` only runs on Vercel: on Cloudflare it would need a Cron Trigger.
+
 Set `NEXT_PUBLIC_SITE_URL` to the public address (e.g. `https://railodex.app`) so confirmation emails and QR labels point there, and add `<that address>/auth/**` to Supabase's _Redirect URLs_.
 
 Optional extras, each switched on by its environment variables (see `.env.example`):

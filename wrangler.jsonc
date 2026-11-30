@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Worker that serves Railodex, built by OpenNext (`npm run deploy`).
+  // The name has to match the project created in the Cloudflare dashboard.
+  "name": "railodex",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-25",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "services": [
+    {
+      // Lets the Worker call itself; OpenNext uses it for caching.
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "railodex",
+    },
+  ],
+  "observability": { "enabled": true },
+}
