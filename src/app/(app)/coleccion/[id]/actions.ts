@@ -27,6 +27,23 @@ export async function setStatus(itemId: string, status: string) {
   if (!STATUSES.some((s) => s.id === status)) return;
   const { supabase } = await requireUser();
   await supabase.from("items").update({ status }).eq("id", itemId);
+  // Moving it out of "Prestada" by hand means it's back (or gone): close the open loan
+  // so it doesn't keep showing as late on Inicio.
+  if (status !== "prestada") {
+    const today = todayISO(TIME_ZONE);
+    const { data: open } = await supabase
+      .from("item_loans")
+      .select("id, lent_on")
+      .eq("item_id", itemId)
+      .is("returned_on", null)
+      .maybeSingle();
+    if (open) {
+      await supabase
+        .from("item_loans")
+        .update({ returned_on: today < open.lent_on ? open.lent_on : today })
+        .eq("id", open.id);
+    }
+  }
   // Selling a piece changes totals on Inicio, Colección and Estadísticas too.
   revalidatePath("/", "layout");
 }

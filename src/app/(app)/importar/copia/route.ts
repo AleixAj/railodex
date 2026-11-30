@@ -1,10 +1,20 @@
 import { requireUser } from "@/lib/supabase/server";
 import { TIME_ZONE, todayISO } from "@/lib/dates";
 
-// Full backup of the user's data as JSON. Photos aren't included, only their paths.
+// Full backup of the user's data as JSON. Photos and documents aren't included, only their paths.
 export async function GET() {
   const { supabase } = await requireUser();
-  const tables = ["items", "item_photos", "item_events", "compositions", "composition_items", "wishes"] as const;
+  const tables = [
+    "items",
+    "item_photos",
+    "item_events",
+    "item_loans",
+    "item_documents",
+    "compositions",
+    "composition_items",
+    "wishes",
+    "user_settings",
+  ] as const;
   const results = await Promise.all(tables.map((t) => supabase.from(t).select("*")));
 
   const failed = results.find((r) => r.error);

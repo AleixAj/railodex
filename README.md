@@ -11,6 +11,7 @@ Web app for cataloguing model railway collections: locomotives, coaches and wago
    - `supabase/migrations/20261126120000_limites_en_la_base.sql` (the database also enforces the 100-piece limit, 8 photos per piece and text sizes, so nobody can skip them by calling the API directly)
    - `supabase/migrations/20261130120000_prestamos_documentos_compartir.sql` (loans, documents, the share link, reminder settings and deleting your own account)
    - `supabase/migrations/20261130180000_catalogo_comun.sql` (the shared catalogue of models that fills itself from saved pieces)
+   - `supabase/migrations/20261130210000_revision_seguridad.sql` (shared links only open the photos they show; the catalogue stops copying each piece's own name)
 3. In **Project Settings → API Keys**, copy the project URL and the _publishable_ key into `.env.local` (use `.env.example` as the template).
 4. In **Authentication → URL Configuration**, add `http://localhost:3000/auth/**` to _Redirect URLs_ (it covers the confirmation email and the "forgot password" link).
 5. Start it up:
@@ -99,7 +100,8 @@ Optional extras, each switched on by its environment variables (see `.env.exampl
 
 ## Still to do
 
-- The shared catalogue only knows models someone has already saved. It learns from every new piece (model data only: no prices, places, notes or owner), keeping the first answer for each field.
+- The shared catalogue only knows models someone has already saved. It learns from every new piece (model data only: no names, prices, places, notes or owner) and keeps the first answer for each field. Nobody moderates it yet, so a wrong first entry stays until someone fixes it in the database.
+- The limit of 10 AI questions per person every 10 minutes is kept in the server's memory, so it resets on restarts and isn't shared between servers.
 - Paid plans: the screen exists, but there's no payment yet.
 - Mobile app with Expo.
 - Putting it online (e.g. Vercel or Cloudflare Pages).

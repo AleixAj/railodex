@@ -161,8 +161,8 @@ export default async function ImprimirFichaPage({ params }: PageProps<"/coleccio
           <section className="mt-5 break-inside-avoid">
             <h2 className="border-b border-neutral-300 pb-1 text-[17px] font-bold">Últimos mantenimientos</h2>
             <ul className="mt-2 flex flex-col gap-1 text-[15px]">
-              {item.item_events.slice(0, 5).map((e) => (
-                <li key={`${e.happened_on}-${e.title}`}>
+              {item.item_events.slice(0, 5).map((e, i) => (
+                <li key={i}>
                   <span className="font-mono text-neutral-600">{shortDate(e.happened_on)}</span> · {e.title}
                 </li>
               ))}

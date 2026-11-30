@@ -38,8 +38,23 @@ const SHAPE = `Devuelve SOLO un objeto JSON, sin texto alrededor, con estas clav
   "summary": "Una frase en español explicando qué has identificado y lo que no es seguro."
 }`;
 
+// The free Gemini quota is shared by everyone using the app, so one person pressing the
+// button over and over shouldn't use it up. Kept in memory: rough, but enough for now.
+const RECENT = new Map<string, number[]>();
+const MAX_PER_WINDOW = 10;
+const WINDOW_MS = 10 * 60_000;
+
+function tooMany(userId: string) {
+  const now = Date.now();
+  const times = (RECENT.get(userId) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (times.length >= MAX_PER_WINDOW) return true;
+  RECENT.set(userId, [...times, now]);
+  return false;
+}
+
 export async function lookupModel(query: string): Promise<Suggestion> {
-  await requireUser();
+  const { userId } = await requireUser();
+  if (tooMany(userId)) return { error: "Has preguntado muchas veces seguidas. Espera unos minutos." };
   const q = query.trim().slice(0, 120);
   if (q.length < 3) return { error: "Escribe el fabricante y la referencia, por ejemplo «Roco 73845»." };
   return ask([

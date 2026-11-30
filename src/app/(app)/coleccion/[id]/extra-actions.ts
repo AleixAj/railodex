@@ -29,6 +29,10 @@ export async function lendItem(itemId: string, prev: LoanState, fd: FormData): P
   if (due_on && due_on < lent_on) return { values, error: "La devolución no puede ser antes del préstamo." };
 
   const { supabase } = await requireUser();
+  const { data: item } = await supabase.from("items").select("status").eq("id", itemId).maybeSingle();
+  if (!item) return { values, error: "No se ha encontrado la pieza." };
+  if (item.status === "vendida") return { values, error: "Está marcada como vendida. Cambia antes su estado." };
+  if (item.status === "preventa") return { values, error: "Todavía no la tienes: está en preventa." };
   const { error } = await supabase.from("item_loans").insert({
     item_id: itemId,
     borrower,
@@ -47,12 +51,17 @@ export async function lendItem(itemId: string, prev: LoanState, fd: FormData): P
 
 export async function returnItem(itemId: string, loanId: string) {
   const { supabase } = await requireUser();
-  const { data: loan } = await supabase.from("item_loans").select("lent_on").eq("id", loanId).maybeSingle();
+  const { data: loan } = await supabase
+    .from("item_loans")
+    .select("lent_on")
+    .eq("id", loanId)
+    .eq("item_id", itemId)
+    .maybeSingle();
   if (!loan) return { error: "No se ha encontrado el préstamo." };
   // Returned "today", unless the loan was dated in the future by mistake.
   const today = todayISO(TIME_ZONE);
   const returned_on = today < loan.lent_on ? loan.lent_on : today;
-  const { error } = await supabase.from("item_loans").update({ returned_on }).eq("id", loanId);
+  const { error } = await supabase.from("item_loans").update({ returned_on }).eq("id", loanId).eq("item_id", itemId);
   if (error) return { error: "No se ha podido marcar como devuelta." };
   await supabase.from("items").update({ status: "coleccion" }).eq("id", itemId).eq("status", "prestada");
   revalidatePath("/", "layout");
@@ -61,7 +70,7 @@ export async function returnItem(itemId: string, loanId: string) {
 
 export async function deleteLoan(itemId: string, loanId: string) {
   const { supabase } = await requireUser();
-  await supabase.from("item_loans").delete().eq("id", loanId).not("returned_on", "is", null);
+  await supabase.from("item_loans").delete().eq("id", loanId).eq("item_id", itemId).not("returned_on", "is", null);
   revalidatePath(`/coleccion/${itemId}`);
 }
 

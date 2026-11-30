@@ -414,10 +414,10 @@ function Reminders({ list }: { list: Reminder[] }) {
         </span>
       </SectionTitle>
       <ul className="mt-3 flex flex-col gap-2">
-        {list.map((r) => {
+        {list.map((r, i) => {
           const Icon = REMINDER_ICONS[r.kind];
           return (
-            <li key={r.text}>
+            <li key={i}>
               <Link
                 href={r.href}
                 className={`press flex min-h-14 items-center gap-3 rounded-xl border px-4 py-3 text-[17px] hover:border-fg3 ${

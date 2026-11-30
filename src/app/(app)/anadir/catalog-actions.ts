@@ -1,6 +1,7 @@
 "use server";
 
 import { requireUser } from "@/lib/supabase/server";
+import { KINDS, labelOf } from "@/lib/catalog";
 import type { Item, ItemDetails } from "@/lib/types";
 
 /** One model from the shared catalogue, ready to drop into the form. */
@@ -24,7 +25,6 @@ type Row = {
   epoch: string | null;
   railway: string | null;
   road_number: string | null;
-  name: string | null;
   details: ItemDetails;
   seen: number;
 };
@@ -40,7 +40,11 @@ export async function searchCatalog(query: string): Promise<CatalogMatch[]> {
   const { data } = await supabase.rpc("catalog_lookup", { q });
   return ((data ?? []) as Row[]).map((r) => ({
     id: r.id,
-    label: r.name || `${r.manufacturer} ${r.catalog_ref}`,
+    // The catalogue doesn't keep anyone's own name for a piece, so build one from the model.
+    label: r.road_number
+      ? [r.railway, r.road_number].filter(Boolean).join(" ")
+      : [r.details?.wagonSubtype ?? (r.kind ? labelOf(KINDS, r.kind) : null), r.railway].filter(Boolean).join(" ") ||
+        `${r.manufacturer} ${r.catalog_ref}`,
     sub: [`${r.manufacturer} ${r.catalog_ref}`, r.scale, r.railway, r.epoch ? `Época ${r.epoch}` : null]
       .filter(Boolean)
       .join(" · "),
@@ -54,9 +58,8 @@ export async function searchCatalog(query: string): Promise<CatalogMatch[]> {
       scale: r.scale ?? undefined,
       epoch: r.epoch,
       railway: r.railway,
-      // The running number and the name belong to that model, so they come too.
+      // The running number belongs to the model; the form builds the name from it.
       road_number: r.road_number,
-      name: r.name ?? undefined,
       details: { ...r.details, ...(r.ean ? { ean: r.ean } : {}) },
     },
   }));

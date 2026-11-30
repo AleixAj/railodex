@@ -70,9 +70,16 @@ export function ShareSettings({ url, showValues }: { url: string | null; showVal
           />
           <button
             onClick={async () => {
-              await navigator.clipboard.writeText(url);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2500);
+              try {
+                await navigator.clipboard.writeText(url);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2500);
+              } catch {
+                // No clipboard (plain http, or permission refused): select it so they can copy by hand.
+                const input = document.getElementById("share-url") as HTMLInputElement | null;
+                input?.focus();
+                input?.select();
+              }
             }}
             className={`${btn.primary} flex-none`}
           >
