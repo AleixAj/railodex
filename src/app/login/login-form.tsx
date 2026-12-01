@@ -129,7 +129,10 @@ function DemoButton() {
   return (
     <form action={action} className="mt-8 flex flex-col gap-3 border-t border-ln pt-6">
       <p className="text-center text-[17px] text-fg2">¿Quieres verla antes de crear una cuenta?</p>
-      <button className={`${btn.secondary} h-12`} disabled={pending}>
+      <button
+        className="inline-flex h-12 min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-[#ff7a1a] bg-s1 px-5 text-[17px] font-semibold text-fg shadow-[0_0_10px_rgba(255,122,26,0.55),0_0_22px_rgba(255,122,26,0.25)] press hover:bg-s2 hover:shadow-[0_0_14px_rgba(255,122,26,0.75),0_0_30px_rgba(255,122,26,0.35)] disabled:cursor-not-allowed disabled:opacity-50"
+        disabled={pending}
+      >
         <PlayCircle className="h-5 w-5" /> {pending ? "Preparando la demo…" : "Ver la demo sin cuenta"}
       </button>
       <p className="text-center text-[16px] text-fg3">
