@@ -112,12 +112,24 @@ html[data-text="grande"] {
 html[data-text="muy-grande"] {
   --zoom: 1.25;
 }
+/* Phones get everything a little smaller, on top of the person's own choice. */
+@media (max-width: 639px) {
+  html {
+    --zoom-m: 0.88;
+  }
+  /* iPhone zooms the page in when a field's text is under 16px; keep fields at 16px after the zoom. */
+  input,
+  select,
+  textarea {
+    font-size: max(1em, calc(16px / (var(--zoom, 1) * var(--zoom-m))));
+  }
+}
 body {
-  zoom: var(--zoom, 1);
+  zoom: calc(var(--zoom, 1) * var(--zoom-m, 1));
 }
 /* Full-height things have to undo the zoom or they'd be taller than the window. */
 @utility h-screen-z {
-  height: calc(100dvh / var(--zoom, 1));
+  height: calc(100dvh / (var(--zoom, 1) * var(--zoom-m, 1)));
 }
 
 ::selection {

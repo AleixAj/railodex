@@ -77,10 +77,13 @@ export function AppShell({
             </form>
           </div>
           <div className="rail-rule" aria-hidden />
+        </header>
+
+        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 lg:px-8 lg:py-8 print:max-w-none print:p-0">
           {isDemo && (
             <form
               action={signOut}
-              className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-amb/40 bg-amb2 px-4 py-2.5 text-[17px] lg:px-8"
+              className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-amb/40 bg-amb2 px-4 py-2.5 text-[16px] lg:mb-6 print:hidden"
             >
               <p className="text-fg">
                 <strong>Estás probando la demo.</strong> Toca lo que quieras: todo se borra al salir.
@@ -90,9 +93,6 @@ export function AppShell({
               </button>
             </form>
           )}
-        </header>
-
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 lg:px-8 lg:py-8 print:max-w-none print:p-0">
           <DemoProvider value={isDemo}>{children}</DemoProvider>
         </main>
       </div>
