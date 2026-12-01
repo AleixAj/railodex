@@ -48,7 +48,7 @@ export default async function ComposicionesPage() {
           <p className="text-fg2">Aún no tienes composiciones. Crea una y añádele piezas de tu colección.</p>
         </Card>
       ) : (
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {rows.map((c) => (
             <Link
               key={c.id}

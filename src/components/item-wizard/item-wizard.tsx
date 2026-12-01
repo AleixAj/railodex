@@ -217,22 +217,39 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
           </div>
 
           <div className="mt-8 flex items-center justify-between gap-2 border-t border-ln pt-5">
-            <button onClick={() => go(idx - 1)} disabled={idx === 0} className={`${btn.ghost} disabled:invisible`}>
-              <ChevronLeft className="h-4 w-4" /> Atrás
+            <button
+              onClick={() => go(idx - 1)}
+              disabled={idx === 0}
+              aria-label="Atrás"
+              className={`${btn.ghost} disabled:invisible`}
+            >
+              <ChevronLeft className="h-5 w-5" /> <span className="hidden sm:inline">Atrás</span>
             </button>
             <div className="flex gap-2">
               {step !== "revision" && canSave && (
-                <button onClick={() => save()} disabled={saving} className={btn.secondary}>
+                <button
+                  onClick={() => save()}
+                  disabled={saving}
+                  className={`${btn.secondary} whitespace-nowrap max-sm:px-3.5`}
+                >
                   {saving ? "Guardando…" : "Guardar ya"}
                 </button>
               )}
               {step === "revision" ? (
-                <button onClick={() => save()} disabled={saving || !canSave} className={btn.primary}>
+                <button
+                  onClick={() => save()}
+                  disabled={saving || !canSave}
+                  className={`${btn.primary} whitespace-nowrap max-sm:px-3.5`}
+                >
                   <Check className="h-5 w-5" />{" "}
                   {saving ? "Guardando…" : mode === "editar" ? "Guardar cambios" : "Guardar pieza"}
                 </button>
               ) : (
-                <button onClick={() => go(idx + 1)} disabled={step === "tipo" && !form.kind} className={btn.primary}>
+                <button
+                  onClick={() => go(idx + 1)}
+                  disabled={step === "tipo" && !form.kind}
+                  className={`${btn.primary} whitespace-nowrap max-sm:px-3.5`}
+                >
                   Siguiente <ChevronRight className="h-4 w-4" />
                 </button>
               )}

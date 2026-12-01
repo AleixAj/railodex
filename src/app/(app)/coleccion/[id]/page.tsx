@@ -116,7 +116,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
         <Link href="/coleccion" className={btn.ghost}>
           <ChevronLeft className="h-5 w-5" /> Volver a la colección
         </Link>
-        <div className="grid w-full grid-cols-2 gap-2 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap">
+        <div className="grid w-full grid-cols-3 gap-2 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap max-sm:[&>*]:h-auto max-sm:[&>*]:flex-col max-sm:[&>*]:gap-1 max-sm:[&>*]:px-1 max-sm:[&>*]:py-2.5 max-sm:[&>*]:text-[15px]">
           <Link href={`/coleccion/${item.id}/editar`} className={btn.secondary}>
             <Pencil className="h-5 w-5" /> Editar
           </Link>

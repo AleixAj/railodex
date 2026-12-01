@@ -239,7 +239,8 @@ export function CompositionPicker({
   return (
     <>
       <button onClick={() => dialog.current?.showModal()} className={`${btn.secondary}`} title="Añadir a composición">
-        <TrainTrack className="h-5 w-5" /> <span>Añadir a composición</span>
+        <TrainTrack className="h-5 w-5" /> <span className="sm:hidden">Composición</span>
+        <span className="hidden sm:inline">Añadir a composición</span>
       </button>
       <dialog
         ref={dialog}

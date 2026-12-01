@@ -105,7 +105,7 @@ export default async function EstadisticasPage() {
         )}
       </Card>
 
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         <Card className="p-5">
           <SectionTitle>Por fabricante</SectionTitle>
           <BarList rows={group((i) => i.manufacturer).slice(0, 8)} />

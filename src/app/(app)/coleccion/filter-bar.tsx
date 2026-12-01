@@ -157,12 +157,12 @@ export function FilterBar({ manufacturers, railways }: { manufacturers: string[]
           </button>
         )}
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
           <select
             aria-label="Ordenar"
             value={params.get("orden") ?? "recientes"}
             onChange={(e) => set("orden", e.target.value === "recientes" ? "" : e.target.value)}
-            className={SELECT}
+            className={`${SELECT} min-w-0 flex-1 sm:flex-none`}
           >
             <option value="recientes">Fecha de alta</option>
             <option value="nombre">Nombre</option>
