@@ -9,7 +9,15 @@ import { useT } from "@/lib/i18n/client";
 const SELECT =
   "h-12 cursor-pointer rounded-xl border border-ln2 bg-s1 px-3 pr-8 text-[17px] text-fg transition-[border-color,box-shadow] duration-200 hover:border-fg3 focus:border-amb focus:shadow-[0_0_0_4px_var(--amb2)] focus:outline-none data-[on=true]:border-amb data-[on=true]:bg-amb2";
 
-export function FilterBar({ manufacturers, railways }: { manufacturers: string[]; railways: string[] }) {
+export function FilterBar({
+  manufacturers,
+  railways,
+  showPrices,
+}: {
+  manufacturers: string[];
+  railways: string[];
+  showPrices: boolean;
+}) {
   const t = useT();
   const router = useRouter();
   const pathname = usePathname();
@@ -163,13 +171,13 @@ export function FilterBar({ manufacturers, railways }: { manufacturers: string[]
         <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
           <select
             aria-label={t("Ordenar")}
-            value={params.get("orden") ?? "recientes"}
+            value={!showPrices && params.get("orden") === "valor" ? "recientes" : (params.get("orden") ?? "recientes")}
             onChange={(e) => set("orden", e.target.value === "recientes" ? "" : e.target.value)}
             className={`${SELECT} min-w-0 flex-1 sm:flex-none`}
           >
             <option value="recientes">{t("Fecha de alta")}</option>
             <option value="nombre">{t("Nombre")}</option>
-            <option value="valor">{t("Valor")}</option>
+            {showPrices && <option value="valor">{t("Valor")}</option>}
             <option value="referencia">{t("Referencia")}</option>
             <option value="compra">{t("Fecha de compra")}</option>
           </select>

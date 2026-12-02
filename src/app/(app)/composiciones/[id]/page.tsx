@@ -11,6 +11,7 @@ import type { Item } from "@/lib/types";
 import { Card, btn } from "@/components/ui";
 import { CompositionHeader, Train, type Member } from "./train";
 import { getT } from "@/lib/i18n/server";
+import { pricesShown } from "@/lib/prices";
 
 export async function generateMetadata({ params }: PageProps<"/composiciones/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -25,6 +26,7 @@ export default async function ComposicionPage({ params }: PageProps<"/composicio
   const { supabase } = await requireUser();
   const t = await getT();
   const { locale } = t;
+  const showPrices = await pricesShown();
 
   const [{ data: comp }, { data: links }, { data: all }] = await Promise.all([
     supabase.from("compositions").select("id, name").eq("id", id).maybeSingle(),
@@ -99,7 +101,7 @@ export default async function ComposicionPage({ params }: PageProps<"/composicio
       </Link>
       <CompositionHeader id={comp.id} name={comp.name} />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className={`grid grid-cols-2 gap-3 ${showPrices ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
         <Stat label={t("Artículos")} value={String(ordered.length)} />
         <Stat
           label={t("Longitud del tren")}
@@ -110,7 +112,7 @@ export default async function ComposicionPage({ params }: PageProps<"/composicio
               : undefined
           }
         />
-        <Stat label={t("Valor")} value={money(value, locale)} />
+        {showPrices && <Stat label={t("Valor")} value={money(value, locale)} />}
         <Stat label={t("Épocas")} value={epochs.length ? epochs.join(" · ") : "—"} />
       </div>
 

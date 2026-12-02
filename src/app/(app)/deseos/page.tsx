@@ -6,6 +6,7 @@ import { money, shortDate } from "@/lib/format";
 import { Card, ScaleBadge, Tag } from "@/components/ui";
 import { CopyListButton, WishActions, WishDialog, type Wish } from "./wish-parts";
 import { getT } from "@/lib/i18n/server";
+import { pricesShown } from "@/lib/prices";
 import { msg, type T } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -24,6 +25,7 @@ export default async function DeseosPage() {
   const { supabase } = await requireUser();
   const t = await getT();
   const { locale } = t;
+  const showPrices = await pricesShown();
   const { data } = await supabase
     .from("wishes")
     .select("*")
@@ -45,7 +47,7 @@ export default async function DeseosPage() {
     t("Mi lista de deseos (Railodex)"),
     ...wishes.map(
       (w) =>
-        `- ${w.name}${w.manufacturer || w.catalog_ref ? ` — ${[w.manufacturer, w.catalog_ref].filter(Boolean).join(" ")}` : ""}${w.scale ? ` (${w.scale})` : ""}${w.target_price ? ` · ${t("hasta {amount}", { amount: money(w.target_price, locale) })}` : ""}`,
+        `- ${w.name}${w.manufacturer || w.catalog_ref ? ` — ${[w.manufacturer, w.catalog_ref].filter(Boolean).join(" ")}` : ""}${w.scale ? ` (${w.scale})` : ""}${showPrices && w.target_price ? ` · ${t("hasta {amount}", { amount: money(w.target_price, locale) })}` : ""}`,
     ),
   ].join("\n");
 
@@ -69,24 +71,44 @@ export default async function DeseosPage() {
         </Card>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className={`grid grid-cols-2 gap-3 ${showPrices ? "lg:grid-cols-4" : ""}`}>
             <Mini label={t("Preventas")} value={String(reserved.length)} />
-            <Mini label={t("Pendiente de pagar")} value={money(pendingToPay, locale)} />
+            {showPrices && <Mini label={t("Pendiente de pagar")} value={money(pendingToPay, locale)} />}
             <Mini label={t("Deseos")} value={String(wanted.length)} />
-            <Mini label={t("Coste de la lista")} value={money(wantedTotal, locale)} />
+            {showPrices && <Mini label={t("Coste de la lista")} value={money(wantedTotal, locale)} />}
           </div>
 
           {reserved.length > 0 && (
-            <Section title={t("Reservados / preventas")} wishes={reserved} t={t} locale={locale} />
+            <Section
+              title={t("Reservados / preventas")}
+              wishes={reserved}
+              t={t}
+              locale={locale}
+              showPrices={showPrices}
+            />
           )}
-          {wanted.length > 0 && <Section title={t("Lista de deseos")} wishes={wanted} t={t} locale={locale} />}
+          {wanted.length > 0 && (
+            <Section title={t("Lista de deseos")} wishes={wanted} t={t} locale={locale} showPrices={showPrices} />
+          )}
         </>
       )}
     </div>
   );
 }
 
-function Section({ title, wishes, t, locale }: { title: string; wishes: Wish[]; t: T; locale: Locale }) {
+function Section({
+  title,
+  wishes,
+  t,
+  locale,
+  showPrices,
+}: {
+  title: string;
+  wishes: Wish[];
+  t: T;
+  locale: Locale;
+  showPrices: boolean;
+}) {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-[19px] font-semibold">{title}</h2>
@@ -117,12 +139,14 @@ function Section({ title, wishes, t, locale }: { title: string; wishes: Wish[]; 
                 </p>
                 {w.status === "reservada" && (
                   <p className="mt-1 font-mono text-[15px] text-ambtx">
-                    {w.expected_date ? t("Llega {date}", { date: shortDate(w.expected_date, locale) }) : t("Sin fecha")}{" "}
-                    · {t("señal {amount}", { amount: money(w.deposit ?? 0, locale) })}
+                    {w.expected_date ? t("Llega {date}", { date: shortDate(w.expected_date, locale) }) : t("Sin fecha")}
+                    {showPrices && ` · ${t("señal {amount}", { amount: money(w.deposit ?? 0, locale) })}`}
                   </p>
                 )}
               </div>
-              <span className="w-20 flex-none pt-1 text-right font-semibold">{money(w.target_price, locale)}</span>
+              {showPrices && (
+                <span className="w-20 flex-none pt-1 text-right font-semibold">{money(w.target_price, locale)}</span>
+              )}
               <WishActions wish={w} />
             </div>
           );

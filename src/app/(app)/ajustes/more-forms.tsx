@@ -5,6 +5,9 @@ import { Check, Copy, Download, Link2, Link2Off, RefreshCw, Share, Smartphone, T
 import { btn, field, Label } from "@/components/ui";
 import { createShare, deleteAccount, deleteShare, setReminders, setShareValues, type SettingsState } from "./actions";
 import { useT } from "@/lib/i18n/client";
+import { useRouter } from "next/navigation";
+import { usePricesShown } from "@/components/prices-context";
+import { PRICES_COOKIE } from "@/lib/prices-cookie";
 
 /** A big on/off switch with its label, for settings that apply straight away. */
 function Switch({
@@ -48,6 +51,7 @@ function Switch({
 
 export function ShareSettings({ url, showValues }: { url: string | null; showValues: boolean }) {
   const t = useT();
+  const showPrices = usePricesShown();
   const [pending, start] = useTransition();
   const [copied, setCopied] = useState(false);
 
@@ -91,12 +95,15 @@ export function ShareSettings({ url, showValues }: { url: string | null; showVal
           </button>
         </div>
       </div>
-      <Switch
-        checked={showValues}
-        disabled={pending}
-        onChange={(v) => start(() => setShareValues(v))}
-        label={t("Enseñar lo que vale cada artículo")}
-      />
+      {/* With prices hidden it isn't offered, unless it's already on and needs turning off. */}
+      {(showPrices || showValues) && (
+        <Switch
+          checked={showValues}
+          disabled={pending}
+          onChange={(v) => start(() => setShareValues(v))}
+          label={t("Enseñar lo que vale cada artículo")}
+        />
+      )}
       <div className="flex flex-wrap gap-2">
         <a href={url} target="_blank" rel="noopener" className={btn.secondary}>
           {t("Ver cómo queda")}
@@ -115,6 +122,31 @@ export function ShareSettings({ url, showValues }: { url: string | null; showVal
         </button>
       </div>
     </div>
+  );
+}
+
+// ─── Prices ──────────────────────────────────────────────────
+
+/** Turns prices, values and spending on or off on this device. Off unless chosen. */
+export function PricesSwitch({ on }: { on: boolean }) {
+  const t = useT();
+  const router = useRouter();
+  const [checked, setChecked] = useState(on);
+  const [pending, start] = useTransition();
+  return (
+    <Switch
+      checked={checked}
+      disabled={pending}
+      onChange={(v) => {
+        setChecked(v);
+        document.cookie = v
+          ? `${PRICES_COOKIE}=si; path=/; max-age=31536000; samesite=lax`
+          : `${PRICES_COOKIE}=; path=/; max-age=0; samesite=lax`;
+        // The pages read the cookie on the server, so ask them again.
+        start(() => router.refresh());
+      }}
+      label={t("Mostrar precios y gastos")}
+    />
   );
 }
 

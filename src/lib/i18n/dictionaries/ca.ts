@@ -881,6 +881,16 @@ const messages: Record<string, string> = {
   Épocas: "Èpoques",
   "Últimos añadidos": "Últims afegits",
   "Últimos mantenimientos": "Últims manteniments",
+  Fabricantes: "Fabricants",
+  "{n} escala": "{n} escala",
+  "{n} escalas": "{n} escales",
+  Precios: "Preus",
+  "Mostrar precios y gastos": "Mostrar preus i despeses",
+  "Si lo activas, verás lo que pagaste, lo que vale tu colección, lo gastado en mantenimiento y las estadísticas. Solo se cambia en este dispositivo.":
+    "Si l'actives, veuràs el que vas pagar, el que val la teva col·lecció, el que has gastat en manteniment i les estadístiques. Només canvia en aquest dispositiu.",
+  "Los precios están ocultos. Si quieres verlos, actívalos en Ajustes.":
+    "Els preus estan amagats. Si els vols veure, activa'ls a Configuració.",
+  "Ir a Ajustes": "Anar a Configuració",
 };
 
 export default messages;

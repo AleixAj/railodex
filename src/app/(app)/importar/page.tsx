@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { Card } from "@/components/ui";
 import { Importer } from "./importer";
 import { getT } from "@/lib/i18n/server";
+import { pricesShown } from "@/lib/prices";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -14,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ImportarPage() {
   const { supabase } = await requireUser();
   const t = await getT();
+  const showPrices = await pricesShown();
   const { data } = await supabase.from("items").select("manufacturer, catalog_ref");
   const existing = (data ?? []).map((i) => `${i.manufacturer.toLowerCase()}|${(i.catalog_ref ?? "").toLowerCase()}`);
 
@@ -26,7 +28,7 @@ export default async function ImportarPage() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-[20px] font-semibold">{t("Exportar")}</h2>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className={`grid gap-3 ${showPrices ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           <ExportCard
             href="/importar/csv"
             download
@@ -34,12 +36,14 @@ export default async function ImportarPage() {
             title={t("Colección en CSV")}
             text={t("Se abre con Excel o Google Sheets.")}
           />
-          <ExportCard
-            href="/importar/seguro"
-            icon={ShieldCheck}
-            title={t("Informe para el seguro")}
-            text={t("Listado con fotos, estado y valores, listo para imprimir o guardar en PDF.")}
-          />
+          {showPrices && (
+            <ExportCard
+              href="/importar/seguro"
+              icon={ShieldCheck}
+              title={t("Informe para el seguro")}
+              text={t("Listado con fotos, estado y valores, listo para imprimir o guardar en PDF.")}
+            />
+          )}
           <ExportCard
             href="/importar/copia"
             download

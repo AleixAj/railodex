@@ -12,6 +12,7 @@ import type { Item } from "@/lib/types";
 import { PhotoBox, btn } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
 import { getT } from "@/lib/i18n/server";
+import { pricesShown } from "@/lib/prices";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -25,6 +26,7 @@ export default async function ImprimirFichaPage({ params }: PageProps<"/coleccio
   const { supabase } = await requireUser();
   const t = await getT();
   const { locale } = t;
+  const showPrices = await pricesShown();
   const { data } = await supabase
     .from("items")
     .select("*, item_photos(path, position), item_events(happened_on, title)")
@@ -93,11 +95,18 @@ export default async function ImprimirFichaPage({ params }: PageProps<"/coleccio
       title: t("Compra y estado"),
       rows: [
         [t("Fecha de compra"), item.purchase_date ? shortDate(item.purchase_date, locale) : undefined],
-        [t("Precio"), item.purchase_price !== null ? money(item.purchase_price, locale, item.currency) : undefined],
-        [
-          t("Valor estimado"),
-          item.estimated_value !== null ? money(item.estimated_value, locale, item.currency) : undefined,
-        ],
+        ...((showPrices
+          ? [
+              [
+                t("Precio"),
+                item.purchase_price !== null ? money(item.purchase_price, locale, item.currency) : undefined,
+              ],
+              [
+                t("Valor estimado"),
+                item.estimated_value !== null ? money(item.estimated_value, locale, item.currency) : undefined,
+              ],
+            ]
+          : []) as [string, string | undefined][]),
         [t("Origen"), d.origin ? t(labelOf(ORIGINS, d.origin)) : undefined],
         [t("Tienda / vendedor"), d.seller],
         [t("Estado"), item.condition ? t(labelOf(CONDITIONS, item.condition)) : undefined],

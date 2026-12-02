@@ -6,6 +6,7 @@ import { KINDS, MANUFACTURERS, RAILWAYS, SCALES } from "@/lib/catalog";
 import { btn, field, Label } from "@/components/ui";
 import { deleteWish, saveWish, wishToCollection, type WishState } from "./actions";
 import { useT } from "@/lib/i18n/client";
+import { usePricesShown } from "@/components/prices-context";
 
 export type Wish = {
   id: string;
@@ -27,6 +28,7 @@ export type Wish = {
 
 export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | "editar" }) {
   const t = useT();
+  const showPrices = usePricesShown();
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState<"deseo" | "reservada">(wish?.status ?? "deseo");
   const [state, action, pending] = useActionState<WishState, FormData>(async (prev, fd) => {
@@ -139,16 +141,21 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
                 <option value="3">{t("Baja")}</option>
               </select>
             </div>
-            <div>
-              <Label htmlFor="w-price">{t("Precio objetivo (€)")}</Label>
-              <input
-                id="w-price"
-                name="target_price"
-                inputMode="decimal"
-                defaultValue={initial("target_price")}
-                className={field}
-              />
-            </div>
+            {showPrices ? (
+              <div>
+                <Label htmlFor="w-price">{t("Precio objetivo (€)")}</Label>
+                <input
+                  id="w-price"
+                  name="target_price"
+                  inputMode="decimal"
+                  defaultValue={initial("target_price")}
+                  className={field}
+                />
+              </div>
+            ) : (
+              // Hidden, but sent as it was so saving doesn't wipe the price.
+              <input type="hidden" name="target_price" value={initial("target_price")} />
+            )}
             <div>
               <Label htmlFor="w-shop">{t("Tienda")}</Label>
               <input id="w-shop" name="shop" defaultValue={initial("shop")} className={field} />
@@ -185,17 +192,21 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
             </div>
           </div>
           {status === "reservada" && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="w-dep">{t("Señal pagada (€)")}</Label>
-                <input
-                  id="w-dep"
-                  name="deposit"
-                  inputMode="decimal"
-                  defaultValue={initial("deposit")}
-                  className={field}
-                />
-              </div>
+            <div className={`grid gap-3 ${showPrices ? "sm:grid-cols-2" : ""}`}>
+              {showPrices ? (
+                <div>
+                  <Label htmlFor="w-dep">{t("Señal pagada (€)")}</Label>
+                  <input
+                    id="w-dep"
+                    name="deposit"
+                    inputMode="decimal"
+                    defaultValue={initial("deposit")}
+                    className={field}
+                  />
+                </div>
+              ) : (
+                <input type="hidden" name="deposit" value={initial("deposit")} />
+              )}
               <div>
                 <Label htmlFor="w-date">{t("Llegada prevista")}</Label>
                 <input

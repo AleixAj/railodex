@@ -35,7 +35,17 @@ const FOOT = [
   { href: "/ajustes", label: msg("Ajustes y perfil"), icon: Settings },
 ];
 
-export function Sidebar({ count, open, onClose }: { count: number; open: boolean; onClose: () => void }) {
+export function Sidebar({
+  count,
+  showPrices,
+  open,
+  onClose,
+}: {
+  count: number;
+  showPrices: boolean;
+  open: boolean;
+  onClose: () => void;
+}) {
   const t = useT();
   const pathname = usePathname();
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
@@ -99,7 +109,8 @@ export function Sidebar({ count, open, onClose }: { count: number; open: boolean
         </div>
 
         <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label={t("Principal")}>
-          {MAIN.map(link)}
+          {/* Statistics are all money, so they only show up once prices are turned on. */}
+          {MAIN.filter((m) => showPrices || m.href !== "/estadisticas").map(link)}
         </nav>
 
         <div className="mx-3 mb-3 rounded-xl border border-ln bg-s1 p-3">

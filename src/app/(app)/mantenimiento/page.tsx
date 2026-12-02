@@ -7,6 +7,7 @@ import { money, shortDate } from "@/lib/format";
 import { TIME_ZONE, todayISO } from "@/lib/dates";
 import { Card, Tag } from "@/components/ui";
 import { getT } from "@/lib/i18n/server";
+import { pricesShown } from "@/lib/prices";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -29,6 +30,7 @@ export default async function MantenimientoPage({ searchParams }: PageProps<"/ma
   const { supabase } = await requireUser();
   const t = await getT();
   const { locale } = t;
+  const showPrices = await pricesShown();
 
   const [{ data: eventsData }, { data: tractorsData }] = await Promise.all([
     supabase
@@ -70,10 +72,10 @@ export default async function MantenimientoPage({ searchParams }: PageProps<"/ma
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className={`grid grid-cols-2 gap-3 ${showPrices ? "lg:grid-cols-4" : ""}`}>
         <Mini label={t("Entradas")} value={String(all.length)} />
-        <Mini label={t("Gastado en {year}", { year })} value={money(costYear, locale)} />
-        <Mini label={t("Gastado en total")} value={money(costAll, locale)} />
+        {showPrices && <Mini label={t("Gastado en {year}", { year })} value={money(costYear, locale)} />}
+        {showPrices && <Mini label={t("Gastado en total")} value={money(costAll, locale)} />}
         <Mini label={t("Locos sin revisar en 1 año")} value={String(overdue.length)} />
       </div>
 
@@ -110,7 +112,7 @@ export default async function MantenimientoPage({ searchParams }: PageProps<"/ma
                       </Link>
                       {e.notes && <p className="text-[17px] text-fg2">{e.notes}</p>}
                     </div>
-                    {e.cost !== null && <span className="font-mono">{money(e.cost, locale)}</span>}
+                    {showPrices && e.cost !== null && <span className="font-mono">{money(e.cost, locale)}</span>}
                   </div>
                 </li>
               ))}

@@ -4,9 +4,11 @@ import { KINDS, TRACTIONS, labelOf, type Kind } from "@/lib/catalog";
 import { PhotoBox, ScaleBadge, Tag } from "@/components/ui";
 import type { ItemPayload } from "@/app/(app)/anadir/actions";
 import { useT } from "@/lib/i18n/client";
+import { usePricesShown } from "@/components/prices-context";
 
 export function Preview({ form, cover }: { form: ItemPayload; cover?: string }) {
   const t = useT();
+  const showPrices = usePricesShown();
   const d = form.details;
   const rows: [string, string | undefined][] = [
     [
@@ -32,7 +34,7 @@ export function Preview({ form, cover }: { form: ItemPayload; cover?: string }) 
     [t("Decoder"), form.system === "digital" ? d.decoder : undefined],
     [t("Dirección"), form.system === "digital" ? form.dcc_address : undefined],
     [t("Compañía"), form.railway],
-    [t("Compra"), form.purchase_price ? `${form.purchase_price} €` : undefined],
+    [t("Compra"), showPrices && form.purchase_price ? `${form.purchase_price} €` : undefined],
     [t("Ubicación"), form.location],
   ];
   const title = form.name || [form.railway, form.road_number].filter(Boolean).join(" ") || t("Nuevo artículo");

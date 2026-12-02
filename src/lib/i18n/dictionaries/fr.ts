@@ -880,6 +880,16 @@ const messages: Record<string, string> = {
   Épocas: "Époques",
   "Últimos añadidos": "Derniers ajouts",
   "Últimos mantenimientos": "Derniers entretiens",
+  Fabricantes: "Fabricants",
+  "{n} escala": "{n} échelle",
+  "{n} escalas": "{n} échelles",
+  Precios: "Prix",
+  "Mostrar precios y gastos": "Afficher les prix et les dépenses",
+  "Si lo activas, verás lo que pagaste, lo que vale tu colección, lo gastado en mantenimiento y las estadísticas. Solo se cambia en este dispositivo.":
+    "Si vous l'activez, vous verrez ce que vous avez payé, la valeur de votre collection, les dépenses d'entretien et les statistiques. Cela ne change que sur cet appareil.",
+  "Los precios están ocultos. Si quieres verlos, actívalos en Ajustes.":
+    "Les prix sont masqués. Pour les voir, activez-les dans Réglages.",
+  "Ir a Ajustes": "Aller aux Réglages",
 };
 
 export default messages;

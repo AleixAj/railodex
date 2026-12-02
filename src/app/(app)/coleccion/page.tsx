@@ -9,6 +9,7 @@ import { Card, EmptyState, PhotoBox, ScaleBadge, Tag } from "@/components/ui";
 import { ListItemMotion } from "@/components/motion";
 import { FilterBar } from "./filter-bar";
 import { getT } from "@/lib/i18n/server";
+import { pricesShown } from "@/lib/prices";
 import type { T } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -33,6 +34,7 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
   const { supabase } = await requireUser();
   const t = await getT();
   const { locale } = t;
+  const showPrices = await pricesShown();
 
   let query = supabase
     .from("items")
@@ -57,7 +59,8 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
   if (get("epoca")) query = query.eq("epoch", get("epoca"));
   if (get("fabricante")) query = query.eq("manufacturer", get("fabricante"));
   if (get("situacion")) query = query.eq("status", get("situacion"));
-  const order = ORDER[get("orden")] ?? ORDER.recientes;
+  // Sorting by value would give the prices away, so it only works while they are shown.
+  const order = (showPrices || get("orden") !== "valor" ? ORDER[get("orden")] : null) ?? ORDER.recientes;
   query = query.order(order.column, { ascending: order.ascending, nullsFirst: false });
 
   const [{ data, error }, { data: facets }] = await Promise.all([
@@ -66,7 +69,7 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
   ]);
   const items = (data ?? []) as Item[];
   // The value shown falls back to the purchase price, so sort by that same number.
-  if (get("orden") === "valor") items.sort((a, b) => worth(b) - worth(a));
+  if (showPrices && get("orden") === "valor") items.sort((a, b) => worth(b) - worth(a));
   const manufacturers = [...new Set((facets ?? []).map((f) => f.manufacturer).filter(Boolean))].sort();
   const railways = [...new Set((facets ?? []).map((f) => f.railway).filter(Boolean) as string[])].sort();
   const total = facets?.length ?? 0;
@@ -82,11 +85,12 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h1 className="font-display text-[34px] font-bold tracking-tight">{t("Mi colección")}</h1>
         <span className="font-mono text-[16px] text-fg3">
-          {t(items.length === 1 ? "{n} artículo" : "{n} artículos", { n: items.length })} · {money(value, locale)}
+          {t(items.length === 1 ? "{n} artículo" : "{n} artículos", { n: items.length })}
+          {showPrices && ` · ${money(value, locale)}`}
         </span>
       </div>
 
-      {total > 0 && <FilterBar manufacturers={manufacturers} railways={railways} />}
+      {total > 0 && <FilterBar manufacturers={manufacturers} railways={railways} showPrices={showPrices} />}
 
       {error && (
         <p role="alert" className="rounded-[10px] border border-red/40 bg-red2 px-3 py-2.5 text-red">
@@ -103,11 +107,11 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
       ) : items.length === 0 ? (
         <Card className="px-6 py-12 text-center text-fg2">{t("Ningún artículo coincide con estos filtros.")}</Card>
       ) : view === "tabla" ? (
-        <TableView items={items} t={t} locale={locale} />
+        <TableView items={items} t={t} locale={locale} showPrices={showPrices} />
       ) : view === "lista" ? (
-        <ListView items={items} covers={covers} t={t} locale={locale} />
+        <ListView items={items} covers={covers} t={t} locale={locale} showPrices={showPrices} />
       ) : (
-        <GridView items={items} covers={covers} t={t} locale={locale} />
+        <GridView items={items} covers={covers} t={t} locale={locale} showPrices={showPrices} />
       )}
     </div>
   );
@@ -136,11 +140,13 @@ function GridView({
   covers,
   t,
   locale,
+  showPrices,
 }: {
   items: Item[];
   covers: Record<string, string>;
   t: T;
   locale: Locale;
+  showPrices: boolean;
 }) {
   return (
     <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -164,7 +170,9 @@ function GridView({
                   </Tag>
                 )}
                 {i.system === "digital" && <Tag>{t(i.details?.protocol ?? "Digital")}</Tag>}
-                <span className="ml-auto font-semibold">{money(i.estimated_value ?? i.purchase_price, locale)}</span>
+                {showPrices && (
+                  <span className="ml-auto font-semibold">{money(i.estimated_value ?? i.purchase_price, locale)}</span>
+                )}
               </div>
               <p className="mt-2.5 truncate text-[18px] font-semibold group-hover:text-ambtx">{i.name}</p>
               <p className="truncate font-mono text-[16px] text-fg3">
@@ -183,11 +191,13 @@ function ListView({
   covers,
   t,
   locale,
+  showPrices,
 }: {
   items: Item[];
   covers: Record<string, string>;
   t: T;
   locale: Locale;
+  showPrices: boolean;
 }) {
   return (
     <Card className="divide-y divide-ln overflow-hidden">
@@ -212,14 +222,18 @@ function ListView({
             <ScaleBadge scale={i.scale} />
             {i.epoch && <Tag>{i.epoch}</Tag>}
           </div>
-          <span className="w-20 text-right font-semibold">{money(i.estimated_value ?? i.purchase_price, locale)}</span>
+          {showPrices && (
+            <span className="w-20 text-right font-semibold">
+              {money(i.estimated_value ?? i.purchase_price, locale)}
+            </span>
+          )}
         </Link>
       ))}
     </Card>
   );
 }
 
-function TableView({ items, t, locale }: { items: Item[]; t: T; locale: Locale }) {
+function TableView({ items, t, locale, showPrices }: { items: Item[]; t: T; locale: Locale; showPrices: boolean }) {
   const th = "whitespace-nowrap px-3 py-3 text-left text-[16px] font-semibold text-fg2";
   const td = "whitespace-nowrap px-3 py-3";
   return (
@@ -237,7 +251,7 @@ function TableView({ items, t, locale }: { items: Item[]; t: T; locale: Locale }
             <th className={th}>{t("Sistema")}</th>
             <th className={th}>{t("Dirección")}</th>
             <th className={th}>{t("Ubicación")}</th>
-            <th className={`${th} text-right`}>{t("Valor")}</th>
+            {showPrices && <th className={`${th} text-right`}>{t("Valor")}</th>}
           </tr>
         </thead>
         <tbody className="divide-y divide-ln">
@@ -265,9 +279,11 @@ function TableView({ items, t, locale }: { items: Item[]; t: T; locale: Locale }
               </td>
               <td className={`${td} font-mono`}>{i.dcc_address ?? "—"}</td>
               <td className={`${td} text-fg2`}>{i.location ?? "—"}</td>
-              <td className={`${td} text-right font-semibold`}>
-                {money(i.estimated_value ?? i.purchase_price, locale)}
-              </td>
+              {showPrices && (
+                <td className={`${td} text-right font-semibold`}>
+                  {money(i.estimated_value ?? i.purchase_price, locale)}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

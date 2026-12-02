@@ -9,12 +9,14 @@ import type { Item, ItemEvent } from "@/lib/types";
 import { CountUp } from "@/components/count-up";
 import { Card, EmptyState, PhotoBox, ScaleBadge, SectionTitle } from "@/components/ui";
 import { getT } from "@/lib/i18n/server";
+import { pricesShown } from "@/lib/prices";
 import type { T } from "@/lib/i18n/translate";
 
 export default async function InicioPage() {
   const { supabase, name } = await requireUser();
   const t = await getT();
   const { locale } = t;
+  const showPrices = await pricesShown();
 
   // Everything in one go; these queries don't depend on each other.
   const [{ data: itemsData }, { data: eventsData }, { data: reservedWishes }, reminders] = await Promise.all([
@@ -120,11 +122,19 @@ export default async function InicioPage() {
               value={<CountUp value={owned.length} />}
               sub={`${plural(t, owned.filter((i) => i.kind === "locomotora" || i.kind === "automotor").length, "{n} tractora", "{n} tractoras")} · ${plural(t, owned.filter((i) => i.kind === "coche" || i.kind === "vagon").length, "{n} remolcada", "{n} remolcadas")}`}
             />
-            <Stat
-              label={t("Valor estimado")}
-              value={<CountUp value={value} format="money" />}
-              sub={t("Invertido {amount}", { amount: money(invested, locale) })}
-            />
+            {showPrices ? (
+              <Stat
+                label={t("Valor estimado")}
+                value={<CountUp value={value} format="money" />}
+                sub={t("Invertido {amount}", { amount: money(invested, locale) })}
+              />
+            ) : (
+              <Stat
+                label={t("Fabricantes")}
+                value={<CountUp value={new Set(owned.map((i) => i.manufacturer).filter(Boolean)).size} />}
+                sub={plural(t, byScale.length, "{n} escala", "{n} escalas")}
+              />
+            )}
             <Stat
               label={t("Ficha completa (media)")}
               value={<CountUp value={avgComplete} format="pct" />}

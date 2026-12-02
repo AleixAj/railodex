@@ -144,7 +144,7 @@ export function DeleteItemButton({ itemId, name }: { itemId: string; name: strin
   );
 }
 
-export function AddEventForm({ itemId }: { itemId: string }) {
+export function AddEventForm({ itemId, showPrices }: { itemId: string; showPrices: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<EventState, FormData>(async (prev, formData) => {
@@ -185,7 +185,7 @@ export function AddEventForm({ itemId }: { itemId: string }) {
           placeholder={t("p. ej. Limpieza de ruedas y engrase")}
         />
       </div>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className={`grid gap-2 ${showPrices ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         <div>
           <Label htmlFor="ev-kind">{t("Tipo")}</Label>
           <select id="ev-kind" name="kind" defaultValue={state.values?.kind} className={field}>
@@ -206,17 +206,19 @@ export function AddEventForm({ itemId }: { itemId: string }) {
             defaultValue={state.values?.happened_on ?? todayISO()}
           />
         </div>
-        <div>
-          <Label htmlFor="ev-cost">{t("Coste €")}</Label>
-          <input
-            id="ev-cost"
-            name="cost"
-            inputMode="decimal"
-            defaultValue={state.values?.cost}
-            className={field}
-            placeholder="0"
-          />
-        </div>
+        {showPrices && (
+          <div>
+            <Label htmlFor="ev-cost">{t("Coste €")}</Label>
+            <input
+              id="ev-cost"
+              name="cost"
+              inputMode="decimal"
+              defaultValue={state.values?.cost}
+              className={field}
+              placeholder="0"
+            />
+          </div>
+        )}
       </div>
       <div>
         <Label htmlFor="ev-notes">{t("Notas")}</Label>

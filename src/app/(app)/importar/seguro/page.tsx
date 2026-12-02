@@ -10,6 +10,8 @@ import type { Item } from "@/lib/types";
 import { PhotoBox, btn } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
 import { getT } from "@/lib/i18n/server";
+import { pricesShown } from "@/lib/prices";
+import { PricesHidden } from "@/components/prices-hidden";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -21,6 +23,7 @@ export default async function SeguroPage() {
   const { supabase, email, name } = await requireUser();
   const t = await getT();
   const { locale } = t;
+  if (!(await pricesShown())) return <PricesHidden title={t("Informe para el seguro")} />;
   const { data } = await supabase.from("items").select("*, item_photos(path, position)").neq("status", "vendida");
   // Sorted here because the value falls back to the purchase price when there's no estimate.
   const value = (i: Item) => Number(i.estimated_value ?? i.purchase_price ?? 0);

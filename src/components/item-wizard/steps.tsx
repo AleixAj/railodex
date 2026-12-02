@@ -31,6 +31,7 @@ import { WheelDiagram } from "@/components/wheel-diagram";
 import type { ItemPayload } from "@/app/(app)/anadir/actions";
 import { Choice, FunctionsEditor, PhotoThumb, Toggle } from "./fields";
 import { useT } from "@/lib/i18n/client";
+import { usePricesShown } from "@/components/prices-context";
 
 export type StepProps = {
   form: ItemPayload;
@@ -584,19 +585,23 @@ export function StepIdentity({ form, set, setD }: StepProps) {
 
 export function StepPurchase({ form, set, setD }: StepProps) {
   const t = useT();
+  // With prices hidden the fields go away, but what was saved stays in the form untouched.
+  const showPrices = usePricesShown();
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <div>
-        <Label htmlFor="price">{t("Precio de compra (€)")}</Label>
-        <input
-          id="price"
-          inputMode="decimal"
-          className={field}
-          value={form.purchase_price}
-          onChange={(e) => set("purchase_price", e.target.value)}
-          placeholder={t("p. ej. 289")}
-        />
-      </div>
+      {showPrices && (
+        <div>
+          <Label htmlFor="price">{t("Precio de compra (€)")}</Label>
+          <input
+            id="price"
+            inputMode="decimal"
+            className={field}
+            value={form.purchase_price}
+            onChange={(e) => set("purchase_price", e.target.value)}
+            placeholder={t("p. ej. 289")}
+          />
+        </div>
+      )}
       <div>
         <Label htmlFor="pdate">{t("Fecha de compra")}</Label>
         <input
@@ -625,18 +630,20 @@ export function StepPurchase({ form, set, setD }: StepProps) {
           placeholder={t("p. ej. Trenes Ibéricos")}
         />
       </div>
-      <div>
-        <Label htmlFor="value" hint={t("opcional")}>
-          {t("Valor estimado actual (€)")}
-        </Label>
-        <input
-          id="value"
-          inputMode="decimal"
-          className={field}
-          value={form.estimated_value}
-          onChange={(e) => set("estimated_value", e.target.value)}
-        />
-      </div>
+      {showPrices && (
+        <div>
+          <Label htmlFor="value" hint={t("opcional")}>
+            {t("Valor estimado actual (€)")}
+          </Label>
+          <input
+            id="value"
+            inputMode="decimal"
+            className={field}
+            value={form.estimated_value}
+            onChange={(e) => set("estimated_value", e.target.value)}
+          />
+        </div>
+      )}
       <div className="sm:col-span-2">
         <Label>{t("Estado del artículo")}</Label>
         <Choice

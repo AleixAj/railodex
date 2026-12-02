@@ -10,7 +10,8 @@ import { readTextSize } from "@/lib/text-size";
 import { Card, btn } from "@/components/ui";
 import { siteOrigin } from "@/lib/site";
 import { NameForm, PasswordForm } from "./forms";
-import { DeleteAccountForm, InstallApp, RemindersSwitch, ShareSettings } from "./more-forms";
+import { DeleteAccountForm, InstallApp, PricesSwitch, RemindersSwitch, ShareSettings } from "./more-forms";
+import { pricesShown } from "@/lib/prices";
 import { LanguagePicker } from "@/components/language-picker";
 import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n/translate";
@@ -106,6 +107,16 @@ export default async function AjustesPage({ searchParams }: PageProps<"/ajustes"
         </div>
         <h3 className="mt-6 text-[17px] font-medium text-fg2">{t("Colores")}</h3>
         <ThemeToggle initial={theme} withLabel className={`${btn.secondary} mt-2`} />
+      </Card>
+
+      <Card id="precios" className="scroll-mt-24 p-5">
+        <h2 className="text-[19px] font-semibold">{t("Precios")}</h2>
+        <p className="mb-3 mt-1 text-[17px] text-fg3">
+          {t(
+            "Si lo activas, verás lo que pagaste, lo que vale tu colección, lo gastado en mantenimiento y las estadísticas. Solo se cambia en este dispositivo.",
+          )}
+        </p>
+        <PricesSwitch on={await pricesShown()} />
       </Card>
 
       <Card className="p-5">

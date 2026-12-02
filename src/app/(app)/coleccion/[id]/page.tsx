@@ -30,6 +30,7 @@ import {
 } from "./client-parts";
 import { DocumentsCard, LoanCard } from "./extras";
 import { getT } from "@/lib/i18n/server";
+import { pricesShown } from "@/lib/prices";
 
 type FichaItem = Item & {
   item_photos: ItemPhoto[];
@@ -69,6 +70,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
   const { supabase, userId } = await requireUser();
   const t = await getT();
   const { locale } = t;
+  const showPrices = await pricesShown();
 
   // The piece, the trains list and the DCC addresses in use, all at once.
   const [item, { data: compsData }, { data: addressData }] = await Promise.all([
@@ -167,16 +169,18 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
             />
           </Card>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Card className="p-4">
-              <p className="text-[17px] text-fg2">{t("Valor estimado")}</p>
-              <p className="mt-1 font-display text-[28px] font-bold">
-                {money(item.estimated_value ?? item.purchase_price, locale, item.currency)}
-              </p>
-              <p className="text-[16px] text-fg3">
-                {t("Compra {amount}", { amount: money(item.purchase_price, locale, item.currency) })}
-              </p>
-            </Card>
+          <div className={`grid gap-3 ${showPrices ? "grid-cols-2" : "grid-cols-1"}`}>
+            {showPrices && (
+              <Card className="p-4">
+                <p className="text-[17px] text-fg2">{t("Valor estimado")}</p>
+                <p className="mt-1 font-display text-[28px] font-bold">
+                  {money(item.estimated_value ?? item.purchase_price, locale, item.currency)}
+                </p>
+                <p className="text-[16px] text-fg3">
+                  {t("Compra {amount}", { amount: money(item.purchase_price, locale, item.currency) })}
+                </p>
+              </Card>
+            )}
             <Card className="p-4">
               <p className="text-[17px] text-fg2">{t("Ficha completa")}</p>
               <p className="mt-1 font-display text-[28px] font-bold">{pct} %</p>
@@ -364,10 +368,12 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
         <Card className="p-5">
           <SectionTitle>{t("Compra")}</SectionTitle>
           <dl className="mt-3 flex flex-col gap-2 text-[17px]">
-            <Row
-              label={t("Precio")}
-              value={item.purchase_price !== null ? money(item.purchase_price, locale, item.currency) : undefined}
-            />
+            {showPrices && (
+              <Row
+                label={t("Precio")}
+                value={item.purchase_price !== null ? money(item.purchase_price, locale, item.currency) : undefined}
+              />
+            )}
             <Row label={t("Fecha")} value={item.purchase_date ? shortDate(item.purchase_date, locale) : undefined} />
             <Row label={t("Origen")} value={d.origin ? t(labelOf(ORIGINS, d.origin)) : undefined} />
             <Row label={t("Tienda / vendedor")} value={d.seller} />
@@ -390,12 +396,12 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[19px] font-semibold">{t("Historial")}</h2>
             <div className="flex items-center gap-3">
-              {eventsTotal > 0 && (
+              {showPrices && eventsTotal > 0 && (
                 <span className="font-mono text-[15px] text-fg3">
                   {t("Total {amount}", { amount: money(eventsTotal, locale) })}
                 </span>
               )}
-              <AddEventForm itemId={item.id} />
+              <AddEventForm itemId={item.id} showPrices={showPrices} />
             </div>
           </div>
           {events.length === 0 ? (
@@ -415,7 +421,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
                       <p className="mt-1 font-semibold">{e.title}</p>
                       {e.notes && <p className="text-[17px] text-fg2">{e.notes}</p>}
                     </div>
-                    {e.cost !== null && <span className="font-mono">{money(e.cost, locale)}</span>}
+                    {showPrices && e.cost !== null && <span className="font-mono">{money(e.cost, locale)}</span>}
                     <DeleteEventButton itemId={item.id} eventId={e.id} />
                   </div>
                 </li>

@@ -7,6 +7,8 @@ import type { Item } from "@/lib/types";
 import { Card, SectionTitle } from "@/components/ui";
 import { BarList, SpendChart } from "./charts";
 import { getT } from "@/lib/i18n/server";
+import { pricesShown } from "@/lib/prices";
+import { PricesHidden } from "@/components/prices-hidden";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -17,6 +19,7 @@ export default async function EstadisticasPage() {
   const { supabase } = await requireUser();
   const t = await getT();
   const { locale } = t;
+  if (!(await pricesShown())) return <PricesHidden title={t("Estadísticas")} />;
   const [{ data: itemsData }, { data: eventsData }] = await Promise.all([
     supabase
       .from("items")

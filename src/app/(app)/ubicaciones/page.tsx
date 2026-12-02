@@ -8,6 +8,7 @@ import { money } from "@/lib/format";
 import type { Item } from "@/lib/types";
 import { Card, PhotoBox, ScaleBadge, btn } from "@/components/ui";
 import { getT } from "@/lib/i18n/server";
+import { pricesShown } from "@/lib/prices";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -20,6 +21,7 @@ export default async function UbicacionesPage({ searchParams }: PageProps<"/ubic
   const { supabase } = await requireUser();
   const t = await getT();
   const { locale } = t;
+  const showPrices = await pricesShown();
 
   const { data } = await supabase
     .from("items")
@@ -105,11 +107,12 @@ export default async function UbicacionesPage({ searchParams }: PageProps<"/ubic
                     </h2>
                   )}
                   <span className="font-mono text-[16px] text-fg3">
-                    {t(inside.length === 1 ? "{n} artículo" : "{n} artículos", { n: inside.length })} ·{" "}
-                    {money(
-                      inside.reduce((s, i) => s + Number(i.estimated_value ?? i.purchase_price ?? 0), 0),
-                      locale,
-                    )}
+                    {t(inside.length === 1 ? "{n} artículo" : "{n} artículos", { n: inside.length })}
+                    {showPrices &&
+                      ` · ${money(
+                        inside.reduce((s, i) => s + Number(i.estimated_value ?? i.purchase_price ?? 0), 0),
+                        locale,
+                      )}`}
                   </span>
                   {selected !== "__sin__" && (
                     <Link

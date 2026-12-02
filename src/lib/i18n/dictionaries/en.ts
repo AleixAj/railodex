@@ -874,6 +874,16 @@ const messages: Record<string, string> = {
   Épocas: "Eras",
   "Últimos añadidos": "Recently added",
   "Últimos mantenimientos": "Latest maintenance",
+  Fabricantes: "Manufacturers",
+  "{n} escala": "{n} scale",
+  "{n} escalas": "{n} scales",
+  Precios: "Prices",
+  "Mostrar precios y gastos": "Show prices and spending",
+  "Si lo activas, verás lo que pagaste, lo que vale tu colección, lo gastado en mantenimiento y las estadísticas. Solo se cambia en este dispositivo.":
+    "Turn it on to see what you paid, what your collection is worth, what you spent on maintenance and the statistics. It only changes on this device.",
+  "Los precios están ocultos. Si quieres verlos, actívalos en Ajustes.":
+    "Prices are hidden. To see them, turn them on in Settings.",
+  "Ir a Ajustes": "Go to Settings",
 };
 
 export default messages;

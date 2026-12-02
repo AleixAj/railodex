@@ -8,6 +8,7 @@ import { Sidebar } from "./sidebar";
 import { signOut } from "@/app/actions";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { DemoProvider } from "@/components/demo-context";
+import { PricesProvider } from "@/components/prices-context";
 import { LanguagePicker } from "@/components/language-picker";
 import { useT } from "@/lib/i18n/client";
 
@@ -17,12 +18,14 @@ export function AppShell({
   theme,
   userLabel,
   isDemo = false,
+  showPrices = false,
 }: {
   children: React.ReactNode;
   count: number;
   theme: "oscuro" | "claro";
   userLabel: string;
   isDemo?: boolean;
+  showPrices?: boolean;
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -32,7 +35,7 @@ export function AppShell({
 
   return (
     <div className="flex min-h-dvh">
-      <Sidebar count={count} open={open} onClose={() => setOpen(false)} />
+      <Sidebar count={count} showPrices={showPrices} open={open} onClose={() => setOpen(false)} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 border-b border-ln bg-bg/90 backdrop-blur print:hidden">
@@ -98,7 +101,9 @@ export function AppShell({
               </button>
             </form>
           )}
-          <DemoProvider value={isDemo}>{children}</DemoProvider>
+          <DemoProvider value={isDemo}>
+            <PricesProvider value={showPrices}>{children}</PricesProvider>
+          </DemoProvider>
         </main>
       </div>
 
