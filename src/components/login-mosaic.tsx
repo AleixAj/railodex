@@ -1,5 +1,6 @@
 import Link from "next/link";
 import columns from "@/lib/login-photos.json";
+import { getT } from "@/lib/i18n/server";
 
 // Featured train photos from Wikimedia Commons, in three columns that drift slowly in
 // opposite directions. Each column is drawn three times so the loop has no seam, even on tall screens.
@@ -30,10 +31,11 @@ export function LoginMosaic() {
 }
 
 /** The credit line the photos' licences ask for. */
-export function MosaicCredit() {
+export async function MosaicCredit() {
+  const t = await getT();
   return (
     <Link href="/creditos" className="text-[15px] text-fg3 underline-offset-4 hover:text-fg2 hover:underline">
-      Fotos: Wikimedia Commons · autores y licencias
+      {t("Fotos: Wikimedia Commons · autores y licencias")}
     </Link>
   );
 }

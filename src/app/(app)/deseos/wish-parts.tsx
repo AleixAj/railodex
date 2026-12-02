@@ -5,6 +5,7 @@ import { Check, ClipboardCopy, PackageCheck, Pencil, Plus, Trash2 } from "lucide
 import { KINDS, MANUFACTURERS, RAILWAYS, SCALES } from "@/lib/catalog";
 import { btn, field, Label } from "@/components/ui";
 import { deleteWish, saveWish, wishToCollection, type WishState } from "./actions";
+import { useT } from "@/lib/i18n/client";
 
 export type Wish = {
   id: string;
@@ -25,6 +26,7 @@ export type Wish = {
 };
 
 export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | "editar" }) {
+  const t = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState<"deseo" | "reservada">(wish?.status ?? "deseo");
   const [state, action, pending] = useActionState<WishState, FormData>(async (prev, fd) => {
@@ -42,13 +44,13 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
     <>
       {trigger === "nuevo" ? (
         <button onClick={() => dialog.current?.showModal()} className={btn.primary}>
-          <Plus className="h-5 w-5" /> Añadir deseo
+          <Plus className="h-5 w-5" /> {t("Añadir deseo")}
         </button>
       ) : (
         <button
           onClick={() => dialog.current?.showModal()}
           className="rounded-md p-2 text-fg3 hover:bg-s2 hover:text-fg"
-          aria-label={`Editar ${wish?.name}`}
+          aria-label={t("Editar {name}", { name: wish?.name ?? "" })}
         >
           <Pencil className="h-4 w-4" />
         </button>
@@ -58,11 +60,11 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
         className="m-auto max-h-[90dvh] w-[min(640px,calc(100%-24px))] overflow-y-auto rounded-xl border border-ln2 bg-s1 p-5 text-fg backdrop:bg-black/60 sm:p-6"
       >
         <form action={action} className="flex flex-col gap-4">
-          <h2 className="font-display text-2xl font-bold">{wish ? "Editar deseo" : "Nuevo deseo"}</h2>
+          <h2 className="font-display text-2xl font-bold">{wish ? t("Editar deseo") : t("Nuevo deseo")}</h2>
           {wish && <input type="hidden" name="id" value={wish.id} />}
           <div>
-            <Label htmlFor="w-name" hint="obligatorio">
-              ¿Qué pieza quieres?
+            <Label htmlFor="w-name" hint={t("obligatorio")}>
+              {t("¿Qué artículo quieres?")}
             </Label>
             <input
               id="w-name"
@@ -70,12 +72,12 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
               required
               defaultValue={initial("name")}
               className={field}
-              placeholder="p. ej. RENFE 333.3 «Faraona»"
+              placeholder={t("p. ej. RENFE 333.3 «Faraona»")}
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label htmlFor="w-mf">Fabricante</Label>
+              <Label htmlFor="w-mf">{t("Fabricante")}</Label>
               <input
                 id="w-mf"
                 name="manufacturer"
@@ -90,7 +92,7 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
               </datalist>
             </div>
             <div>
-              <Label htmlFor="w-ref">Referencia</Label>
+              <Label htmlFor="w-ref">{t("Referencia")}</Label>
               <input
                 id="w-ref"
                 name="catalog_ref"
@@ -99,20 +101,20 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
               />
             </div>
             <div>
-              <Label htmlFor="w-kind">Tipo</Label>
+              <Label htmlFor="w-kind">{t("Tipo")}</Label>
               <select id="w-kind" name="kind" defaultValue={initial("kind")} className={field}>
-                <option value="">Sin indicar</option>
+                <option value="">{t("Sin indicar")}</option>
                 {KINDS.map((k) => (
                   <option key={k.id} value={k.id}>
-                    {k.label}
+                    {t(k.label)}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <Label htmlFor="w-scale">Escala</Label>
+              <Label htmlFor="w-scale">{t("Escala")}</Label>
               <select id="w-scale" name="scale" defaultValue={initial("scale")} className={field}>
-                <option value="">Sin indicar</option>
+                <option value="">{t("Sin indicar")}</option>
                 {SCALES.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label} · {s.ratio}
@@ -121,7 +123,7 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
               </select>
             </div>
             <div>
-              <Label htmlFor="w-rw">Compañía</Label>
+              <Label htmlFor="w-rw">{t("Compañía")}</Label>
               <input id="w-rw" name="railway" list="w-rws" defaultValue={initial("railway")} className={field} />
               <datalist id="w-rws">
                 {RAILWAYS.map((r) => (
@@ -130,15 +132,15 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
               </datalist>
             </div>
             <div>
-              <Label htmlFor="w-prio">Prioridad</Label>
+              <Label htmlFor="w-prio">{t("Prioridad")}</Label>
               <select id="w-prio" name="priority" defaultValue={initial("priority") || "2"} className={field}>
-                <option value="1">Alta</option>
-                <option value="2">Media</option>
-                <option value="3">Baja</option>
+                <option value="1">{t("Alta")}</option>
+                <option value="2">{t("Media")}</option>
+                <option value="3">{t("Baja")}</option>
               </select>
             </div>
             <div>
-              <Label htmlFor="w-price">Precio objetivo (€)</Label>
+              <Label htmlFor="w-price">{t("Precio objetivo (€)")}</Label>
               <input
                 id="w-price"
                 name="target_price"
@@ -148,11 +150,11 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
               />
             </div>
             <div>
-              <Label htmlFor="w-shop">Tienda</Label>
+              <Label htmlFor="w-shop">{t("Tienda")}</Label>
               <input id="w-shop" name="shop" defaultValue={initial("shop")} className={field} />
             </div>
             <div className="sm:col-span-2">
-              <Label htmlFor="w-url">Enlace</Label>
+              <Label htmlFor="w-url">{t("Enlace")}</Label>
               <input
                 id="w-url"
                 name="url"
@@ -165,7 +167,7 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
           </div>
 
           <div>
-            <Label>Estado</Label>
+            <Label>{t("Estado")}</Label>
             <input type="hidden" name="status" value={status} />
             <div className="flex gap-2" role="radiogroup">
               {(["deseo", "reservada"] as const).map((s) => (
@@ -177,7 +179,7 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
                   onClick={() => setStatus(s)}
                   className={`h-10 rounded-full border px-3.5 text-[17px] ${status === s ? "border-amb bg-amb2 text-ambtx" : "border-ln2 bg-s3 text-fg2"}`}
                 >
-                  {s === "deseo" ? "La quiero" : "Reservada / preventa"}
+                  {s === "deseo" ? t("Lo quiero") : t("Reservado / preventa")}
                 </button>
               ))}
             </div>
@@ -185,7 +187,7 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
           {status === "reservada" && (
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <Label htmlFor="w-dep">Señal pagada (€)</Label>
+                <Label htmlFor="w-dep">{t("Señal pagada (€)")}</Label>
                 <input
                   id="w-dep"
                   name="deposit"
@@ -195,7 +197,7 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
                 />
               </div>
               <div>
-                <Label htmlFor="w-date">Llegada prevista</Label>
+                <Label htmlFor="w-date">{t("Llegada prevista")}</Label>
                 <input
                   id="w-date"
                   name="expected_date"
@@ -207,7 +209,7 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
             </div>
           )}
           <div>
-            <Label htmlFor="w-notes">Notas</Label>
+            <Label htmlFor="w-notes">{t("Notas")}</Label>
             <input id="w-notes" name="notes" defaultValue={initial("notes")} className={field} />
           </div>
 
@@ -218,10 +220,10 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
           )}
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => dialog.current?.close()} className={btn.secondary}>
-              Cancelar
+              {t("Cancelar")}
             </button>
             <button className={btn.primary} disabled={pending}>
-              {pending ? "Guardando…" : "Guardar"}
+              {pending ? t("Guardando…") : t("Guardar")}
             </button>
           </div>
         </form>
@@ -231,6 +233,7 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
 }
 
 export function WishActions({ wish }: { wish: Wish }) {
+  const t = useT();
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   return (
@@ -245,15 +248,15 @@ export function WishActions({ wish }: { wish: Wish }) {
           }
           disabled={pending}
           className="inline-flex h-9 items-center gap-1.5 rounded-md border border-grn/40 bg-grn2 px-2.5 text-[16px] font-medium text-grn hover:brightness-110"
-          title="Pasar a la colección"
+          title={t("Pasar a la colección")}
         >
-          <PackageCheck className="h-4 w-4" /> <span className="hidden sm:inline">Ya la tengo</span>
+          <PackageCheck className="h-4 w-4" /> <span className="hidden sm:inline">{t("Ya lo tengo")}</span>
         </button>
         <WishDialog wish={wish} trigger="editar" />
         <button
           onClick={() => start(() => deleteWish(wish.id))}
           disabled={pending}
-          aria-label={`Borrar ${wish.name}`}
+          aria-label={t("Borrar {name}", { name: wish.name })}
           className="rounded-md p-2 text-fg3 hover:bg-s2 hover:text-red"
         >
           <Trash2 className="h-4 w-4" />
@@ -266,6 +269,7 @@ export function WishActions({ wish }: { wish: Wish }) {
 
 /** Copies the list as plain text, handy for a swap meet or to send to someone. */
 export function CopyListButton({ text }: { text: string }) {
+  const t = useT();
   const [done, setDone] = useState(false);
   return (
     <button
@@ -281,7 +285,7 @@ export function CopyListButton({ text }: { text: string }) {
       className={btn.secondary}
     >
       {done ? <Check className="h-5 w-5 text-grn" /> : <ClipboardCopy className="h-5 w-5" />}
-      {done ? "Copiada" : "Copiar lista"}
+      {done ? t("Copiada") : t("Copiar lista")}
     </button>
   );
 }

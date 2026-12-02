@@ -1,8 +1,12 @@
 "use server";
 
+import { getLocale, tr } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/supabase/server";
 import { EPOCHS, KINDS, SCALES, TRACTIONS } from "@/lib/catalog";
 import type { Item } from "@/lib/types";
+
+// The summary comes back in the visitor's language.
+const LANGUAGE_NAME = { ca: "catalán", es: "español", en: "inglés", fr: "francés" } as const;
 
 // Fills the form from a catalogue number ("Roco 73845") when it isn't in our own catalogue yet, using Google's
 // Gemini. It's a first draft for the person to check, never saved straight away.
@@ -35,7 +39,7 @@ const SHAPE = `Devuelve SOLO un objeto JSON, sin texto alrededor, con estas clav
   "lengthMm": 241,
   "ean": "9005033738454",
   "modelYear": 2019,
-  "summary": "Una frase en español explicando qué has identificado y lo que no es seguro."
+  "summary": "Una frase en __LANG__ explicando qué has identificado y lo que no es seguro."
 }`;
 
 // The free Gemini quota is shared by everyone using the app, so one person pressing the
@@ -55,20 +59,20 @@ function tooMany(userId: string) {
 export async function lookupModel(query: string): Promise<Suggestion> {
   const { userId, isDemo } = await requireUser();
   // The free AI quota is shared by everyone; anonymous demo visitors could use it all up.
-  if (isDemo) return { error: "En la demo no se puede preguntar a la IA. Con tu cuenta, sí." };
-  if (tooMany(userId)) return { error: "Has preguntado muchas veces seguidas. Espera unos minutos." };
+  if (isDemo) return { error: await tr("En la demo no se puede preguntar a la IA. Con tu cuenta, sí.") };
+  if (tooMany(userId)) return { error: await tr("Has preguntado muchas veces seguidas. Espera unos minutos.") };
   const q = query.trim().slice(0, 120);
-  if (q.length < 3) return { error: "Escribe el fabricante y la referencia, por ejemplo «Roco 73845»." };
+  if (q.length < 3) return { error: await tr("Escribe el fabricante y la referencia, por ejemplo «Roco 73845».") };
   return ask([
     {
-      text: `Eres un experto en modelismo ferroviario. Dime los datos del modelo «${q}» (fabricante y número de catálogo). Si no reconoces esa referencia con seguridad, responde {"found": false, "summary": "..."} en vez de suponer.\n${SHAPE}`,
+      text: `Eres un experto en modelismo ferroviario. Dime los datos del modelo «${q}» (fabricante y número de catálogo). Si no reconoces esa referencia con seguridad, responde {"found": false, "summary": "..."} en vez de suponer.\n${SHAPE.replace("__LANG__", LANGUAGE_NAME[await getLocale()])}`,
     },
   ]);
 }
 
 async function ask(parts: object[]): Promise<Suggestion> {
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return { error: "La IA todavía no está configurada." };
+  if (!key) return { error: await tr("La IA todavía no está configurada.") };
 
   let res: Response | undefined;
   let lastStatus = 0;
@@ -93,23 +97,24 @@ async function ask(parts: object[]): Promise<Suggestion> {
     res = undefined;
   }
   if (!res) {
-    if (lastStatus === 429) return { error: "Se ha llegado al límite gratuito de la IA por hoy. Prueba mañana." };
-    return { error: "La IA está muy ocupada ahora mismo. Vuelve a intentarlo en un rato." };
+    if (lastStatus === 429)
+      return { error: await tr("Se ha llegado al límite gratuito de la IA por hoy. Prueba mañana.") };
+    return { error: await tr("La IA está muy ocupada ahora mismo. Vuelve a intentarlo en un rato.") };
   }
 
   const body = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
   const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
   const json = text.match(/\{[\s\S]*\}/)?.[0];
-  if (!json) return { error: "No se ha podido identificar. Rellénala a mano." };
+  if (!json) return { error: await tr("No se ha podido identificar. Rellénala a mano.") };
 
   let raw: Record<string, unknown>;
   try {
     raw = JSON.parse(json);
   } catch {
-    return { error: "No se ha podido identificar. Rellénala a mano." };
+    return { error: await tr("No se ha podido identificar. Rellénala a mano.") };
   }
   if (raw.found === false) {
-    return { error: typeof raw.summary === "string" ? raw.summary : "No se ha encontrado ese modelo." };
+    return { error: typeof raw.summary === "string" ? raw.summary : await tr("No se ha encontrado ese modelo.") };
   }
   return { fields: clean(raw), summary: typeof raw.summary === "string" ? raw.summary.slice(0, 400) : undefined };
 }

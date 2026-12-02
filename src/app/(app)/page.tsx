@@ -8,9 +8,13 @@ import { completeness, longToday, money, shortDate } from "@/lib/format";
 import type { Item, ItemEvent } from "@/lib/types";
 import { CountUp } from "@/components/count-up";
 import { Card, EmptyState, PhotoBox, ScaleBadge, SectionTitle } from "@/components/ui";
+import { getT } from "@/lib/i18n/server";
+import type { T } from "@/lib/i18n/translate";
 
 export default async function InicioPage() {
   const { supabase, name } = await requireUser();
+  const t = await getT();
+  const { locale } = t;
 
   // Everything in one go; these queries don't depend on each other.
   const [{ data: itemsData }, { data: eventsData }, { data: reservedWishes }, reminders] = await Promise.all([
@@ -31,7 +35,7 @@ export default async function InicioPage() {
       .eq("status", "reservada")
       .order("expected_date", { ascending: true, nullsFirst: false })
       .limit(4),
-    remindersFor(supabase),
+    remindersFor(supabase, { t, locale }),
   ]);
 
   const items = (itemsData ?? []) as Item[];
@@ -70,59 +74,68 @@ export default async function InicioPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-display text-[38px] font-bold tracking-tight">
-          {firstName ? `Hola, ${firstName}` : "Tu colección"}
+          {firstName ? t("Hola, {name}", { name: firstName }) : t("Tu colección")}
         </h1>
-        <p className="mt-1 text-[18px] text-fg2 first-letter:uppercase">{longToday()}</p>
+        <p className="mt-1 text-[18px] text-fg2 first-letter:uppercase">{longToday(locale)}</p>
       </div>
 
       <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <QuickAction
           href="/anadir"
           icon={Plus}
-          title="Añadir una pieza"
-          text="Busca la referencia o rellénala a mano"
+          title={t("Añadir un artículo")}
+          text={t("Busca la referencia o rellénala a mano")}
           primary
         />
         <QuickAction
           href="/coleccion"
           icon={Library}
-          title="Ver mi colección"
-          text={plural(owned.length, "pieza", "piezas")}
+          title={t("Ver mi colección")}
+          text={plural(t, owned.length, "{n} artículo", "{n} artículos")}
         />
-        <QuickAction href="/deseos" icon={Heart} title="Deseos y preventas" text="Lo que quieres y lo que esperas" />
-        <QuickAction href="/importar" icon={FileUp} title="Importar mi lista" text="Desde Excel o CSV" />
+        <QuickAction
+          href="/deseos"
+          icon={Heart}
+          title={t("Deseos y preventas")}
+          text={t("Lo que quieres y lo que esperas")}
+        />
+        <QuickAction href="/importar" icon={FileUp} title={t("Importar mi lista")} text={t("Desde Excel o CSV")} />
       </div>
 
-      {reminders.length > 0 && <Reminders list={reminders} />}
+      {reminders.length > 0 && <Reminders list={reminders} t={t} />}
 
       {owned.length === 0 ? (
         <EmptyState
-          title="Tu vitrina está vacía"
-          text="Añade tu primera locomotora o vagón. Solo hacen falta el tipo, el fabricante y la escala; lo demás lo puedes completar después."
-          action={{ href: "/anadir", label: "Añadir mi primera pieza" }}
+          title={t("Tu vitrina está vacía")}
+          text={t(
+            "Añade tu primera locomotora o vagón. Solo hacen falta el tipo, el fabricante y la escala; lo demás lo puedes completar después.",
+          )}
+          action={{ href: "/anadir", label: t("Añadir mi primer artículo") }}
         />
       ) : (
         <>
           <div className="stagger grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Stat
-              label="Piezas en colección"
+              label={t("Artículos en colección")}
               value={<CountUp value={owned.length} />}
-              sub={`${plural(owned.filter((i) => i.kind === "locomotora" || i.kind === "automotor").length, "tractora", "tractoras")} · ${plural(owned.filter((i) => i.kind === "coche" || i.kind === "vagon").length, "remolcada", "remolcadas")}`}
+              sub={`${plural(t, owned.filter((i) => i.kind === "locomotora" || i.kind === "automotor").length, "{n} tractora", "{n} tractoras")} · ${plural(t, owned.filter((i) => i.kind === "coche" || i.kind === "vagon").length, "{n} remolcada", "{n} remolcadas")}`}
             />
             <Stat
-              label="Valor estimado"
+              label={t("Valor estimado")}
               value={<CountUp value={value} format="money" />}
-              sub={`Invertido ${money(invested)}`}
+              sub={t("Invertido {amount}", { amount: money(invested, locale) })}
             />
             <Stat
-              label="Ficha completa (media)"
+              label={t("Ficha completa (media)")}
               value={<CountUp value={avgComplete} format="pct" />}
-              sub="Completa las fichas desde cada pieza"
+              sub={t("Completa las fichas desde cada artículo")}
             />
             <Stat
-              label="Direcciones digitales"
+              label={t("Direcciones digitales")}
               value={<CountUp value={addresses.length} />}
-              sub={duplicated.length ? `Duplicadas: ${duplicated.join(", ")}` : "Ninguna duplicada"}
+              sub={
+                duplicated.length ? t("Duplicadas: {list}", { list: duplicated.join(", ") }) : t("Ninguna duplicada")
+              }
               alert={duplicated.length > 0}
             />
           </div>
@@ -131,10 +144,12 @@ export default async function InicioPage() {
             <Card className="p-5">
               <SectionTitle
                 aside={
-                  <span className="font-mono text-[15px] text-fg3">{plural(owned.length, "pieza", "piezas")}</span>
+                  <span className="font-mono text-[15px] text-fg3">
+                    {plural(t, owned.length, "{n} artículo", "{n} artículos")}
+                  </span>
                 }
               >
-                Por escala
+                {t("Por escala")}
               </SectionTitle>
               <div className="mt-4 h-3 overflow-hidden rounded-full bg-s2">
                 <div className="bar-grow flex h-full">
@@ -158,12 +173,12 @@ export default async function InicioPage() {
             </Card>
 
             <Card className="p-5">
-              <SectionTitle>Por tipo</SectionTitle>
+              <SectionTitle>{t("Por tipo")}</SectionTitle>
               <ul className="mt-4 flex flex-col gap-3">
                 {KINDS.filter((k) => byKind.get(k.id)).map((k) => (
                   <li key={k.id}>
                     <div className="flex justify-between text-[17px]">
-                      <span>{k.label}</span>
+                      <span>{t(k.label)}</span>
                       <span className="font-mono">{byKind.get(k.id)}</span>
                     </div>
                     <div className="mt-1.5 h-2.5 rounded-full bg-s2">
@@ -178,30 +193,30 @@ export default async function InicioPage() {
             </Card>
 
             <Card className="p-5">
-              <SectionTitle>Por época NEM</SectionTitle>
+              <SectionTitle>{t("Por época NEM")}</SectionTitle>
               <EpochBars counts={byEpoch} />
             </Card>
 
             <Card className="p-5">
-              <SectionTitle>Digital / analógico</SectionTitle>
+              <SectionTitle>{t("Digital / analógico")}</SectionTitle>
               <Donut pct={Math.round((digital / owned.length) * 100)} />
               <ul className="mt-3 flex flex-col gap-1.5 text-[17px]">
                 <li className="flex justify-between">
                   <span className="flex items-center gap-2">
                     <i className="h-2.5 w-2.5 rounded-sm bg-amb" />
-                    Digital
+                    {t("Digital")}
                   </span>
                   <span className="font-mono">{digital}</span>
                 </li>
                 <li className="flex justify-between">
                   <span className="flex items-center gap-2">
                     <i className="h-2.5 w-2.5 rounded-sm bg-ln2" />
-                    Analógico
+                    {t("Analógico")}
                   </span>
                   <span className="font-mono">{owned.filter((i) => i.system === "analogico").length}</span>
                 </li>
                 <li className="flex justify-between text-fg3">
-                  <span>Sin indicar</span>
+                  <span>{t("Sin indicar")}</span>
                   <span className="font-mono">{owned.filter((i) => !i.system).length}</span>
                 </li>
               </ul>
@@ -213,11 +228,11 @@ export default async function InicioPage() {
               <SectionTitle
                 aside={
                   <Link href="/coleccion" className="text-[17px] text-ambtx hover:underline">
-                    Ver colección
+                    {t("Ver colección")}
                   </Link>
                 }
               >
-                Últimas añadidas
+                {t("Últimos añadidos")}
               </SectionTitle>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {latest.map((i) => (
@@ -240,10 +255,10 @@ export default async function InicioPage() {
 
             <div className="flex flex-col gap-3">
               <Card className="p-5">
-                <SectionTitle>Historial reciente</SectionTitle>
+                <SectionTitle>{t("Historial reciente")}</SectionTitle>
                 {events.length === 0 ? (
                   <p className="mt-3 text-[17px] text-fg3">
-                    Aún no hay mantenimientos apuntados. Se añaden desde la ficha de cada pieza.
+                    {t("Aún no hay mantenimientos apuntados. Se añaden desde la ficha de cada artículo.")}
                   </p>
                 ) : (
                   <ul className="mt-3 flex flex-col gap-3">
@@ -252,7 +267,7 @@ export default async function InicioPage() {
                         <Link href={`/coleccion/${e.item_id}`} className="block hover:text-ambtx">
                           <p className="text-[17px] font-semibold">{e.title}</p>
                           <p className="text-[16px] text-fg3">
-                            {labelOf(EVENT_KINDS, e.kind)} · {e.items?.name} · {shortDate(e.happened_on)}
+                            {t(labelOf(EVENT_KINDS, e.kind))} · {e.items?.name} · {shortDate(e.happened_on, locale)}
                           </p>
                         </Link>
                       </li>
@@ -265,11 +280,11 @@ export default async function InicioPage() {
                   <SectionTitle
                     aside={
                       <Link href="/deseos" className="text-[17px] text-ambtx hover:underline">
-                        Ver todas
+                        {t("Ver todas")}
                       </Link>
                     }
                   >
-                    Preventas pendientes
+                    {t("Preventas pendientes")}
                   </SectionTitle>
                   <ul className="mt-3 flex flex-col gap-3">
                     {(reservedWishes ?? []).map((w) => (
@@ -278,7 +293,9 @@ export default async function InicioPage() {
                           <p className="text-[17px] font-semibold">{w.name}</p>
                           <p className="font-mono text-[15px] text-fg3">
                             {[w.manufacturer, w.catalog_ref].filter(Boolean).join(" ")}
-                            {w.expected_date ? ` · llega ${shortDate(w.expected_date)}` : ""}
+                            {w.expected_date
+                              ? ` · ${t("llega {date}", { date: shortDate(w.expected_date, locale) })}`
+                              : ""}
                           </p>
                         </Link>
                       </li>
@@ -304,8 +321,8 @@ export default async function InicioPage() {
   );
 }
 
-function plural(n: number, one: string, many: string) {
-  return `${n} ${n === 1 ? one : many}`;
+function plural(t: T, n: number, one: string, many: string) {
+  return t(n === 1 ? one : many, { n });
 }
 
 function QuickAction({
@@ -405,12 +422,12 @@ function Donut({ pct }: { pct: number }) {
 
 const REMINDER_ICONS = { prestamo: Handshake, preventa: PackageCheck, revision: Wrench };
 
-function Reminders({ list }: { list: Reminder[] }) {
+function Reminders({ list, t }: { list: Reminder[]; t: T }) {
   return (
     <Card className="appear p-5">
       <SectionTitle>
         <span className="flex items-center gap-2">
-          <BellRing className="h-5 w-5 text-ambtx" /> Avisos
+          <BellRing className="h-5 w-5 text-ambtx" /> {t("Avisos")}
         </span>
       </SectionTitle>
       <ul className="mt-3 flex flex-col gap-2">

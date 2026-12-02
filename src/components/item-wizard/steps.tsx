@@ -30,6 +30,7 @@ import { HELP } from "@/lib/help";
 import { WheelDiagram } from "@/components/wheel-diagram";
 import type { ItemPayload } from "@/app/(app)/anadir/actions";
 import { Choice, FunctionsEditor, PhotoThumb, Toggle } from "./fields";
+import { useT } from "@/lib/i18n/client";
 
 export type StepProps = {
   form: ItemPayload;
@@ -42,9 +43,10 @@ export const isTractor = (kind: string) => kind === "locomotora" || kind === "au
 
 // Coaches and wagons have no traction or decoder, so those get cleared when switching to them.
 export function StepKind({ form, setForm }: StepProps) {
+  const t = useT();
   return (
     <>
-      <p className="text-fg2">Las siguientes preguntas se adaptan a lo que elijas.</p>
+      <p className="text-fg2">{t("Las siguientes preguntas se adaptan a lo que elijas.")}</p>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {KINDS.map((k) => {
           const Icon = KIND_ICONS[k.id];
@@ -61,8 +63,8 @@ export function StepKind({ form, setForm }: StepProps) {
               className={`press flex flex-col items-start gap-2 rounded-xl border p-4 text-left ${on ? "border-amb bg-amb2" : "border-ln2 bg-s3 hover:border-fg3"}`}
             >
               <Icon className={`h-7 w-7 ${on ? "text-ambtx" : "text-fg2"}`} strokeWidth={1.5} />
-              <span className="text-[18px] font-semibold">{k.label}</span>
-              <span className="text-[17px] text-fg3">{k.hint}</span>
+              <span className="text-[18px] font-semibold">{t(k.label)}</span>
+              <span className="text-[17px] text-fg3">{t(k.hint)}</span>
             </button>
           );
         })}
@@ -72,10 +74,13 @@ export function StepKind({ form, setForm }: StepProps) {
 }
 
 export function StepTraction({ form, setForm, setD }: StepProps) {
+  const t = useT();
   const kind = form.kind;
   return (
     <>
-      <p className="text-fg2">¿Cómo se mueve el tren real? Solo te preguntamos lo que tiene sentido para ese tipo.</p>
+      <p className="text-fg2">
+        {t("¿Cómo se mueve el tren real? Solo te preguntamos lo que tiene sentido para ese tipo.")}
+      </p>
       <Choice
         options={TRACTIONS.map((t) => ({ id: t.id, label: t.label }))}
         value={form.traction ?? ""}
@@ -92,7 +97,7 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
               hint={form.traction === "vapor" ? "UIC · Whyte" : "UIC · AAR"}
               help={HELP.wheelArrangement}
             >
-              Rodaje
+              {t("Rodaje")}
             </HelpLabel>
             <select
               id="wa"
@@ -100,7 +105,7 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
               value={form.details.wheelArrangement ?? ""}
               onChange={(e) => setD("wheelArrangement", e.target.value || undefined)}
             >
-              <option value="">Sin indicar</option>
+              <option value="">{t("Sin indicar")}</option>
               {WHEEL_ARRANGEMENTS[form.traction as Traction].map((w) => (
                 <option key={w.uic} value={w.uic}>
                   {w.uic}
@@ -111,17 +116,20 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
           </div>
           {form.details.wheelArrangement && (
             <div className="rounded-lg border border-ln bg-s3 p-3">
-              <p className="font-mono text-[14px] text-fg3">VISTA DEL RODAJE</p>
-              <WheelDiagram uic={form.details.wheelArrangement} />
+              <p className="font-mono text-[14px] text-fg3">{t("VISTA DEL RODAJE")}</p>
+              <WheelDiagram
+                uic={form.details.wheelArrangement}
+                label={t("Rodaje {uic}", { uic: form.details.wheelArrangement })}
+              />
             </div>
           )}
         </div>
       )}
       {form.traction === "vapor" && (
         <div className="flex flex-col gap-2">
-          <Toggle label="Con ténder" value={form.details.tender} onChange={(v) => setD("tender", v)} />
+          <Toggle label={t("Con ténder")} value={form.details.tender} onChange={(v) => setD("tender", v)} />
           <Toggle
-            label="Generador de humo"
+            label={t("Generador de humo")}
             value={form.details.smokeGenerator}
             onChange={(v) => setD("smokeGenerator", v)}
           />
@@ -129,12 +137,12 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
       )}
       {(form.traction === "diesel" || form.traction === "hibrida") && (
         <div>
-          <Label>Transmisión</Label>
+          <Label>{t("Transmisión")}</Label>
           <Choice
             options={[
-              { id: "electrica", label: "Eléctrica" },
-              { id: "hidraulica", label: "Hidráulica" },
-              { id: "mecanica", label: "Mecánica" },
+              { id: "electrica", label: t("Eléctrica") },
+              { id: "hidraulica", label: t("Hidráulica") },
+              { id: "mecanica", label: t("Mecánica") },
             ]}
             value={form.details.transmission ?? ""}
             onChange={(v) => setD("transmission", v as ItemDetails["transmission"])}
@@ -144,7 +152,7 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
       {form.traction === "electrica" && (
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <Label htmlFor="panto">Pantógrafos</Label>
+            <Label htmlFor="panto">{t("Pantógrafos")}</Label>
             <input
               id="panto"
               type="number"
@@ -157,7 +165,7 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
           </div>
           <div className="flex items-end">
             <Toggle
-              label="Toma de corriente por catenaria"
+              label={t("Toma de corriente por catenaria")}
               value={form.details.catenaryPickup}
               onChange={(v) => setD("catenaryPickup", v)}
             />
@@ -166,7 +174,7 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
       )}
       {kind === "automotor" && (
         <div className="max-w-[200px]">
-          <Label htmlFor="units">Número de coches</Label>
+          <Label htmlFor="units">{t("Número de coches")}</Label>
           <input
             id="units"
             type="number"
@@ -183,11 +191,12 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
 }
 
 export function StepRolling({ form, setD }: StepProps) {
+  const t = useT();
   const kind = form.kind;
   return (
     <>
       <div>
-        <Label>Subtipo</Label>
+        <Label>{t("Subtipo")}</Label>
         <Choice
           options={WAGON_SUBTYPES[kind as "coche" | "vagon"].map((w) => ({ id: w, label: w }))}
           value={form.details.wagonSubtype ?? ""}
@@ -196,12 +205,12 @@ export function StepRolling({ form, setD }: StepProps) {
       </div>
       <div className="flex flex-col gap-2">
         <Toggle
-          label="Iluminación interior"
+          label={t("Iluminación interior")}
           value={form.details.interiorLighting}
           onChange={(v) => setD("interiorLighting", v)}
         />
         <Toggle
-          label="Cinemática de enganche corto"
+          label={t("Cinemática de enganche corto")}
           value={form.details.closeCoupling}
           onChange={(v) => setD("closeCoupling", v)}
         />
@@ -220,6 +229,7 @@ export function StepSystem({
   addresses,
   itemId,
 }: StepProps & { addresses: Address[]; itemId?: string }) {
+  const t = useT();
   // Another piece already using this DCC address?
   const conflict =
     form.system === "digital" && form.dcc_address
@@ -234,11 +244,11 @@ export function StepSystem({
 
   return (
     <>
-      <p className="text-fg2">¿Tu modelo lleva decoder? Si no lo sabes, elige Analógico y cámbialo más tarde.</p>
+      <p className="text-fg2">{t("¿Tu modelo lleva decoder? Si no lo sabes, elige Analógico y cámbialo más tarde.")}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {[
-          { id: "digital", label: "Digital", hint: "Decoder, dirección, funciones, sonido", icon: Cpu },
-          { id: "analogico", label: "Analógico", hint: "Corriente continua o alterna, sin decoder", icon: Gauge },
+          { id: "digital", label: t("Digital"), hint: t("Decoder, dirección, funciones, sonido"), icon: Cpu },
+          { id: "analogico", label: t("Analógico"), hint: t("Corriente continua o alterna, sin decoder"), icon: Gauge },
         ].map((o) => (
           <button
             key={o.id}
@@ -258,7 +268,7 @@ export function StepSystem({
       {form.system === "digital" && (
         <>
           <div>
-            <HelpLabel help={HELP.protocol}>Protocolo</HelpLabel>
+            <HelpLabel help={HELP.protocol}>{t("Protocolo")}</HelpLabel>
             <Choice
               options={PROTOCOLS.map((p) => ({ id: p, label: p }))}
               value={form.details.protocol ?? ""}
@@ -267,25 +277,25 @@ export function StepSystem({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <HelpLabel help={HELP.decoder}>Decoder</HelpLabel>
+              <HelpLabel help={HELP.decoder}>{t("Decoder")}</HelpLabel>
               <Choice
                 options={[
-                  { id: "fabrica", label: "De fábrica" },
-                  { id: "instalado", label: "Instalado después" },
+                  { id: "fabrica", label: t("De fábrica") },
+                  { id: "instalado", label: t("Instalado después") },
                 ]}
                 value={form.details.decoderOrigin ?? ""}
                 onChange={(v) => setD("decoderOrigin", v as "fabrica" | "instalado")}
               />
             </div>
             <div>
-              <Label htmlFor="decoder">Marca y modelo</Label>
+              <Label htmlFor="decoder">{t("Marca y modelo")}</Label>
               <input
                 id="decoder"
                 list="decoders"
                 className={field}
                 value={form.details.decoder ?? ""}
                 onChange={(e) => setD("decoder", e.target.value)}
-                placeholder="p. ej. ESU LokSound 5"
+                placeholder={t("p. ej. ESU LokSound 5")}
               />
               <datalist id="decoders">
                 {DECODER_BRANDS.map((d) => (
@@ -295,7 +305,7 @@ export function StepSystem({
             </div>
             <div>
               <HelpLabel htmlFor="addr" hint="1 – 10239" help={HELP.address}>
-                Dirección digital
+                {t("Dirección digital")}
               </HelpLabel>
               <input
                 id="addr"
@@ -303,17 +313,17 @@ export function StepSystem({
                 className={`${field} font-mono`}
                 value={form.dcc_address}
                 onChange={(e) => set("dcc_address", e.target.value.replace(/\D/g, "").slice(0, 5))}
-                placeholder="p. ej. 3"
+                placeholder={t("p. ej. 3")}
               />
             </div>
             <div>
-              <Label htmlFor="fw">Firmware</Label>
+              <Label htmlFor="fw">{t("Firmware")}</Label>
               <input
                 id="fw"
                 className={`${field} font-mono`}
                 value={form.details.firmware ?? ""}
                 onChange={(e) => setD("firmware", e.target.value)}
-                placeholder="p. ej. 5.10.172"
+                placeholder={t("p. ej. 5.10.172")}
               />
             </div>
           </div>
@@ -324,30 +334,30 @@ export function StepSystem({
             >
               <TriangleAlert className="h-5 w-5 flex-none" />
               <span className="flex-1">
-                La dirección {form.dcc_address} ya la usa {conflict.name}.
+                {t("La dirección {n} ya la usa {name}.", { n: form.dcc_address, name: conflict.name })}
               </span>
               <button
                 onClick={() => set("dcc_address", String(freeAddress()))}
                 className="rounded-lg border border-red/50 px-3 py-1.5 font-medium hover:bg-red2"
               >
-                Usar {freeAddress()} (libre)
+                {t("Usar {n} (libre)", { n: freeAddress() })}
               </button>
             </div>
           )}
           <div className="flex flex-col gap-2 rounded-lg border border-ln bg-s3 p-3">
             <div className="flex flex-wrap items-center gap-3">
-              <Toggle label="Sonido" value={form.details.sound} onChange={(v) => setD("sound", v)} />
+              <Toggle label={t("Sonido")} value={form.details.sound} onChange={(v) => setD("sound", v)} />
               {form.details.sound && (
                 <input
-                  aria-label="Altavoz"
+                  aria-label={t("Altavoz")}
                   className={`${field} h-10 max-w-[240px]`}
                   value={form.details.speaker ?? ""}
                   onChange={(e) => setD("speaker", e.target.value)}
-                  placeholder="Altavoz, p. ej. Sugar Cube"
+                  placeholder={t("Altavoz, p. ej. Sugar Cube")}
                 />
               )}
             </div>
-            <Toggle label="RailCom" value={form.details.railcom} onChange={(v) => setD("railcom", v)} />
+            <Toggle label={t("RailCom")} value={form.details.railcom} onChange={(v) => setD("railcom", v)} />
           </div>
           <FunctionsEditor value={form.details.functions ?? []} onChange={(v) => setD("functions", v)} />
         </>
@@ -356,11 +366,11 @@ export function StepSystem({
       {form.system === "analogico" && (
         <>
           <div>
-            <HelpLabel help={HELP.current}>Corriente</HelpLabel>
+            <HelpLabel help={HELP.current}>{t("Corriente")}</HelpLabel>
             <Choice
               options={[
-                { id: "dc", label: "Continua · 2 carriles" },
-                { id: "ac", label: "Alterna · 3 carriles (Märklin)" },
+                { id: "dc", label: t("Continua · 2 carriles") },
+                { id: "ac", label: t("Alterna · 3 carriles (Märklin)") },
               ]}
               value={form.details.current ?? ""}
               onChange={(v) => setD("current", v as "dc" | "ac")}
@@ -368,13 +378,13 @@ export function StepSystem({
           </div>
           <div className="flex flex-col gap-3 rounded-lg border border-ln bg-s3 p-3">
             <Toggle
-              label="Preparada para digital"
+              label={t("Preparada para digital")}
               value={form.details.digitalReady}
               onChange={(v) => setD("digitalReady", v)}
             />
             {form.details.digitalReady && (
               <div>
-                <HelpLabel help={HELP.interface}>Interfaz</HelpLabel>
+                <HelpLabel help={HELP.interface}>{t("Interfaz")}</HelpLabel>
                 <Choice
                   options={INTERFACES.map((i) => ({ id: i, label: i }))}
                   value={form.details.interface ?? ""}
@@ -384,7 +394,7 @@ export function StepSystem({
               </div>
             )}
             <Toggle
-              label="Luces direccionales"
+              label={t("Luces direccionales")}
               value={form.details.directionalLights}
               onChange={(v) => setD("directionalLights", v)}
             />
@@ -396,11 +406,12 @@ export function StepSystem({
 }
 
 export function StepIdentity({ form, set, setD }: StepProps) {
+  const t = useT();
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
-        <Label htmlFor="mf" hint="obligatorio">
-          Fabricante
+        <Label htmlFor="mf" hint={t("obligatorio")}>
+          {t("Fabricante")}
         </Label>
         <input
           id="mf"
@@ -408,7 +419,7 @@ export function StepIdentity({ form, set, setD }: StepProps) {
           className={field}
           value={form.manufacturer}
           onChange={(e) => set("manufacturer", e.target.value)}
-          placeholder="p. ej. Roco"
+          placeholder={t("p. ej. Roco")}
         />
         <datalist id="mfs">
           {MANUFACTURERS.map((m) => (
@@ -418,19 +429,19 @@ export function StepIdentity({ form, set, setD }: StepProps) {
       </div>
       <div>
         <HelpLabel htmlFor="ref" help={HELP.catalogRef}>
-          Referencia de catálogo
+          {t("Referencia de catálogo")}
         </HelpLabel>
         <input
           id="ref"
           className={`${field} font-mono`}
           value={form.catalog_ref}
           onChange={(e) => set("catalog_ref", e.target.value)}
-          placeholder="p. ej. 73845"
+          placeholder={t("p. ej. 73845")}
         />
       </div>
       <div className="sm:col-span-2">
         <HelpLabel hint="obligatorio" help={HELP.scale}>
-          Escala
+          {t("Escala")}
         </HelpLabel>
         <Choice
           options={SCALES.map((s) => ({ id: s.id, label: `${s.label} · ${s.ratio}` }))}
@@ -440,26 +451,26 @@ export function StepIdentity({ form, set, setD }: StepProps) {
         />
       </div>
       <div className="sm:col-span-2">
-        <Label htmlFor="name" hint="si lo dejas vacío lo creamos con la compañía y la matrícula">
-          Nombre
+        <Label htmlFor="name" hint={t("si lo dejas vacío lo creamos con la compañía y la matrícula")}>
+          {t("Nombre")}
         </Label>
         <input
           id="name"
           className={field}
           value={form.name}
           onChange={(e) => set("name", e.target.value)}
-          placeholder="p. ej. RENFE 333.014 «Talgo»"
+          placeholder={t("p. ej. RENFE 333.014 «Talgo»")}
         />
       </div>
       <div>
-        <Label htmlFor="rw">Compañía</Label>
+        <Label htmlFor="rw">{t("Compañía")}</Label>
         <input
           id="rw"
           list="rws"
           className={field}
           value={form.railway}
           onChange={(e) => set("railway", e.target.value)}
-          placeholder="p. ej. RENFE"
+          placeholder={t("p. ej. RENFE")}
         />
         <datalist id="rws">
           {RAILWAYS.map((r) => (
@@ -469,18 +480,18 @@ export function StepIdentity({ form, set, setD }: StepProps) {
       </div>
       <div>
         <HelpLabel htmlFor="road" help={HELP.roadNumber}>
-          Serie y número (matrícula)
+          {t("Serie y número (matrícula)")}
         </HelpLabel>
         <input
           id="road"
           className={`${field} font-mono`}
           value={form.road_number}
           onChange={(e) => set("road_number", e.target.value)}
-          placeholder="p. ej. 333.014"
+          placeholder={t("p. ej. 333.014")}
         />
       </div>
       <div className="sm:col-span-2">
-        <HelpLabel help={HELP.epoch}>Época NEM</HelpLabel>
+        <HelpLabel help={HELP.epoch}>{t("Época NEM")}</HelpLabel>
         <Choice
           options={EPOCHS.map((e) => ({ id: e, label: e }))}
           value={form.epoch}
@@ -489,18 +500,18 @@ export function StepIdentity({ form, set, setD }: StepProps) {
         />
       </div>
       <div>
-        <Label htmlFor="livery">Librea / decoración</Label>
+        <Label htmlFor="livery">{t("Librea / decoración")}</Label>
         <input
           id="livery"
           className={field}
           value={form.details.livery ?? ""}
           onChange={(e) => setD("livery", e.target.value)}
-          placeholder="p. ej. Gris y amarillo Talgo"
+          placeholder={t("p. ej. Gris y amarillo Talgo")}
         />
       </div>
       <div>
         <HelpLabel htmlFor="coupler" help={HELP.coupler}>
-          Enganche
+          {t("Enganche")}
         </HelpLabel>
         <select
           id="coupler"
@@ -508,7 +519,7 @@ export function StepIdentity({ form, set, setD }: StepProps) {
           value={form.details.coupler ?? ""}
           onChange={(e) => setD("coupler", e.target.value || undefined)}
         >
-          <option value="">Sin indicar</option>
+          <option value="">{t("Sin indicar")}</option>
           {COUPLERS.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -517,7 +528,7 @@ export function StepIdentity({ form, set, setD }: StepProps) {
         </select>
       </div>
       <div>
-        <Label htmlFor="year">Año del modelo</Label>
+        <Label htmlFor="year">{t("Año del modelo")}</Label>
         <input
           id="year"
           inputMode="numeric"
@@ -526,12 +537,12 @@ export function StepIdentity({ form, set, setD }: StepProps) {
           onChange={(e) =>
             setD("modelYear", e.target.value ? Number(e.target.value.replace(/\D/g, "").slice(0, 4)) : undefined)
           }
-          placeholder="p. ej. 2019"
+          placeholder={t("p. ej. 2019")}
         />
       </div>
       <div>
-        <Label htmlFor="len" hint="entre topes">
-          Longitud (mm)
+        <Label htmlFor="len" hint={t("entre topes")}>
+          {t("Longitud (mm)")}
         </Label>
         <input
           id="len"
@@ -541,12 +552,12 @@ export function StepIdentity({ form, set, setD }: StepProps) {
           onChange={(e) =>
             setD("lengthMm", e.target.value ? Number(e.target.value.replace(/\D/g, "").slice(0, 5)) : undefined)
           }
-          placeholder="p. ej. 241"
+          placeholder={t("p. ej. 241")}
         />
       </div>
       <div>
         <HelpLabel htmlFor="ean" help={HELP.ean}>
-          Código EAN
+          {t("Código EAN")}
         </HelpLabel>
         <input
           id="ean"
@@ -557,8 +568,8 @@ export function StepIdentity({ form, set, setD }: StepProps) {
         />
       </div>
       <div>
-        <Label htmlFor="ltd" hint="p. ej. 123/500">
-          Edición limitada
+        <Label htmlFor="ltd" hint={t("p. ej. 123/500")}>
+          {t("Edición limitada")}
         </Label>
         <input
           id="ltd"
@@ -572,21 +583,22 @@ export function StepIdentity({ form, set, setD }: StepProps) {
 }
 
 export function StepPurchase({ form, set, setD }: StepProps) {
+  const t = useT();
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
-        <Label htmlFor="price">Precio de compra (€)</Label>
+        <Label htmlFor="price">{t("Precio de compra (€)")}</Label>
         <input
           id="price"
           inputMode="decimal"
           className={field}
           value={form.purchase_price}
           onChange={(e) => set("purchase_price", e.target.value)}
-          placeholder="p. ej. 289"
+          placeholder={t("p. ej. 289")}
         />
       </div>
       <div>
-        <Label htmlFor="pdate">Fecha de compra</Label>
+        <Label htmlFor="pdate">{t("Fecha de compra")}</Label>
         <input
           id="pdate"
           type="date"
@@ -596,7 +608,7 @@ export function StepPurchase({ form, set, setD }: StepProps) {
         />
       </div>
       <div className="sm:col-span-2">
-        <Label>Origen</Label>
+        <Label>{t("Origen")}</Label>
         <Choice
           options={ORIGINS.map((o) => ({ id: o.id, label: o.label }))}
           value={form.details.origin ?? ""}
@@ -604,18 +616,18 @@ export function StepPurchase({ form, set, setD }: StepProps) {
         />
       </div>
       <div>
-        <Label htmlFor="seller">Tienda o vendedor</Label>
+        <Label htmlFor="seller">{t("Tienda o vendedor")}</Label>
         <input
           id="seller"
           className={field}
           value={form.details.seller ?? ""}
           onChange={(e) => setD("seller", e.target.value)}
-          placeholder="p. ej. Trenes Ibéricos"
+          placeholder={t("p. ej. Trenes Ibéricos")}
         />
       </div>
       <div>
-        <Label htmlFor="value" hint="opcional">
-          Valor estimado actual (€)
+        <Label htmlFor="value" hint={t("opcional")}>
+          {t("Valor estimado actual (€)")}
         </Label>
         <input
           id="value"
@@ -626,7 +638,7 @@ export function StepPurchase({ form, set, setD }: StepProps) {
         />
       </div>
       <div className="sm:col-span-2">
-        <Label>Estado de la pieza</Label>
+        <Label>{t("Estado del artículo")}</Label>
         <Choice
           options={CONDITIONS.map((c) => ({ id: c.id, label: c.label }))}
           value={form.condition}
@@ -634,15 +646,15 @@ export function StepPurchase({ form, set, setD }: StepProps) {
         />
       </div>
       <div className="flex flex-col gap-2 sm:col-span-2">
-        <Toggle label="Caja original" value={form.details.hasBox} onChange={(v) => setD("hasBox", v)} />
+        <Toggle label={t("Caja original")} value={form.details.hasBox} onChange={(v) => setD("hasBox", v)} />
         <Toggle
-          label="Instrucciones / documentación"
+          label={t("Instrucciones / documentación")}
           value={form.details.hasInstructions}
           onChange={(v) => setD("hasInstructions", v)}
         />
       </div>
       <div className="sm:col-span-2">
-        <Label>¿La tienes ya?</Label>
+        <Label>{t("¿Ya lo tienes?")}</Label>
         <Choice
           options={STATUSES.map((s) => ({ id: s.id, label: s.label }))}
           value={form.status}
@@ -661,13 +673,14 @@ export type PhotoState = {
 };
 
 export function StepPhotos({ form, set, keptPhotos, setKeptPhotos, newPhotos, setNewPhotos }: StepProps & PhotoState) {
+  const t = useT();
   const isDemo = useIsDemo();
   return (
     <>
       <div>
-        <Label>Fotos</Label>
+        <Label>{t("Fotos")}</Label>
         <p className="mb-3 text-[17px] text-fg3">
-          La primera es la portada. Se reducen automáticamente antes de subirlas.
+          {t("La primera es la portada. Se reducen automáticamente antes de subirlas.")}
         </p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {keptPhotos.map((p, i) => (
@@ -691,13 +704,13 @@ export function StepPhotos({ form, set, keptPhotos, setKeptPhotos, newPhotos, se
           ))}
           {isDemo && keptPhotos.length + newPhotos.length < 8 && (
             <p className="flex aspect-[4/3] items-center justify-center rounded-lg border border-dashed border-ln2 bg-s3 p-3 text-center text-[16px] text-fg3">
-              {DEMO_UPLOAD_NOTE}
+              {t(DEMO_UPLOAD_NOTE)}
             </p>
           )}
           {!isDemo && keptPhotos.length + newPhotos.length < 8 && (
             <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-ln2 bg-s3 text-fg2 hover:border-amb hover:text-ambtx">
               <ImagePlus className="h-7 w-7" strokeWidth={1.5} />
-              <span className="text-[17px]">Añadir fotos</span>
+              <span className="text-[17px]">{t("Añadir fotos")}</span>
               <input
                 type="file"
                 accept="image/*"
@@ -715,29 +728,29 @@ export function StepPhotos({ form, set, keptPhotos, setKeptPhotos, newPhotos, se
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label htmlFor="loc">Ubicación en casa</Label>
+          <Label htmlFor="loc">{t("Ubicación en casa")}</Label>
           <input
             id="loc"
             className={field}
             value={form.location}
             onChange={(e) => set("location", e.target.value)}
-            placeholder="p. ej. Salón › Vitrina 1 › Estante 2"
+            placeholder={t("p. ej. Salón › Vitrina 1 › Estante 2")}
           />
         </div>
         <div>
-          <Label htmlFor="tags" hint="separadas por comas">
-            Etiquetas
+          <Label htmlFor="tags" hint={t("separadas por comas")}>
+            {t("Etiquetas")}
           </Label>
           <input
             id="tags"
             className={field}
             value={form.tags}
             onChange={(e) => set("tags", e.target.value)}
-            placeholder="p. ej. Talgo, Sonido, Favorita"
+            placeholder={t("p. ej. Talgo, Sonido, Favorita")}
           />
         </div>
         <div className="sm:col-span-2">
-          <Label htmlFor="notes">Notas</Label>
+          <Label htmlFor="notes">{t("Notas")}</Label>
           <textarea
             id="notes"
             rows={4}

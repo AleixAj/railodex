@@ -1,8 +1,9 @@
 "use server";
 
+import { tr } from "@/lib/i18n/server";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/supabase/server";
-import { isLimitError, remainingSlots, LIMIT_MESSAGE } from "@/lib/plan";
+import { isLimitError, remainingSlots, limitMessage } from "@/lib/plan";
 import { COLUMNS } from "@/lib/csv";
 import { toItemRow, type ImportRow } from "@/lib/import-row";
 
@@ -22,21 +23,21 @@ function cleanRow(raw: unknown): ImportRow {
 }
 
 export async function importItems(input: ImportRow[]): Promise<ImportResult> {
-  if (!Array.isArray(input) || input.length === 0) return { error: "El archivo no tiene filas." };
-  if (input.length > 1000) return { error: "Importa como mucho 1.000 filas cada vez." };
+  if (!Array.isArray(input) || input.length === 0) return { error: await tr("El archivo no tiene filas.") };
+  if (input.length > 1000) return { error: await tr("Importa como mucho 1.000 filas cada vez.") };
   const rows = input.map(cleanRow);
 
   const { supabase } = await requireUser();
   const valid = rows.map(toItemRow).filter((r) => r !== null);
-  if (valid.length === 0) return { error: "Ninguna fila tiene fabricante y escala, que son obligatorios." };
+  if (valid.length === 0) return { error: await tr("Ninguna fila tiene fabricante y escala, que son obligatorios.") };
 
   const slots = await remainingSlots(supabase);
-  if (slots === 0) return { error: LIMIT_MESSAGE };
+  if (slots === 0) return { error: await limitMessage() };
   const toInsert = valid.slice(0, slots);
 
   const { error } = await supabase.from("items").insert(toInsert);
-  if (isLimitError(error)) return { error: LIMIT_MESSAGE };
-  if (error) return { error: "No se ha podido importar. Revisa el archivo e inténtalo otra vez." };
+  if (isLimitError(error)) return { error: await limitMessage() };
+  if (error) return { error: await tr("No se ha podido importar. Revisa el archivo e inténtalo otra vez.") };
 
   revalidatePath("/", "layout");
   return { imported: toInsert.length, skipped: rows.length - toInsert.length };

@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import type { Item, ItemDetails } from "@/lib/types";
+import { msg } from "@/lib/i18n/translate";
 import { btn } from "@/components/ui";
 import { saveItem, type ItemPayload } from "@/app/(app)/anadir/actions";
 import { createClient } from "@/lib/supabase/client";
@@ -23,17 +24,18 @@ import {
   StepSystem,
   StepTraction,
 } from "./steps";
+import { useT } from "@/lib/i18n/client";
 
 type StepId = "tipo" | "traccion" | "sistema" | "identificacion" | "compra" | "fotos" | "revision";
 
 const STEP_LABELS: Record<StepId, string> = {
-  tipo: "Tipo",
-  traccion: "Tracción",
-  sistema: "Sistema",
-  identificacion: "Identificación",
-  compra: "Compra y origen",
-  fotos: "Fotos y ubicación",
-  revision: "Revisión",
+  tipo: msg("Tipo"),
+  traccion: msg("Tracción"),
+  sistema: msg("Sistema"),
+  identificacion: msg("Identificación"),
+  compra: msg("Compra y origen"),
+  fotos: msg("Fotos y ubicación"),
+  revision: msg("Revisión"),
 };
 
 export type ExistingPhoto = { id: string; path: string; url: string };
@@ -47,6 +49,7 @@ type Props = {
 };
 
 export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mode }: Props) {
+  const t = useT();
   const router = useRouter();
   const [form, setForm] = useState<ItemPayload>(() => toPayload(initial));
   const [step, setStep] = useState<StepId>(mode === "editar" ? "identificacion" : "tipo");
@@ -84,9 +87,11 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
   }, [tractor, rolling]);
   const idx = steps.indexOf(step);
 
-  const missing = [!form.kind && "tipo", !form.manufacturer.trim() && "fabricante", !form.scale && "escala"].filter(
-    Boolean,
-  );
+  const missing = [
+    !form.kind && t("tipo"),
+    !form.manufacturer.trim() && t("fabricante"),
+    !form.scale && t("escala"),
+  ].filter(Boolean);
   const canSave = missing.length === 0;
 
   const go = (to: number) => {
@@ -98,7 +103,7 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
 
   const save = (andAnother = false) => {
     if (!canSave) {
-      setError(`Faltan datos obligatorios: ${missing.join(", ")}.`);
+      setError(t("Faltan datos obligatorios: {list}.", { list: missing.join(", ") }));
       setStep(form.kind ? "identificacion" : "tipo");
       return;
     }
@@ -109,11 +114,11 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
         res = await saveItem(form, mode === "editar" ? initial?.id : undefined);
       } catch {
         // Without this a dropped connection ends on the error page and everything typed is lost.
-        setError("No hay conexión con el servidor. Revisa internet y vuelve a pulsar Guardar.");
+        setError(t("No hay conexión con el servidor. Revisa internet y vuelve a pulsar Guardar."));
         return;
       }
       if (res.error || !res.id) {
-        setError(res.error ?? "No se ha podido guardar.");
+        setError(res.error ?? t("No se ha podido guardar."));
         return;
       }
 
@@ -160,9 +165,9 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <h1 className="font-display text-[34px] font-bold tracking-tight">
-          {mode === "editar" ? "Editar pieza" : "Nueva pieza"}
+          {mode === "editar" ? t("Editar artículo") : t("Nuevo artículo")}
         </h1>
-        <span className="text-fg3">Solo son obligatorios tipo, fabricante y escala.</span>
+        <span className="text-fg3">{t("Solo son obligatorios tipo, fabricante y escala.")}</span>
       </div>
 
       <Stepper steps={steps} current={step} onPick={(i) => (form.kind || i === 0 ? go(i) : undefined)} />
@@ -172,9 +177,9 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
           {/* Keyed by step so each new step animates in from the side it comes from. */}
           <div key={step} className={direction === "back" ? "step-back" : "step-forward"}>
             <p className="font-mono text-[15px] text-fg3">
-              Paso {idx + 1} de {steps.length}
+              {t("Paso {n} de {total}", { n: idx + 1, total: steps.length })}
             </p>
-            <h2 className="mt-1 font-display text-[28px] font-bold tracking-tight">{STEP_LABELS[step]}</h2>
+            <h2 className="mt-1 font-display text-[28px] font-bold tracking-tight">{t(STEP_LABELS[step])}</h2>
 
             <div className="mt-5 flex flex-col gap-6">
               {step === "tipo" && <StepKind {...stepProps} />}
@@ -194,15 +199,15 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
               )}
               {step === "revision" && (
                 <>
-                  <p className="text-fg2">Revisa que todo esté bien. Podrás editarla cuando quieras.</p>
+                  <p className="text-fg2">{t("Revisa que todo esté bien. Podrás editarlo cuando quieras.")}</p>
                   {!canSave && (
                     <p role="alert" className="rounded-lg border border-red/40 bg-red2 p-3 text-red">
-                      Faltan datos obligatorios: {missing.join(", ")}.
+                      {t("Faltan datos obligatorios: {list}.", { list: missing.join(", ") })}
                     </p>
                   )}
                   {mode === "crear" && (
                     <button onClick={() => save(true)} disabled={saving} className={`${btn.secondary} self-start`}>
-                      <Plus className="h-4 w-4" /> Guardar y añadir otra parecida
+                      <Plus className="h-4 w-4" /> {t("Guardar y añadir otro parecido")}
                     </button>
                   )}
                 </>
@@ -220,10 +225,10 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
             <button
               onClick={() => go(idx - 1)}
               disabled={idx === 0}
-              aria-label="Atrás"
+              aria-label={t("Atrás")}
               className={`${btn.ghost} disabled:invisible`}
             >
-              <ChevronLeft className="h-5 w-5" /> <span className="hidden sm:inline">Atrás</span>
+              <ChevronLeft className="h-5 w-5" /> <span className="hidden sm:inline">{t("Atrás")}</span>
             </button>
             <div className="flex gap-2">
               {step !== "revision" && canSave && (
@@ -232,7 +237,7 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
                   disabled={saving}
                   className={`${btn.secondary} whitespace-nowrap max-sm:px-3.5`}
                 >
-                  {saving ? "Guardando…" : "Guardar ya"}
+                  {saving ? t("Guardando…") : t("Guardar ya")}
                 </button>
               )}
               {step === "revision" ? (
@@ -242,7 +247,7 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
                   className={`${btn.primary} whitespace-nowrap max-sm:px-3.5`}
                 >
                   <Check className="h-5 w-5" />{" "}
-                  {saving ? "Guardando…" : mode === "editar" ? "Guardar cambios" : "Guardar pieza"}
+                  {saving ? t("Guardando…") : mode === "editar" ? t("Guardar cambios") : t("Guardar artículo")}
                 </button>
               ) : (
                 <button
@@ -250,7 +255,7 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
                   disabled={step === "tipo" && !form.kind}
                   className={`${btn.primary} whitespace-nowrap max-sm:px-3.5`}
                 >
-                  Siguiente <ChevronRight className="h-4 w-4" />
+                  {t("Siguiente")} <ChevronRight className="h-4 w-4" />
                 </button>
               )}
             </div>
@@ -264,9 +269,10 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
 }
 
 function Stepper({ steps, current, onPick }: { steps: StepId[]; current: StepId; onPick: (i: number) => void }) {
+  const t = useT();
   const idx = steps.indexOf(current);
   return (
-    <ol className="flex gap-1 overflow-x-auto pb-1" aria-label="Pasos">
+    <ol className="flex gap-1 overflow-x-auto pb-1" aria-label={t("Pasos")}>
       {steps.map((s, i) => {
         const done = i < idx;
         const active = s === current;
@@ -282,7 +288,7 @@ function Stepper({ steps, current, onPick }: { steps: StepId[]; current: StepId;
               >
                 {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
               </span>
-              {STEP_LABELS[s]}
+              {t(STEP_LABELS[s])}
             </button>
             {i < steps.length - 1 && <span className="mx-1 h-px w-5 bg-ln2" aria-hidden />}
           </li>

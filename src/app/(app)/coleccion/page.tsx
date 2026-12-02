@@ -8,8 +8,14 @@ import type { Item } from "@/lib/types";
 import { Card, EmptyState, PhotoBox, ScaleBadge, Tag } from "@/components/ui";
 import { ListItemMotion } from "@/components/motion";
 import { FilterBar } from "./filter-bar";
+import { getT } from "@/lib/i18n/server";
+import type { T } from "@/lib/i18n/translate";
+import type { Locale } from "@/lib/i18n/config";
 
-export const metadata: Metadata = { title: "Mi colección" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Mi colección") };
+}
 
 const ORDER: Record<string, { column: string; ascending: boolean }> = {
   recientes: { column: "created_at", ascending: false },
@@ -25,6 +31,8 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
   const sp = await searchParams;
   const get = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   const { supabase } = await requireUser();
+  const t = await getT();
+  const { locale } = t;
 
   let query = supabase
     .from("items")
@@ -72,9 +80,9 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="font-display text-[34px] font-bold tracking-tight">Mi colección</h1>
+        <h1 className="font-display text-[34px] font-bold tracking-tight">{t("Mi colección")}</h1>
         <span className="font-mono text-[16px] text-fg3">
-          {items.length} {items.length === 1 ? "pieza" : "piezas"} · {money(value)}
+          {t(items.length === 1 ? "{n} artículo" : "{n} artículos", { n: items.length })} · {money(value, locale)}
         </span>
       </div>
 
@@ -82,24 +90,24 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
 
       {error && (
         <p role="alert" className="rounded-[10px] border border-red/40 bg-red2 px-3 py-2.5 text-red">
-          No se ha podido cargar la colección. Recarga la página.
+          {t("No se ha podido cargar la colección. Recarga la página.")}
         </p>
       )}
 
       {total === 0 ? (
         <EmptyState
-          title="Aún no tienes piezas"
-          text="Empieza por tu locomotora favorita. Luego podrás filtrar por escala, compañía, época o sistema."
-          action={{ href: "/anadir", label: "Añadir pieza" }}
+          title={t("Aún no tienes artículos")}
+          text={t("Empieza por tu locomotora favorita. Luego podrás filtrar por escala, compañía, época o sistema.")}
+          action={{ href: "/anadir", label: t("Añadir artículo") }}
         />
       ) : items.length === 0 ? (
-        <Card className="px-6 py-12 text-center text-fg2">Ninguna pieza coincide con estos filtros.</Card>
+        <Card className="px-6 py-12 text-center text-fg2">{t("Ningún artículo coincide con estos filtros.")}</Card>
       ) : view === "tabla" ? (
-        <TableView items={items} />
+        <TableView items={items} t={t} locale={locale} />
       ) : view === "lista" ? (
-        <ListView items={items} covers={covers} />
+        <ListView items={items} covers={covers} t={t} locale={locale} />
       ) : (
-        <GridView items={items} covers={covers} />
+        <GridView items={items} covers={covers} t={t} locale={locale} />
       )}
     </div>
   );
@@ -107,8 +115,8 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
 
 // Sits on top of the photo, so it gets a solid dark plate: a tinted badge disappears
 // against a busy photo.
-function StatusBadge({ status }: { status: Item["status"] }) {
-  const label = status === "preventa" ? "Preventa" : status === "prestada" ? "Prestada" : "Vendida";
+function StatusBadge({ status, t }: { status: Item["status"]; t: T }) {
+  const label = status === "preventa" ? t("Preventa") : status === "prestada" ? t("Prestado") : t("Vendido");
   const dot = status === "vendida" ? "bg-[#e5604f]" : status === "prestada" ? "bg-[#7fb3ff]" : "bg-[#f59245]";
   return (
     <span className="absolute right-3 top-3 inline-flex h-8 items-center gap-2 rounded-lg bg-[#12110f]/85 px-2.5 text-[16px] font-semibold text-[#f6f1e7] shadow-[0_2px_8px_rgba(0,0,0,0.35)] backdrop-blur-sm">
@@ -118,12 +126,22 @@ function StatusBadge({ status }: { status: Item["status"] }) {
   );
 }
 
-function subtitle(i: Item) {
-  const traction = i.traction ? labelOf(TRACTIONS, i.traction).toLowerCase() : "";
-  return [labelOf(KINDS, i.kind), traction].filter(Boolean).join(" ");
+function subtitle(i: Item, t: T) {
+  const traction = i.traction ? t(labelOf(TRACTIONS, i.traction)).toLowerCase() : "";
+  return [t(labelOf(KINDS, i.kind)), traction].filter(Boolean).join(" ");
 }
 
-function GridView({ items, covers }: { items: Item[]; covers: Record<string, string> }) {
+function GridView({
+  items,
+  covers,
+  t,
+  locale,
+}: {
+  items: Item[];
+  covers: Record<string, string>;
+  t: T;
+  locale: Locale;
+}) {
   return (
     <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
       {items.map((i) => (
@@ -134,15 +152,19 @@ function GridView({ items, covers }: { items: Item[]; covers: Record<string, str
           >
             <div className="relative aspect-[4/3] overflow-hidden border-b border-ln">
               <PhotoBox src={covers[i.id]} alt={i.name} kind={i.kind} />
-              {!covers[i.id] && <span className="absolute bottom-3 left-3 text-[16px] text-fg3">Sin foto</span>}
-              {i.status !== "coleccion" && <StatusBadge status={i.status} />}
+              {!covers[i.id] && <span className="absolute bottom-3 left-3 text-[16px] text-fg3">{t("Sin foto")}</span>}
+              {i.status !== "coleccion" && <StatusBadge status={i.status} t={t} />}
             </div>
             <div className="p-4">
               <div className="flex items-center gap-1.5">
                 <ScaleBadge scale={i.scale} />
-                {i.epoch && <Tag>Ép. {i.epoch}</Tag>}
-                {i.system === "digital" && <Tag>{i.details?.protocol ?? "Digital"}</Tag>}
-                <span className="ml-auto font-semibold">{money(i.estimated_value ?? i.purchase_price)}</span>
+                {i.epoch && (
+                  <Tag>
+                    {t("Ép.")} {i.epoch}
+                  </Tag>
+                )}
+                {i.system === "digital" && <Tag>{t(i.details?.protocol ?? "Digital")}</Tag>}
+                <span className="ml-auto font-semibold">{money(i.estimated_value ?? i.purchase_price, locale)}</span>
               </div>
               <p className="mt-2.5 truncate text-[18px] font-semibold group-hover:text-ambtx">{i.name}</p>
               <p className="truncate font-mono text-[16px] text-fg3">
@@ -156,7 +178,17 @@ function GridView({ items, covers }: { items: Item[]; covers: Record<string, str
   );
 }
 
-function ListView({ items, covers }: { items: Item[]; covers: Record<string, string> }) {
+function ListView({
+  items,
+  covers,
+  t,
+  locale,
+}: {
+  items: Item[];
+  covers: Record<string, string>;
+  t: T;
+  locale: Locale;
+}) {
   return (
     <Card className="divide-y divide-ln overflow-hidden">
       {items.map((i) => (
@@ -172,7 +204,7 @@ function ListView({ items, covers }: { items: Item[]; covers: Record<string, str
             <p className="truncate font-semibold">{i.name}</p>
             <p className="truncate text-[16px] text-fg3">
               <span className="font-mono">{[i.manufacturer, i.catalog_ref].filter(Boolean).join(" ")}</span> ·{" "}
-              {subtitle(i)}
+              {subtitle(i, t)}
               {i.railway ? ` · ${i.railway}` : ""}
             </p>
           </div>
@@ -180,14 +212,14 @@ function ListView({ items, covers }: { items: Item[]; covers: Record<string, str
             <ScaleBadge scale={i.scale} />
             {i.epoch && <Tag>{i.epoch}</Tag>}
           </div>
-          <span className="w-20 text-right font-semibold">{money(i.estimated_value ?? i.purchase_price)}</span>
+          <span className="w-20 text-right font-semibold">{money(i.estimated_value ?? i.purchase_price, locale)}</span>
         </Link>
       ))}
     </Card>
   );
 }
 
-function TableView({ items }: { items: Item[] }) {
+function TableView({ items, t, locale }: { items: Item[]; t: T; locale: Locale }) {
   const th = "whitespace-nowrap px-3 py-3 text-left text-[16px] font-semibold text-fg2";
   const td = "whitespace-nowrap px-3 py-3";
   return (
@@ -195,17 +227,17 @@ function TableView({ items }: { items: Item[] }) {
       <table className="w-full text-[17px]">
         <thead className="border-b border-ln">
           <tr>
-            <th className={th}>Esc.</th>
-            <th className={th}>Referencia</th>
-            <th className={th}>Modelo</th>
-            <th className={th}>Tipo</th>
-            <th className={th}>Compañía</th>
-            <th className={th}>Época</th>
-            <th className={th}>Matrícula</th>
-            <th className={th}>Sistema</th>
-            <th className={th}>Dirección</th>
-            <th className={th}>Ubicación</th>
-            <th className={`${th} text-right`}>Valor</th>
+            <th className={th}>{t("Esc.")}</th>
+            <th className={th}>{t("Referencia")}</th>
+            <th className={th}>{t("Modelo")}</th>
+            <th className={th}>{t("Tipo")}</th>
+            <th className={th}>{t("Compañía")}</th>
+            <th className={th}>{t("Época")}</th>
+            <th className={th}>{t("Matrícula")}</th>
+            <th className={th}>{t("Sistema")}</th>
+            <th className={th}>{t("Dirección")}</th>
+            <th className={th}>{t("Ubicación")}</th>
+            <th className={`${th} text-right`}>{t("Valor")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-ln">
@@ -220,20 +252,22 @@ function TableView({ items }: { items: Item[] }) {
                   {i.name}
                 </Link>
               </td>
-              <td className={`${td} text-fg2`}>{subtitle(i)}</td>
+              <td className={`${td} text-fg2`}>{subtitle(i, t)}</td>
               <td className={td}>{i.railway ?? "—"}</td>
               <td className={td}>{i.epoch ?? "—"}</td>
               <td className={`${td} font-mono`}>{i.road_number ?? "—"}</td>
               <td className={`${td} text-fg2`}>
                 {i.system === "digital"
-                  ? (i.details?.protocol ?? "Digital")
+                  ? t(i.details?.protocol ?? "Digital")
                   : i.system === "analogico"
-                    ? `Analóg. ${i.details?.current === "ac" ? "AC" : "DC"}`
+                    ? `${t("Analóg.")} ${i.details?.current === "ac" ? "AC" : "DC"}`
                     : "—"}
               </td>
               <td className={`${td} font-mono`}>{i.dcc_address ?? "—"}</td>
               <td className={`${td} text-fg2`}>{i.location ?? "—"}</td>
-              <td className={`${td} text-right font-semibold`}>{money(i.estimated_value ?? i.purchase_price)}</td>
+              <td className={`${td} text-right font-semibold`}>
+                {money(i.estimated_value ?? i.purchase_price, locale)}
+              </td>
             </tr>
           ))}
         </tbody>

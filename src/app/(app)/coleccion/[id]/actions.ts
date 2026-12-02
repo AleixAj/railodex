@@ -1,5 +1,6 @@
 "use server";
 
+import { tr } from "@/lib/i18n/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
@@ -16,7 +17,7 @@ export async function deleteItem(itemId: string) {
     supabase.from("item_documents").select("path").eq("item_id", itemId),
   ]);
   const { error } = await supabase.from("items").delete().eq("id", itemId);
-  if (error) return { error: "No se ha podido borrar la pieza." };
+  if (error) return { error: await tr("No se ha podido borrar el artículo.") };
   const files = (photos ?? []).flatMap((p) => storageFiles(p.path));
   if (files.length) await supabase.storage.from(PHOTO_BUCKET).remove(files);
   if (docs?.length) await supabase.storage.from(DOC_BUCKET).remove(docs.map((d) => d.path));
@@ -28,7 +29,7 @@ export async function setStatus(itemId: string, status: string) {
   if (!STATUSES.some((s) => s.id === status)) return;
   const { supabase } = await requireUser();
   await supabase.from("items").update({ status }).eq("id", itemId);
-  // Moving it out of "Prestada" by hand means it's back (or gone): close the open loan
+  // Moving it out of "Prestado" by hand means it's back (or gone): close the open loan
   // so it doesn't keep showing as late on Inicio.
   if (status !== "prestada") {
     const today = todayISO(TIME_ZONE);
@@ -72,15 +73,15 @@ export async function addEvent(itemId: string, prev: EventState, formData: FormD
     cost: String(formData.get("cost") ?? ""),
     notes: notes ?? "",
   };
-  if (!title) return { values, error: "Escribe qué se ha hecho." };
-  if (!EVENT_KINDS.some((k) => k.id === kind)) return { values, error: "Tipo no válido." };
-  if (!isISODate(happened_on)) return { values, error: "La fecha no es válida." };
-  if (Number.isNaN(cost)) return { values, error: "El coste no es un número válido." };
+  if (!title) return { values, error: await tr("Escribe qué se ha hecho.") };
+  if (!EVENT_KINDS.some((k) => k.id === kind)) return { values, error: await tr("Tipo no válido.") };
+  if (!isISODate(happened_on)) return { values, error: await tr("La fecha no es válida.") };
+  if (Number.isNaN(cost)) return { values, error: await tr("El coste no es un número válido.") };
 
   const { error } = await supabase
     .from("item_events")
     .insert({ item_id: itemId, title, kind, happened_on, cost, notes });
-  if (error) return { values, error: "No se ha podido guardar." };
+  if (error) return { values, error: await tr("No se ha podido guardar.") };
   revalidatePath("/", "layout");
   return { ok: Date.now() };
 }

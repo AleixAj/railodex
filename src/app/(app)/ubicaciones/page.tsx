@@ -7,13 +7,19 @@ import { buildTree, isInside, splitLocation, joinLocation, type LocationNode } f
 import { money } from "@/lib/format";
 import type { Item } from "@/lib/types";
 import { Card, PhotoBox, ScaleBadge, btn } from "@/components/ui";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Ubicaciones" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Ubicaciones") };
+}
 
 export default async function UbicacionesPage({ searchParams }: PageProps<"/ubicaciones">) {
   const { l } = await searchParams;
   const selected = typeof l === "string" ? l : "";
   const { supabase } = await requireUser();
+  const t = await getT();
+  const { locale } = t;
 
   const { data } = await supabase
     .from("items")
@@ -38,14 +44,14 @@ export default async function UbicacionesPage({ searchParams }: PageProps<"/ubic
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end gap-3">
         <div className="mr-auto">
-          <h1 className="font-display text-[34px] font-bold tracking-tight">Ubicaciones</h1>
+          <h1 className="font-display text-[34px] font-bold tracking-tight">{t("Ubicaciones")}</h1>
           <p className="mt-1 text-fg2">
-            Dónde está cada pieza. Se escribe en cada ficha como ruta, p. ej. «Salón › Vitrina 1 › Estante 2».
+            {t("Dónde está cada artículo. Se escribe en cada ficha como ruta, p. ej. «Salón › Vitrina 1 › Estante 2».")}
           </p>
         </div>
         {roots.length > 0 && (
           <Link href="/ubicaciones/etiquetas" className={btn.secondary}>
-            <Printer className="h-5 w-5" /> Imprimir etiquetas QR
+            <Printer className="h-5 w-5" /> {t("Imprimir etiquetas QR")}
           </Link>
         )}
       </div>
@@ -54,20 +60,20 @@ export default async function UbicacionesPage({ searchParams }: PageProps<"/ubic
         <Card className="flex flex-col items-center gap-2 px-6 py-12 text-center">
           <MapPin className="h-10 w-10 text-ln2" strokeWidth={1.25} />
           <p className="text-fg2">
-            Aún no hay piezas. Al añadirlas, indica su ubicación en el paso «Fotos y ubicación».
+            {t("Aún no hay artículos. Al añadirlos, indica su ubicación en el paso «Fotos y ubicación».")}
           </p>
         </Card>
       ) : (
         <div className="grid gap-3 lg:grid-cols-[320px_1fr]">
           <Card className="p-3">
-            <nav aria-label="Árbol de ubicaciones">
+            <nav aria-label={t("Árbol de ubicaciones")}>
               <Tree nodes={roots} selected={selected} />
               {unassigned > 0 && (
                 <Link
                   href="/ubicaciones?l=__sin__"
                   className={`mt-1 flex h-10 items-center justify-between rounded-lg px-3 text-[17px] ${selected === "__sin__" ? "bg-amb2 text-ambtx" : "text-fg3 hover:bg-s2"}`}
                 >
-                  Sin ubicación <span className="font-mono text-[15px]">{unassigned}</span>
+                  {t("Sin ubicación")} <span className="font-mono text-[15px]">{unassigned}</span>
                 </Link>
               )}
             </nav>
@@ -75,12 +81,14 @@ export default async function UbicacionesPage({ searchParams }: PageProps<"/ubic
 
           <div className="flex flex-col gap-3">
             {!selected ? (
-              <Card className="px-6 py-12 text-center text-fg2">Elige una ubicación para ver qué hay dentro.</Card>
+              <Card className="px-6 py-12 text-center text-fg2">
+                {t("Elige una ubicación para ver qué hay dentro.")}
+              </Card>
             ) : (
               <>
                 <div className="flex flex-wrap items-center gap-2">
                   {selected === "__sin__" ? (
-                    <h2 className="text-[20px] font-semibold">Sin ubicación</h2>
+                    <h2 className="text-[20px] font-semibold">{t("Sin ubicación")}</h2>
                   ) : (
                     <h2 className="flex flex-wrap items-center gap-1 text-[20px] font-semibold">
                       {crumbs.map((c, i) => (
@@ -97,15 +105,18 @@ export default async function UbicacionesPage({ searchParams }: PageProps<"/ubic
                     </h2>
                   )}
                   <span className="font-mono text-[16px] text-fg3">
-                    {inside.length} {inside.length === 1 ? "pieza" : "piezas"} ·{" "}
-                    {money(inside.reduce((s, i) => s + Number(i.estimated_value ?? i.purchase_price ?? 0), 0))}
+                    {t(inside.length === 1 ? "{n} artículo" : "{n} artículos", { n: inside.length })} ·{" "}
+                    {money(
+                      inside.reduce((s, i) => s + Number(i.estimated_value ?? i.purchase_price ?? 0), 0),
+                      locale,
+                    )}
                   </span>
                   {selected !== "__sin__" && (
                     <Link
                       href={`/ubicaciones/etiquetas?l=${encodeURIComponent(selected)}`}
                       className={`${btn.ghost} ml-auto`}
                     >
-                      <QrCode className="h-4 w-4" /> Etiqueta
+                      <QrCode className="h-4 w-4" /> {t("Etiqueta")}
                     </Link>
                   )}
                 </div>

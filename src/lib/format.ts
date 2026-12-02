@@ -1,15 +1,16 @@
 import { TIME_ZONE } from "./dates";
+import { INTL_LOCALE, type Locale } from "./i18n/config";
 
 /**
  * 289 € / 66,50 € / 1.289 €. Cents only when there are any, and always a thousands
  * dot (Spanish formatting leaves it out on 4-digit numbers otherwise: "1289 €").
  */
-export function money(value: number | string | null | undefined, currency = "EUR") {
+export function money(value: number | string | null | undefined, locale: Locale, currency = "EUR") {
   if (value === null || value === undefined || value === "") return "—";
   const n = Number(value);
   if (!Number.isFinite(n)) return "—";
   const cents = !Number.isInteger(Math.round(n * 100) / 100);
-  return new Intl.NumberFormat("es-ES", {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
     style: "currency",
     currency,
     useGrouping: "always",
@@ -18,15 +19,24 @@ export function money(value: number | string | null | undefined, currency = "EUR
   }).format(n);
 }
 
-export function shortDate(value: string | null | undefined) {
+/** 67 % / 67% depending on the language. `value` is already 0-100. */
+export function percent(value: number, locale: Locale, opts: { digits?: number; signed?: boolean } = {}) {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
+    style: "percent",
+    maximumFractionDigits: opts.digits ?? 0,
+    signDisplay: opts.signed ? "exceptZero" : "auto",
+  }).format(value / 100);
+}
+
+export function shortDate(value: string | null | undefined, locale: Locale) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "short", year: "numeric" }).format(
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { day: "2-digit", month: "short", year: "numeric" }).format(
     new Date(`${value.slice(0, 10)}T12:00:00`),
   );
 }
 
-export function longToday() {
-  return new Intl.DateTimeFormat("es-ES", {
+export function longToday(locale: Locale) {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     weekday: "long",
     day: "numeric",
     month: "long",

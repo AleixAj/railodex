@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { btn, field, Label } from "@/components/ui";
 import { updateName, updatePassword, type SettingsState } from "./actions";
+import { useT } from "@/lib/i18n/client";
 
 function Feedback({ state }: { state: SettingsState }) {
   if (state.error)
@@ -21,11 +22,12 @@ function Feedback({ state }: { state: SettingsState }) {
 }
 
 export function NameForm({ name }: { name: string }) {
+  const t = useT();
   const [state, action, pending] = useActionState<SettingsState, FormData>(updateName, {});
   return (
     <form action={action} className="flex flex-col gap-3">
       <div>
-        <Label htmlFor="name">Nombre</Label>
+        <Label htmlFor="name">{t("Nombre")}</Label>
         <input
           id="name"
           name="name"
@@ -37,20 +39,21 @@ export function NameForm({ name }: { name: string }) {
       </div>
       <Feedback state={state} />
       <button className={`${btn.secondary} self-start`} disabled={pending}>
-        {pending ? "Guardando…" : "Guardar nombre"}
+        {pending ? t("Guardando…") : t("Guardar nombre")}
       </button>
     </form>
   );
 }
 
 export function PasswordForm() {
+  const t = useT();
   const [state, action, pending] = useActionState<SettingsState, FormData>(updatePassword, {});
   return (
     <form action={action} className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <Label htmlFor="pw" hint="mínimo 8">
-            Nueva contraseña
+          <Label htmlFor="pw" hint={t("mínimo 8")}>
+            {t("Nueva contraseña")}
           </Label>
           <input
             id="pw"
@@ -63,7 +66,7 @@ export function PasswordForm() {
           />
         </div>
         <div>
-          <Label htmlFor="pw2">Repítela</Label>
+          <Label htmlFor="pw2">{t("Repítela")}</Label>
           <input
             id="pw2"
             name="repeat"
@@ -77,7 +80,7 @@ export function PasswordForm() {
       </div>
       <Feedback state={state} />
       <button className={`${btn.secondary} self-start`} disabled={pending}>
-        {pending ? "Cambiando…" : "Cambiar contraseña"}
+        {pending ? t("Cambiando…") : t("Cambiar contraseña")}
       </button>
     </form>
   );

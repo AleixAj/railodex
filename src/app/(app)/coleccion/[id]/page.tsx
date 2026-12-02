@@ -29,6 +29,7 @@ import {
   StatusSelect,
 } from "./client-parts";
 import { DocumentsCard, LoanCard } from "./extras";
+import { getT } from "@/lib/i18n/server";
 
 type FichaItem = Item & {
   item_photos: ItemPhoto[];
@@ -58,7 +59,7 @@ const loadItem = cache(async (id: string) => {
 export async function generateMetadata({ params }: PageProps<"/coleccion/[id]">): Promise<Metadata> {
   const { id } = await params;
   const item = isUuid(id) ? await loadItem(id) : null;
-  return { title: item?.name ?? "Pieza" };
+  return { title: item?.name ?? (await getT())("Artículo") };
 }
 
 export default async function FichaPage({ params, searchParams }: PageProps<"/coleccion/[id]">) {
@@ -66,6 +67,8 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
   const failedPhotos = Number((await searchParams).fotos_fallidas) || 0;
   if (!isUuid(id)) notFound();
   const { supabase, userId } = await requireUser();
+  const t = await getT();
+  const { locale } = t;
 
   // The piece, the trains list and the DCC addresses in use, all at once.
   const [item, { data: compsData }, { data: addressData }] = await Promise.all([
@@ -95,8 +98,10 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
       : undefined;
   const altLabel = item.traction === "vapor" ? "Whyte" : "AAR";
   const kindLine = [
-    labelOf(KINDS, item.kind),
-    item.traction ? labelOf(TRACTIONS, item.traction).toLowerCase() : d.wagonSubtype?.toLowerCase(),
+    t(labelOf(KINDS, item.kind)),
+    item.traction
+      ? t(labelOf(TRACTIONS, item.traction)).toLowerCase()
+      : d.wagonSubtype && t(d.wagonSubtype).toLowerCase(),
   ]
     .filter(Boolean)
     .join(" ");
@@ -107,24 +112,29 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
       {failedPhotos > 0 && (
         <p role="alert" className="flex items-start gap-2 rounded-lg border border-red/40 bg-red2 p-3 text-red">
           <TriangleAlert className="mt-0.5 h-5 w-5 flex-none" />
-          La pieza se ha guardado, pero{" "}
-          {failedPhotos === 1 ? "una foto no se ha podido subir" : `${failedPhotos} fotos no se han podido subir`}.
-          Puedes volver a añadirlas desde Editar.
+          {failedPhotos === 1
+            ? t(
+                "El artículo se ha guardado, pero una foto no se ha podido subir. Puedes volver a añadirla desde Editar.",
+              )
+            : t(
+                "El artículo se ha guardado, pero {n} fotos no se han podido subir. Puedes volver a añadirlas desde Editar.",
+                { n: failedPhotos },
+              )}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <Link href="/coleccion" className={btn.ghost}>
-          <ChevronLeft className="h-5 w-5" /> Volver a la colección
+          <ChevronLeft className="h-5 w-5" /> {t("Volver a la colección")}
         </Link>
         <div className="grid w-full grid-cols-3 gap-2 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap max-sm:[&>*]:h-auto max-sm:[&>*]:flex-col max-sm:[&>*]:gap-1 max-sm:[&>*]:px-1 max-sm:[&>*]:py-2.5 max-sm:[&>*]:text-[15px]">
           <Link href={`/coleccion/${item.id}/editar`} className={btn.secondary}>
-            <Pencil className="h-5 w-5" /> Editar
+            <Pencil className="h-5 w-5" /> {t("Editar")}
           </Link>
-          <Link href={`/anadir?duplicar=${item.id}`} className={`${btn.secondary}`} title="Duplicar">
-            <Copy className="h-5 w-5" /> <span>Duplicar</span>
+          <Link href={`/anadir?duplicar=${item.id}`} className={`${btn.secondary}`} title={t("Duplicar")}>
+            <Copy className="h-5 w-5" /> <span>{t("Duplicar")}</span>
           </Link>
           <Link href={`/coleccion/${item.id}/imprimir`} className={btn.secondary}>
-            <Printer className="h-5 w-5" /> Imprimir
+            <Printer className="h-5 w-5" /> {t("Imprimir")}
           </Link>
           <CompositionPicker itemId={item.id} compositions={compositions} />
           <DeleteItemButton itemId={item.id} name={item.name} />
@@ -137,7 +147,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <ScaleBadge scale={item.scale} />
-            {item.epoch && <Tag>Época {item.epoch}</Tag>}
+            {item.epoch && <Tag>{t("Época {e}", { e: item.epoch })}</Tag>}
             <StatusSelect itemId={item.id} status={item.status} />
           </div>
           <div>
@@ -148,10 +158,10 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
           </div>
 
           <Card className="grid grid-cols-1 divide-y divide-ln sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <Mono label="Referencia" value={[item.manufacturer, item.catalog_ref].filter(Boolean).join(" ")} />
-            <Mono label="Matrícula" value={item.road_number ?? "—"} />
+            <Mono label={t("Referencia")} value={[item.manufacturer, item.catalog_ref].filter(Boolean).join(" ")} />
+            <Mono label={t("Matrícula")} value={item.road_number ?? "—"} />
             <Mono
-              label="Dirección"
+              label={t("Dirección")}
               value={item.dcc_address !== null ? String(item.dcc_address) : "—"}
               accent={item.dcc_address !== null}
             />
@@ -159,14 +169,16 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
 
           <div className="grid grid-cols-2 gap-3">
             <Card className="p-4">
-              <p className="text-[17px] text-fg2">Valor estimado</p>
+              <p className="text-[17px] text-fg2">{t("Valor estimado")}</p>
               <p className="mt-1 font-display text-[28px] font-bold">
-                {money(item.estimated_value ?? item.purchase_price, item.currency)}
+                {money(item.estimated_value ?? item.purchase_price, locale, item.currency)}
               </p>
-              <p className="text-[16px] text-fg3">Compra {money(item.purchase_price, item.currency)}</p>
+              <p className="text-[16px] text-fg3">
+                {t("Compra {amount}", { amount: money(item.purchase_price, locale, item.currency) })}
+              </p>
             </Card>
             <Card className="p-4">
-              <p className="text-[17px] text-fg2">Ficha completa</p>
+              <p className="text-[17px] text-fg2">{t("Ficha completa")}</p>
               <p className="mt-1 font-display text-[28px] font-bold">{pct} %</p>
               <div className="mt-2 h-1.5 rounded-full bg-s2">
                 <div className="h-full rounded-full bg-amb" style={{ width: `${pct}%` }} />
@@ -177,8 +189,8 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
           {(item.location || item.condition) && (
             <Card className="flex items-center gap-3 px-4 py-3">
               <MapPin className="h-5 w-5 text-fg3" />
-              <span className="flex-1">{item.location ?? "Sin ubicación"}</span>
-              {item.condition && <span className="text-fg2">{labelOf(CONDITIONS, item.condition)}</span>}
+              <span className="flex-1">{item.location ?? t("Sin ubicación")}</span>
+              {item.condition && <span className="text-fg2">{t(labelOf(CONDITIONS, item.condition))}</span>}
             </Card>
           )}
         </div>
@@ -186,12 +198,12 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
 
       {(item.kind === "locomotora" || item.kind === "automotor" || item.system) && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-display text-2xl font-bold">Técnico</h2>
+          <h2 className="font-display text-2xl font-bold">{t("Técnico")}</h2>
           <div className="grid gap-3 lg:grid-cols-3">
             {d.wheelArrangement && (
               <Card className="p-5">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-[17px] text-fg2">Rodaje</span>
+                  <span className="text-[17px] text-fg2">{t("Rodaje")}</span>
                   {wa?.alt && (
                     <span className="font-mono text-[15px] text-fg3">
                       {altLabel} {wa.alt}
@@ -199,94 +211,97 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
                   )}
                 </div>
                 <p className="mt-1 font-mono text-[30px] font-semibold">{d.wheelArrangement}</p>
-                <WheelDiagram uic={d.wheelArrangement} />
+                <WheelDiagram uic={d.wheelArrangement} label={t("Rodaje {uic}", { uic: d.wheelArrangement })} />
                 <p className="mt-2 flex gap-4 text-[15px] text-fg3">
                   <span className="flex items-center gap-1.5">
                     <i className="h-2.5 w-2.5 rounded-full bg-amb" />
-                    Eje motor
+                    {t("Eje motor")}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <i className="h-2.5 w-2.5 rounded-full border border-fg3" />
-                    Eje portante
+                    {t("Eje portante")}
                   </span>
                 </p>
               </Card>
             )}
             <Card className="p-5">
-              <p className="text-[17px] text-fg2">Medidas y rodadura</p>
+              <p className="text-[17px] text-fg2">{t("Medidas y rodadura")}</p>
               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
-                <Spec label="Longitud" value={d.lengthMm ? `${d.lengthMm} mm` : undefined} />
+                <Spec label={t("Longitud")} value={d.lengthMm ? `${d.lengthMm} mm` : undefined} />
                 <Spec
-                  label="Escala"
+                  label={t("Escala")}
                   value={
                     scaleInfo(item.scale)
                       ? `${scaleInfo(item.scale)!.ratio} · ${scaleInfo(item.scale)!.gauge}`
                       : item.scale
                   }
                 />
-                <Spec label="Enganche" value={d.coupler} />
+                <Spec label={t("Enganche")} value={d.coupler && t(d.coupler)} />
                 <Spec
-                  label="Transmisión"
+                  label={t("Transmisión")}
                   value={
                     d.transmission
-                      ? { electrica: "Eléctrica", hidraulica: "Hidráulica", mecanica: "Mecánica" }[d.transmission]
+                      ? t({ electrica: "Eléctrica", hidraulica: "Hidráulica", mecanica: "Mecánica" }[d.transmission])
                       : undefined
                   }
                 />
                 {item.traction === "vapor" && (
-                  <Spec label="Ténder" value={d.tender === undefined ? undefined : d.tender ? "Sí" : "No"} />
+                  <Spec label={t("Ténder")} value={d.tender === undefined ? undefined : d.tender ? t("Sí") : t("No")} />
                 )}
                 {item.traction === "vapor" && (
                   <Spec
-                    label="Humo"
-                    value={d.smokeGenerator === undefined ? undefined : d.smokeGenerator ? "Sí" : "No"}
+                    label={t("Humo")}
+                    value={d.smokeGenerator === undefined ? undefined : d.smokeGenerator ? t("Sí") : t("No")}
                   />
                 )}
-                {item.traction === "electrica" && <Spec label="Pantógrafos" value={d.pantographs?.toString()} />}
+                {item.traction === "electrica" && <Spec label={t("Pantógrafos")} value={d.pantographs?.toString()} />}
               </dl>
             </Card>
             <Card className="p-5">
               <div className="flex items-center justify-between">
-                <span className="text-[17px] text-fg2">Sistema</span>
-                {item.system === "digital" && d.protocol && <Tag tone="amb">{d.protocol}</Tag>}
+                <span className="text-[17px] text-fg2">{t("Sistema")}</span>
+                {item.system === "digital" && d.protocol && <Tag tone="amb">{t(d.protocol)}</Tag>}
               </div>
               {item.system === "digital" ? (
                 <>
-                  <p className="mt-1 text-[20px] font-semibold">{d.decoder ?? "Decoder sin indicar"}</p>
+                  <p className="mt-1 text-[20px] font-semibold">{d.decoder ?? t("Decoder sin indicar")}</p>
                   <dl className="mt-3 flex flex-col gap-1.5 text-[17px]">
                     <Row
-                      label="Origen"
+                      label={t("Origen")}
                       value={
                         d.decoderOrigin === "instalado"
-                          ? "Instalado después"
+                          ? t("Instalado después")
                           : d.decoderOrigin === "fabrica"
-                            ? "De fábrica"
+                            ? t("De fábrica")
                             : undefined
                       }
                     />
-                    <Row label="Sonido" value={d.sound ? (d.speaker ? `Sí · ${d.speaker}` : "Sí") : "No"} />
-                    <Row label="RailCom" value={d.railcom ? "Sí" : "No"} />
-                    <Row label="Firmware" value={d.firmware} mono />
+                    <Row
+                      label={t("Sonido")}
+                      value={d.sound ? (d.speaker ? `${t("Sí")} · ${d.speaker}` : t("Sí")) : t("No")}
+                    />
+                    <Row label={t("RailCom")} value={d.railcom ? t("Sí") : t("No")} />
+                    <Row label={t("Firmware")} value={d.firmware} mono />
                   </dl>
                 </>
               ) : item.system === "analogico" ? (
                 <>
                   <p className="mt-1 text-[20px] font-semibold">
-                    Analógico · {d.current === "ac" ? "alterna (3 carriles)" : "continua (2 carriles)"}
+                    {t("Analógico")} · {d.current === "ac" ? t("alterna (3 carriles)") : t("continua (2 carriles)")}
                   </p>
                   <dl className="mt-3 flex flex-col gap-1.5 text-[17px]">
                     <Row
-                      label="Preparada para digital"
-                      value={d.digitalReady ? `Sí${d.interface ? ` · ${d.interface}` : ""}` : "No"}
+                      label={t("Preparada para digital")}
+                      value={d.digitalReady ? `${t("Sí")}${d.interface ? ` · ${t(d.interface)}` : ""}` : t("No")}
                     />
                     <Row
-                      label="Luces direccionales"
-                      value={d.directionalLights === undefined ? undefined : d.directionalLights ? "Sí" : "No"}
+                      label={t("Luces direccionales")}
+                      value={d.directionalLights === undefined ? undefined : d.directionalLights ? t("Sí") : t("No")}
                     />
                   </dl>
                 </>
               ) : (
-                <p className="mt-2 text-fg3">Sin indicar.</p>
+                <p className="mt-2 text-fg3">{t("Sin indicar.")}</p>
               )}
               {duplicate && (
                 <Link
@@ -294,7 +309,7 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
                   className="mt-3 flex items-start gap-2 rounded-lg border border-red/40 bg-red2 p-2.5 text-[16px] text-red"
                 >
                   <TriangleAlert className="mt-0.5 h-4 w-4 flex-none" />
-                  La dirección {item.dcc_address} también la usa {duplicate.name}
+                  {t("La dirección {n} también la usa {name}", { n: item.dcc_address ?? "", name: duplicate.name })}
                 </Link>
               )}
             </Card>
@@ -303,9 +318,13 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
           {item.system === "digital" && d.functions && d.functions.length > 0 && (
             <Card className="p-5">
               <SectionTitle
-                aside={<span className="font-mono text-[15px] text-fg3">{d.functions.length} funciones</span>}
+                aside={
+                  <span className="font-mono text-[15px] text-fg3">
+                    {t("{n} funciones", { n: d.functions.length })}
+                  </span>
+                }
               >
-                Funciones del decoder
+                {t("Funciones del decoder")}
               </SectionTitle>
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {d.functions.map((f) => (
@@ -322,40 +341,40 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
 
       <div className="grid gap-3 lg:grid-cols-3">
         <Card className="p-5">
-          <SectionTitle>Identificación</SectionTitle>
+          <SectionTitle>{t("Identificación")}</SectionTitle>
           <dl className="mt-3 flex flex-col gap-2 text-[17px]">
-            <Row label="Fabricante" value={item.manufacturer} />
-            <Row label="Referencia" value={item.catalog_ref ?? undefined} mono />
-            <Row label="Año del modelo" value={d.modelYear?.toString()} />
-            <Row label="EAN" value={d.ean} mono />
-            <Row label="Edición limitada" value={d.limitedEdition || "No"} />
+            <Row label={t("Fabricante")} value={item.manufacturer} />
+            <Row label={t("Referencia")} value={item.catalog_ref ?? undefined} mono />
+            <Row label={t("Año del modelo")} value={d.modelYear?.toString()} />
+            <Row label={t("EAN")} value={d.ean} mono />
+            <Row label={t("Edición limitada")} value={d.limitedEdition || t("No")} />
           </dl>
         </Card>
         <Card className="p-5">
-          <SectionTitle>El tren real</SectionTitle>
+          <SectionTitle>{t("El tren real")}</SectionTitle>
           <dl className="mt-3 flex flex-col gap-2 text-[17px]">
-            <Row label="Compañía" value={item.railway ?? undefined} />
-            <Row label="Matrícula" value={item.road_number ?? undefined} mono />
-            <Row label="Época NEM" value={item.epoch ?? undefined} />
-            <Row label="Librea" value={d.livery} />
-            {d.wagonSubtype && <Row label="Subtipo" value={d.wagonSubtype} />}
-            {d.units && <Row label="Unidades" value={String(d.units)} />}
+            <Row label={t("Compañía")} value={item.railway ?? undefined} />
+            <Row label={t("Matrícula")} value={item.road_number ?? undefined} mono />
+            <Row label={t("Época NEM")} value={item.epoch ?? undefined} />
+            <Row label={t("Librea")} value={d.livery} />
+            {d.wagonSubtype && <Row label={t("Subtipo")} value={t(d.wagonSubtype)} />}
+            {d.units && <Row label={t("Unidades")} value={String(d.units)} />}
           </dl>
         </Card>
         <Card className="p-5">
-          <SectionTitle>Compra</SectionTitle>
+          <SectionTitle>{t("Compra")}</SectionTitle>
           <dl className="mt-3 flex flex-col gap-2 text-[17px]">
             <Row
-              label="Precio"
-              value={item.purchase_price !== null ? money(item.purchase_price, item.currency) : undefined}
+              label={t("Precio")}
+              value={item.purchase_price !== null ? money(item.purchase_price, locale, item.currency) : undefined}
             />
-            <Row label="Fecha" value={item.purchase_date ? shortDate(item.purchase_date) : undefined} />
-            <Row label="Origen" value={d.origin ? labelOf(ORIGINS, d.origin) : undefined} />
-            <Row label="Tienda / vendedor" value={d.seller} />
-            <Row label="Caja original" value={d.hasBox === undefined ? undefined : d.hasBox ? "Sí" : "No"} />
+            <Row label={t("Fecha")} value={item.purchase_date ? shortDate(item.purchase_date, locale) : undefined} />
+            <Row label={t("Origen")} value={d.origin ? t(labelOf(ORIGINS, d.origin)) : undefined} />
+            <Row label={t("Tienda / vendedor")} value={d.seller} />
+            <Row label={t("Caja original")} value={d.hasBox === undefined ? undefined : d.hasBox ? t("Sí") : t("No")} />
             <Row
-              label="Instrucciones"
-              value={d.hasInstructions === undefined ? undefined : d.hasInstructions ? "Sí" : "No"}
+              label={t("Instrucciones")}
+              value={d.hasInstructions === undefined ? undefined : d.hasInstructions ? t("Sí") : t("No")}
             />
           </dl>
         </Card>
@@ -369,15 +388,19 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
       <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr]">
         <Card className="p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[19px] font-semibold">Historial</h2>
+            <h2 className="text-[19px] font-semibold">{t("Historial")}</h2>
             <div className="flex items-center gap-3">
-              {eventsTotal > 0 && <span className="font-mono text-[15px] text-fg3">Total {money(eventsTotal)}</span>}
+              {eventsTotal > 0 && (
+                <span className="font-mono text-[15px] text-fg3">
+                  {t("Total {amount}", { amount: money(eventsTotal, locale) })}
+                </span>
+              )}
               <AddEventForm itemId={item.id} />
             </div>
           </div>
           {events.length === 0 ? (
             <p className="mt-3 text-[17px] text-fg3">
-              Apunta aquí limpiezas, engrases, reparaciones o la digitalización.
+              {t("Apunta aquí limpiezas, engrases, reparaciones o la digitalización.")}
             </p>
           ) : (
             <ol className="mt-4 flex flex-col gap-4 border-l border-ln pl-4">
@@ -387,12 +410,12 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
                   <div className="flex items-start gap-2">
                     <div className="flex-1">
                       <p className="flex flex-wrap items-center gap-2 font-mono text-[15px] text-fg3">
-                        {shortDate(e.happened_on)} <Tag>{labelOf(EVENT_KINDS, e.kind)}</Tag>
+                        {shortDate(e.happened_on, locale)} <Tag>{t(labelOf(EVENT_KINDS, e.kind))}</Tag>
                       </p>
                       <p className="mt-1 font-semibold">{e.title}</p>
                       {e.notes && <p className="text-[17px] text-fg2">{e.notes}</p>}
                     </div>
-                    {e.cost !== null && <span className="font-mono">{money(e.cost)}</span>}
+                    {e.cost !== null && <span className="font-mono">{money(e.cost, locale)}</span>}
                     <DeleteEventButton itemId={item.id} eventId={e.id} />
                   </div>
                 </li>
@@ -401,12 +424,12 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
           )}
         </Card>
         <Card className="p-5">
-          <SectionTitle>Notas</SectionTitle>
-          <p className="mt-3 whitespace-pre-line text-[17px] text-fg2">{item.notes || "Sin notas."}</p>
+          <SectionTitle>{t("Notas")}</SectionTitle>
+          <p className="mt-3 whitespace-pre-line text-[17px] text-fg2">{item.notes || t("Sin notas.")}</p>
           {item.tags.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-1.5">
-              {item.tags.map((t) => (
-                <Tag key={t}>{t}</Tag>
+              {item.tags.map((tag) => (
+                <Tag key={tag}>{tag}</Tag>
               ))}
             </div>
           )}

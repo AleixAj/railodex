@@ -9,12 +9,18 @@ import { TIME_ZONE, todayISO } from "@/lib/dates";
 import type { Item } from "@/lib/types";
 import { PhotoBox, btn } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Informe para el seguro" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Informe para el seguro") };
+}
 
 // Printable inventory. The browser's "Save as PDF" turns it into the PDF for the insurer.
 export default async function SeguroPage() {
   const { supabase, email, name } = await requireUser();
+  const t = await getT();
+  const { locale } = t;
   const { data } = await supabase.from("items").select("*, item_photos(path, position)").neq("status", "vendida");
   // Sorted here because the value falls back to the purchase price when there's no estimate.
   const value = (i: Item) => Number(i.estimated_value ?? i.purchase_price ?? 0);
@@ -28,9 +34,9 @@ export default async function SeguroPage() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2 print:hidden">
         <Link href="/importar" className={btn.ghost}>
-          <ChevronLeft className="h-4 w-4" /> Importar y exportar
+          <ChevronLeft className="h-4 w-4" /> {t("Importar y exportar")}
         </Link>
-        <p className="mr-auto text-fg3">Para guardarlo en PDF, pulsa Imprimir y elige «Guardar como PDF».</p>
+        <p className="mr-auto text-fg3">{t("Para guardarlo en PDF, pulsa Imprimir y elige «Guardar como PDF».")}</p>
         <PrintButton label="Imprimir o guardar PDF" />
       </div>
 
@@ -38,17 +44,17 @@ export default async function SeguroPage() {
         <header className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-black pb-4">
           <div>
             <p className="font-mono text-[14px] uppercase tracking-[0.08em] text-neutral-500">
-              Railodex · Inventario de colección
+              {t("Railodex · Inventario de colección")}
             </p>
-            <h1 className="font-display text-[28px] font-bold">Informe para el seguro</h1>
+            <h1 className="font-display text-[28px] font-bold">{t("Informe para el seguro")}</h1>
             <p className="text-[16px] text-neutral-600">
-              Titular: {name || email} · Fecha: {shortDate(today)}
+              {t("Titular: {name} · Fecha: {date}", { name: name || email, date: shortDate(today, locale) })}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-[16px] text-neutral-600">{items.length} piezas</p>
-            <p className="font-display text-[26px] font-bold">{money(total)}</p>
-            <p className="text-[14px] text-neutral-500">Valor estimado total</p>
+            <p className="text-[16px] text-neutral-600">{t("{n} artículos", { n: items.length })}</p>
+            <p className="font-display text-[26px] font-bold">{money(total, locale)}</p>
+            <p className="text-[14px] text-neutral-500">{t("Valor estimado total")}</p>
           </div>
         </header>
 
@@ -56,12 +62,12 @@ export default async function SeguroPage() {
           <table className="w-full min-w-[560px] text-[15px] print:min-w-0">
             <thead>
               <tr className="border-b border-neutral-300 text-left text-[13px] uppercase tracking-[0.05em] text-neutral-500">
-                <th className="py-2 pr-2">Foto</th>
-                <th className="py-2 pr-2">Pieza</th>
-                <th className="py-2 pr-2">Referencia</th>
-                <th className="py-2 pr-2">Estado</th>
-                <th className="py-2 pr-2">Compra</th>
-                <th className="py-2 text-right">Valor</th>
+                <th className="py-2 pr-2">{t("Foto")}</th>
+                <th className="py-2 pr-2">{t("Artículo")}</th>
+                <th className="py-2 pr-2">{t("Referencia")}</th>
+                <th className="py-2 pr-2">{t("Estado")}</th>
+                <th className="py-2 pr-2">{t("Compra")}</th>
+                <th className="py-2 text-right">{t("Valor")}</th>
               </tr>
             </thead>
             <tbody>
@@ -80,24 +86,30 @@ export default async function SeguroPage() {
                   </td>
                   <td className="py-2 pr-2 font-mono">
                     {[i.manufacturer, i.catalog_ref].filter(Boolean).join(" ")}
-                    {i.details?.ean && <span className="block text-neutral-500">EAN {i.details.ean}</span>}
+                    {i.details?.ean && (
+                      <span className="block text-neutral-500">
+                        {t("EAN")} {i.details.ean}
+                      </span>
+                    )}
                   </td>
                   <td className="py-2 pr-2">
-                    {labelOf(CONDITIONS, i.condition) || "—"}
-                    {i.details?.hasBox && <span className="block text-neutral-500">Con caja</span>}
+                    {t(labelOf(CONDITIONS, i.condition)) || "—"}
+                    {i.details?.hasBox && <span className="block text-neutral-500">{t("Con caja")}</span>}
                   </td>
                   <td className="py-2 pr-2">
-                    {money(i.purchase_price)}
-                    {i.purchase_date && <span className="block text-neutral-500">{shortDate(i.purchase_date)}</span>}
+                    {money(i.purchase_price, locale)}
+                    {i.purchase_date && (
+                      <span className="block text-neutral-500">{shortDate(i.purchase_date, locale)}</span>
+                    )}
                   </td>
-                  <td className="py-2 text-right font-semibold">{money(value(i))}</td>
+                  <td className="py-2 text-right font-semibold">{money(value(i), locale)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p className="mt-4 text-[13px] text-neutral-500">
-          Valores estimados por el propietario. Donde no hay valor estimado se usa el precio de compra.
+          {t("Valores estimados por el propietario. Donde no hay valor estimado se usa el precio de compra.")}
         </p>
       </article>
     </div>

@@ -17,23 +17,26 @@ import {
   X,
 } from "lucide-react";
 import { FREE_PLAN_LIMIT } from "@/lib/catalog";
+import { useT } from "@/lib/i18n/client";
+import { msg } from "@/lib/i18n/translate";
 
 const MAIN = [
-  { href: "/", label: "Inicio", icon: Home },
-  { href: "/coleccion", label: "Colección", icon: Library, count: true },
-  { href: "/composiciones", label: "Composiciones", icon: TrainTrack },
-  { href: "/deseos", label: "Deseos y preventas", icon: Heart },
-  { href: "/mantenimiento", label: "Mantenimiento", icon: Wrench },
-  { href: "/ubicaciones", label: "Ubicaciones", icon: MapPin },
-  { href: "/digital", label: "Digital", icon: Cpu },
-  { href: "/estadisticas", label: "Estadísticas", icon: BarChart3 },
+  { href: "/", label: msg("Inicio"), icon: Home },
+  { href: "/coleccion", label: msg("Colección"), icon: Library, count: true },
+  { href: "/composiciones", label: msg("Composiciones"), icon: TrainTrack },
+  { href: "/deseos", label: msg("Deseos y preventas"), icon: Heart },
+  { href: "/mantenimiento", label: msg("Mantenimiento"), icon: Wrench },
+  { href: "/ubicaciones", label: msg("Ubicaciones"), icon: MapPin },
+  { href: "/digital", label: msg("Digital"), icon: Cpu },
+  { href: "/estadisticas", label: msg("Estadísticas"), icon: BarChart3 },
 ];
 const FOOT = [
-  { href: "/importar", label: "Importar / exportar", icon: ArrowLeftRight },
-  { href: "/ajustes", label: "Ajustes y perfil", icon: Settings },
+  { href: "/importar", label: msg("Importar / exportar"), icon: ArrowLeftRight },
+  { href: "/ajustes", label: msg("Ajustes y perfil"), icon: Settings },
 ];
 
 export function Sidebar({ count, open, onClose }: { count: number; open: boolean; onClose: () => void }) {
+  const t = useT();
   const pathname = usePathname();
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const pct = Math.min(100, Math.round((count / FREE_PLAN_LIMIT) * 100));
@@ -54,7 +57,7 @@ export function Sidebar({ count, open, onClose }: { count: number; open: boolean
         }`}
       >
         <Icon className={`h-5 w-5 flex-none ${active ? "text-ambtx" : ""}`} strokeWidth={1.75} />
-        <span className="flex-1">{item.label}</span>
+        <span className="flex-1">{t(item.label)}</span>
         {"count" in item && item.count && (
           <span className="rounded-md bg-s2 px-1.5 font-mono text-[15px] text-fg2">{count}</span>
         )}
@@ -80,7 +83,7 @@ export function Sidebar({ count, open, onClose }: { count: number; open: boolean
             href="/"
             onClick={onClose}
             className="flex items-center gap-3 rounded-xl"
-            aria-label="Railodex, ir al inicio"
+            aria-label={t("Railodex, ir al inicio")}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
             <img src="/logo.png" alt="" width={40} height={40} className="h-10 w-10" />
@@ -89,19 +92,19 @@ export function Sidebar({ count, open, onClose }: { count: number; open: boolean
           <button
             onClick={onClose}
             className="press ml-auto flex h-12 w-12 items-center justify-center rounded-xl text-fg2 hover:bg-s2 lg:hidden"
-            aria-label="Cerrar menú"
+            aria-label={t("Cerrar menú")}
           >
             <X className="h-6 w-6" />
           </button>
         </div>
 
-        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label="Principal">
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label={t("Principal")}>
           {MAIN.map(link)}
         </nav>
 
         <div className="mx-3 mb-3 rounded-xl border border-ln bg-s1 p-3">
           <div className="mb-2 flex items-center justify-between text-[16px]">
-            <span className="text-fg2">Plan Gratis</span>
+            <span className="text-fg2">{t("Plan Gratis")}</span>
             <span className="font-mono text-fg3">
               {count}/{FREE_PLAN_LIMIT}
             </span>
@@ -113,11 +116,11 @@ export function Sidebar({ count, open, onClose }: { count: number; open: boolean
             href="/ajustes#planes"
             className="press flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ln2 text-[17px] font-medium hover:bg-s2"
           >
-            <Gem className="h-4 w-4 text-ambtx" /> Pasar a Pro
+            <Gem className="h-4 w-4 text-ambtx" /> {t("Pasar a Pro")}
           </Link>
         </div>
 
-        <nav className="flex flex-col gap-1 border-t border-ln p-3" aria-label="Cuenta">
+        <nav className="flex flex-col gap-1 border-t border-ln p-3" aria-label={t("Cuenta")}>
           {FOOT.map((f) => link(f as (typeof MAIN)[number]))}
         </nav>
       </aside>

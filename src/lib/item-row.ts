@@ -1,3 +1,4 @@
+import { msg } from "@/lib/i18n/translate";
 import { CONDITIONS, EPOCHS, KINDS, SCALES, STATUSES, TRACTIONS } from "@/lib/catalog";
 import { sanitizeDetails } from "@/lib/details";
 import { parseAmount } from "@/lib/numbers";
@@ -33,14 +34,17 @@ const text = (v: string, max = 200) => {
 
 /** Checks what the form sent and turns it into an `items` row. Also used to load the demo. */
 export function buildItemRow(payload: ItemPayload) {
-  if (!KINDS.some((k) => k.id === payload.kind)) return { error: "Elige el tipo de pieza." };
-  if (!text(payload.manufacturer)) return { error: "Falta el fabricante." };
-  if (!SCALES.some((s) => s.id === payload.scale)) return { error: "Falta la escala." };
-  if (payload.traction && !TRACTIONS.some((t) => t.id === payload.traction)) return { error: "Tracción no válida." };
-  if (payload.system && !["digital", "analogico"].includes(payload.system)) return { error: "Sistema no válido." };
-  if (payload.condition && !CONDITIONS.some((c) => c.id === payload.condition)) return { error: "Estado no válido." };
-  if (!STATUSES.some((s) => s.id === payload.status)) return { error: "Estado de propiedad no válido." };
-  if (payload.epoch && !(EPOCHS as readonly string[]).includes(payload.epoch)) return { error: "Época no válida." };
+  if (!KINDS.some((k) => k.id === payload.kind)) return { error: msg("Elige el tipo de artículo.") };
+  if (!text(payload.manufacturer)) return { error: msg("Falta el fabricante.") };
+  if (!SCALES.some((s) => s.id === payload.scale)) return { error: msg("Falta la escala.") };
+  if (payload.traction && !TRACTIONS.some((t) => t.id === payload.traction))
+    return { error: msg("Tracción no válida.") };
+  if (payload.system && !["digital", "analogico"].includes(payload.system)) return { error: msg("Sistema no válido.") };
+  if (payload.condition && !CONDITIONS.some((c) => c.id === payload.condition))
+    return { error: msg("Estado no válido.") };
+  if (!STATUSES.some((s) => s.id === payload.status)) return { error: msg("Estado de propiedad no válido.") };
+  if (payload.epoch && !(EPOCHS as readonly string[]).includes(payload.epoch))
+    return { error: msg("Época no válida.") };
 
   // Coaches, wagons and accessories have no traction, decoder or address.
   const tractor = payload.kind === "locomotora" || payload.kind === "automotor";
@@ -50,12 +54,12 @@ export function buildItemRow(payload: ItemPayload) {
   const price = parseAmount(payload.purchase_price);
   const value = parseAmount(payload.estimated_value);
   const address = system === "digital" && payload.dcc_address.trim() ? Number(payload.dcc_address) : null;
-  if (Number.isNaN(price) || Number.isNaN(value)) return { error: "Revisa los precios: tienen que ser números." };
+  if (Number.isNaN(price) || Number.isNaN(value)) return { error: msg("Revisa los precios: tienen que ser números.") };
   if (Number.isNaN(address) || (address !== null && (address < 1 || address > 10239 || !Number.isInteger(address)))) {
-    return { error: "La dirección digital tiene que ser un número entre 1 y 10239." };
+    return { error: msg("La dirección digital tiene que ser un número entre 1 y 10239.") };
   }
   if (payload.purchase_date && !/^\d{4}-\d{2}-\d{2}$/.test(payload.purchase_date))
-    return { error: "Fecha de compra no válida." };
+    return { error: msg("Fecha de compra no válida.") };
 
   const name =
     text(payload.name) ??

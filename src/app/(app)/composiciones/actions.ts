@@ -1,5 +1,6 @@
 "use server";
 
+import { tr } from "@/lib/i18n/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
@@ -10,10 +11,10 @@ export async function createComposition(prev: FormState, formData: FormData): Pr
   const name = String(formData.get("name") ?? "")
     .trim()
     .slice(0, 120);
-  if (!name) return { error: "Ponle un nombre, p. ej. «Talgo III RENFE»." };
+  if (!name) return { error: await tr("Ponle un nombre, p. ej. «Talgo III RENFE».") };
   const { supabase } = await requireUser();
   const { data, error } = await supabase.from("compositions").insert({ name }).select("id").single();
-  if (error || !data) return { name, error: "No se ha podido crear la composición." };
+  if (error || !data) return { name, error: await tr("No se ha podido crear la composición.") };
   revalidatePath("/composiciones");
   redirect(`/composiciones/${data.id}`);
 }
@@ -51,7 +52,7 @@ export async function addToComposition(id: string, itemId: string): Promise<{ er
       { onConflict: "composition_id,item_id", ignoreDuplicates: true },
     );
   revalidatePath(`/composiciones/${id}`);
-  return error ? { error: "No se ha podido añadir." } : {};
+  return error ? { error: await tr("No se ha podido añadir.") } : {};
 }
 
 export async function removeFromComposition(id: string, itemId: string) {

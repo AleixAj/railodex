@@ -4,10 +4,12 @@ import { useActionState, useState } from "react";
 import { PlayCircle } from "lucide-react";
 import { authenticate, startDemo, type AuthState } from "./actions";
 import { btn, field, Label } from "@/components/ui";
+import { useT } from "@/lib/i18n/client";
 
 type Mode = "entrar" | "registro" | "recuperar";
 
 export function LoginForm({ notice, info, next }: { notice?: string; info?: string; next: string }) {
+  const t = useT();
   const [mode, setMode] = useState<Mode>("entrar");
   const [state, action, pending] = useActionState<AuthState, FormData>(async (prev, formData) => {
     const result = await authenticate(prev, formData);
@@ -31,7 +33,7 @@ export function LoginForm({ notice, info, next }: { notice?: string; info?: stri
             onClick={() => setMode(m)}
             className={`h-10 rounded-[9px] text-[17px] font-medium ${mode === m || (m === "entrar" && mode === "recuperar") ? "bg-s2 text-fg" : "text-fg3 hover:text-fg"}`}
           >
-            {m === "entrar" ? "Entrar" : "Crear cuenta"}
+            {m === "entrar" ? t("Entrar") : t("Crear cuenta")}
           </button>
         ))}
       </div>
@@ -41,19 +43,19 @@ export function LoginForm({ notice, info, next }: { notice?: string; info?: stri
         <input type="hidden" name="next" value={next} />
         {mode === "registro" && (
           <div>
-            <Label htmlFor="name">Tu nombre</Label>
+            <Label htmlFor="name">{t("Tu nombre")}</Label>
             <input
               id="name"
               name="name"
               autoComplete="name"
               maxLength={60}
               className={field}
-              placeholder="p. ej. Javier"
+              placeholder={t("p. ej. Javier")}
             />
           </div>
         )}
         <div>
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t("Email")}</Label>
           <input
             id="email"
             name="email"
@@ -66,15 +68,15 @@ export function LoginForm({ notice, info, next }: { notice?: string; info?: stri
         </div>
         {mode === "recuperar" ? (
           <p className="text-[17px] text-fg2">
-            Te enviaremos un enlace para entrar y elegir una contraseña nueva.{" "}
+            {t("Te enviaremos un enlace para entrar y elegir una contraseña nueva.")}{" "}
             <button type="button" onClick={() => setMode("entrar")} className="text-ambtx hover:underline">
-              Volver
+              {t("Volver")}
             </button>
           </p>
         ) : (
           <div>
-            <Label htmlFor="password" hint={mode === "registro" ? "mínimo 8 caracteres" : undefined}>
-              Contraseña
+            <Label htmlFor="password" hint={mode === "registro" ? t("mínimo 8 caracteres") : undefined}>
+              {t("Contraseña")}
             </Label>
             <input
               id="password"
@@ -91,7 +93,7 @@ export function LoginForm({ notice, info, next }: { notice?: string; info?: stri
                 onClick={() => setMode("recuperar")}
                 className="mt-2 text-[16px] text-fg3 hover:text-ambtx"
               >
-                ¿Has olvidado la contraseña?
+                {t("¿Has olvidado la contraseña?")}
               </button>
             )}
           </div>
@@ -110,12 +112,12 @@ export function LoginForm({ notice, info, next }: { notice?: string; info?: stri
 
         <button className={`${btn.primary} mt-1 h-12`} disabled={pending}>
           {pending
-            ? "Un momento…"
+            ? t("Un momento…")
             : mode === "entrar"
-              ? "Entrar"
+              ? t("Entrar")
               : mode === "registro"
-                ? "Crear cuenta gratis"
-                : "Enviarme el enlace"}
+                ? t("Crear cuenta gratis")
+                : t("Enviarme el enlace")}
         </button>
       </form>
 
@@ -125,18 +127,19 @@ export function LoginForm({ notice, info, next }: { notice?: string; info?: stri
 }
 
 function DemoButton() {
+  const t = useT();
   const [state, action, pending] = useActionState<AuthState, FormData>(() => startDemo(), {});
   return (
     <form action={action} className="mt-8 flex flex-col gap-3 border-t border-ln pt-6">
-      <p className="text-center text-[17px] text-fg2">¿Quieres verla antes de crear una cuenta?</p>
+      <p className="text-center text-[17px] text-fg2">{t("¿Quieres verla antes de crear una cuenta?")}</p>
       <button
         className="inline-flex h-12 min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-[#ff7a1a] bg-s1 px-5 text-[17px] font-semibold text-fg shadow-[0_0_10px_rgba(255,122,26,0.55),0_0_22px_rgba(255,122,26,0.25)] press hover:bg-s2 hover:shadow-[0_0_14px_rgba(255,122,26,0.75),0_0_30px_rgba(255,122,26,0.35)] disabled:cursor-not-allowed disabled:opacity-50"
         disabled={pending}
       >
-        <PlayCircle className="h-5 w-5" /> {pending ? "Preparando la demo…" : "Ver la demo sin cuenta"}
+        <PlayCircle className="h-5 w-5" /> {pending ? t("Preparando la demo…") : t("Ver la demo sin cuenta")}
       </button>
       <p className="text-center text-[16px] text-fg3">
-        Con una colección de ejemplo. Puedes tocarlo todo; se borra al salir.
+        {t("Con una colección de ejemplo. Puedes tocarlo todo; se borra al salir.")}
       </p>
       {state.error && (
         <p role="alert" className="rounded-[10px] border border-red/40 bg-red2 px-3 py-2.5 text-[17px] text-red">

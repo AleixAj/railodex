@@ -1,5 +1,7 @@
 "use server";
 
+import { tr } from "@/lib/i18n/server";
+import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -15,27 +17,27 @@ export async function updateName(prev: SettingsState, fd: FormData): Promise<Set
     .slice(0, 60);
   const { supabase } = await requireUser();
   const { error } = await supabase.auth.updateUser({ data: { name } });
-  if (error) return { name, error: "No se ha podido guardar el nombre." };
+  if (error) return { name, error: await tr("No se ha podido guardar el nombre.") };
   // The name is read from the session token, so refresh it or the old one keeps showing.
   await supabase.auth.refreshSession();
   revalidatePath("/", "layout");
-  return { name, ok: "Nombre guardado." };
+  return { name, ok: await tr("Nombre guardado.") };
 }
 
 export async function updatePassword(prev: SettingsState, fd: FormData): Promise<SettingsState> {
   const password = String(fd.get("password") ?? "");
   const repeat = String(fd.get("repeat") ?? "");
-  if (password.length < 8) return { error: "La contraseña tiene que tener al menos 8 caracteres." };
-  if (password !== repeat) return { error: "Las dos contraseñas no coinciden." };
+  if (password.length < 8) return { error: await tr("La contraseña tiene que tener al menos 8 caracteres.") };
+  if (password !== repeat) return { error: await tr("Las dos contraseñas no coinciden.") };
 
   const { supabase } = await requireUser();
   const { error } = await supabase.auth.updateUser({ password });
-  if (error?.code === "same_password") return { error: "Es la misma contraseña que ya tenías." };
+  if (error?.code === "same_password") return { error: await tr("Es la misma contraseña que ya tenías.") };
   if (error?.code === "reauthentication_needed") {
-    return { error: "Por seguridad, cierra sesión, vuelve a entrar y cámbiala justo después." };
+    return { error: await tr("Por seguridad, cierra sesión, vuelve a entrar y cámbiala justo después.") };
   }
-  if (error) return { error: "No se ha podido cambiar la contraseña." };
-  return { ok: "Contraseña cambiada." };
+  if (error) return { error: await tr("No se ha podido cambiar la contraseña.") };
+  return { ok: await tr("Contraseña cambiada.") };
 }
 
 // ─── Share link ──────────────────────────────────────────────
@@ -71,13 +73,21 @@ export async function setReminders(on: boolean) {
 
 // ─── Delete the account ──────────────────────────────────────
 
+const CONFIRM_WORDS = new Set([
+  "BORRAR",
+  ...Object.values(DICTIONARIES).map((d) => (d.BORRAR ?? "BORRAR").toUpperCase()),
+]);
+
 export async function deleteAccount(prev: SettingsState, fd: FormData): Promise<SettingsState> {
-  if (
-    String(fd.get("confirm") ?? "")
-      .trim()
-      .toUpperCase() !== "BORRAR"
-  ) {
-    return { error: "Escribe BORRAR, en mayúsculas o minúsculas, para confirmar." };
+  // The word is shown in the visitor's language; any language's word is accepted, in
+  // case they switched language with the form open.
+  const typed = String(fd.get("confirm") ?? "")
+    .trim()
+    .toUpperCase();
+  if (!CONFIRM_WORDS.has(typed)) {
+    return {
+      error: await tr("Escribe {word}, en mayúsculas o minúsculas, para confirmar.", { word: await tr("BORRAR") }),
+    };
   }
   const { supabase, userId } = await requireUser();
 
@@ -88,12 +98,13 @@ export async function deleteAccount(prev: SettingsState, fd: FormData): Promise<
     const files = await filesUnder(supabase, bucket, userId);
     for (let i = 0; i < files.length; i += 100) {
       const { error } = await supabase.storage.from(bucket).remove(files.slice(i, i + 100));
-      if (error) return { error: "No se han podido borrar tus fotos o documentos. Vuelve a intentarlo en un rato." };
+      if (error)
+        return { error: await tr("No se han podido borrar tus fotos o documentos. Vuelve a intentarlo en un rato.") };
     }
   }
 
   const { error } = await supabase.rpc("delete_my_account");
-  if (error) return { error: "No se ha podido borrar la cuenta. Vuelve a intentarlo en un rato." };
+  if (error) return { error: await tr("No se ha podido borrar la cuenta. Vuelve a intentarlo en un rato.") };
   await supabase.auth.signOut({ scope: "local" });
   redirect("/login?borrada=1");
 }

@@ -6,8 +6,12 @@ import { EVENT_KINDS, labelOf } from "@/lib/catalog";
 import { money, shortDate } from "@/lib/format";
 import { TIME_ZONE, todayISO } from "@/lib/dates";
 import { Card, Tag } from "@/components/ui";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Mantenimiento" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Mantenimiento") };
+}
 
 type EventRow = {
   id: string;
@@ -23,6 +27,8 @@ type EventRow = {
 export default async function MantenimientoPage({ searchParams }: PageProps<"/mantenimiento">) {
   const { tipo } = await searchParams;
   const { supabase } = await requireUser();
+  const t = await getT();
+  const { locale } = t;
 
   const [{ data: eventsData }, { data: tractorsData }] = await Promise.all([
     supabase
@@ -50,41 +56,43 @@ export default async function MantenimientoPage({ searchParams }: PageProps<"/ma
     .forEach((e) => {
       if (!lastByItem.has(e.item_id)) lastByItem.set(e.item_id, e.happened_on);
     });
-  const overdue = (tractorsData ?? []).filter((t) => {
-    const last = lastByItem.get(t.id);
+  const overdue = (tractorsData ?? []).filter((loco) => {
+    const last = lastByItem.get(loco.id);
     return !last || last < cutoff;
   });
 
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="font-display text-[34px] font-bold tracking-tight">Mantenimiento</h1>
-        <p className="mt-1 text-fg2">Todo el historial de tu colección. Se añade desde la ficha de cada pieza.</p>
+        <h1 className="font-display text-[34px] font-bold tracking-tight">{t("Mantenimiento")}</h1>
+        <p className="mt-1 text-fg2">
+          {t("Todo el historial de tu colección. Se añade desde la ficha de cada artículo.")}
+        </p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Mini label="Entradas" value={String(all.length)} />
-        <Mini label={`Gastado en ${year}`} value={money(costYear)} />
-        <Mini label="Gastado en total" value={money(costAll)} />
-        <Mini label="Locos sin revisar en 1 año" value={String(overdue.length)} />
+        <Mini label={t("Entradas")} value={String(all.length)} />
+        <Mini label={t("Gastado en {year}", { year })} value={money(costYear, locale)} />
+        <Mini label={t("Gastado en total")} value={money(costAll, locale)} />
+        <Mini label={t("Locos sin revisar en 1 año")} value={String(overdue.length)} />
       </div>
 
       <div className="grid gap-3 xl:grid-cols-[2fr_1fr]">
         <Card className="p-5">
-          <div className="flex flex-wrap gap-2" role="navigation" aria-label="Filtrar por tipo">
+          <div className="flex flex-wrap gap-2" role="navigation" aria-label={t("Filtrar por tipo")}>
             <FilterLink href="/mantenimiento" active={!filter}>
-              Todo
+              {t("Todo")}
             </FilterLink>
             {EVENT_KINDS.map((k) => (
               <FilterLink key={k.id} href={`/mantenimiento?tipo=${k.id}`} active={filter === k.id}>
-                {k.label}
+                {t(k.label)}
               </FilterLink>
             ))}
           </div>
           {events.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-12 text-center">
               <Wrench className="h-10 w-10 text-ln2" strokeWidth={1.25} />
-              <p className="text-fg2">Nada apuntado {filter ? "de este tipo" : "todavía"}.</p>
+              <p className="text-fg2">{filter ? t("Nada apuntado de este tipo.") : t("Nada apuntado todavía.")}</p>
             </div>
           ) : (
             <ol className="mt-5 flex flex-col gap-4 border-l border-ln pl-4">
@@ -94,7 +102,7 @@ export default async function MantenimientoPage({ searchParams }: PageProps<"/ma
                   <div className="flex items-start gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-center gap-2 font-mono text-[15px] text-fg3">
-                        {shortDate(e.happened_on)} <Tag>{labelOf(EVENT_KINDS, e.kind)}</Tag>
+                        {shortDate(e.happened_on, locale)} <Tag>{t(labelOf(EVENT_KINDS, e.kind))}</Tag>
                       </p>
                       <p className="mt-1 font-semibold">{e.title}</p>
                       <Link href={`/coleccion/${e.item_id}`} className="text-[17px] text-ambtx hover:underline">
@@ -102,7 +110,7 @@ export default async function MantenimientoPage({ searchParams }: PageProps<"/ma
                       </Link>
                       {e.notes && <p className="text-[17px] text-fg2">{e.notes}</p>}
                     </div>
-                    {e.cost !== null && <span className="font-mono">{money(e.cost)}</span>}
+                    {e.cost !== null && <span className="font-mono">{money(e.cost, locale)}</span>}
                   </div>
                 </li>
               ))}
@@ -111,19 +119,21 @@ export default async function MantenimientoPage({ searchParams }: PageProps<"/ma
         </Card>
 
         <Card className="p-5">
-          <h2 className="text-[19px] font-semibold">Para revisar</h2>
-          <p className="mt-1 text-[16px] text-fg3">Locomotoras sin limpieza ni engrase apuntados en el último año.</p>
+          <h2 className="text-[19px] font-semibold">{t("Para revisar")}</h2>
+          <p className="mt-1 text-[16px] text-fg3">
+            {t("Locomotoras sin limpieza ni engrase apuntados en el último año.")}
+          </p>
           {overdue.length === 0 ? (
-            <p className="mt-3 text-grn">Todas al día.</p>
+            <p className="mt-3 text-grn">{t("Todas al día.")}</p>
           ) : (
             <ul className="mt-3 flex flex-col gap-2 text-[17px]">
-              {overdue.slice(0, 15).map((t) => (
-                <li key={t.id} className="flex justify-between gap-3">
-                  <Link href={`/coleccion/${t.id}`} className="truncate hover:text-ambtx">
-                    {t.name}
+              {overdue.slice(0, 15).map((loco) => (
+                <li key={loco.id} className="flex justify-between gap-3">
+                  <Link href={`/coleccion/${loco.id}`} className="truncate hover:text-ambtx">
+                    {loco.name}
                   </Link>
                   <span className="flex-none font-mono text-[15px] text-fg3">
-                    {lastByItem.get(t.id) ? shortDate(lastByItem.get(t.id)!) : "nunca"}
+                    {lastByItem.get(loco.id) ? shortDate(lastByItem.get(loco.id)!, locale) : t("nunca")}
                   </span>
                 </li>
               ))}

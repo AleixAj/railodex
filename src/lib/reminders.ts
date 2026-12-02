@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { TIME_ZONE, todayISO } from "./dates";
 import { shortDate } from "./format";
+import type { Locale } from "./i18n/config";
+import type { T } from "./i18n/translate";
 
 export type Reminder = {
   kind: "prestamo" | "preventa" | "revision";
@@ -20,9 +22,13 @@ function addDays(iso: string, days: number) {
  * What needs the collector's attention: loans past (or near) their return date,
  * pre-orders arriving within two weeks and locos with no service in a year.
  * Used on Inicio and for the email summary. `userId` is only needed with the
- * secret key, which sees everyone's rows.
+ * secret key, which sees everyone's rows. Texts come out in the language of `t`.
  */
-export async function remindersFor(supabase: SupabaseClient, userId?: string): Promise<Reminder[]> {
+export async function remindersFor(
+  supabase: SupabaseClient,
+  { t, locale, userId }: { t: T; locale: Locale; userId?: string },
+): Promise<Reminder[]> {
+  const date = (iso: string) => shortDate(iso, locale);
   const today = todayISO(TIME_ZONE);
   const soon = addDays(today, 7);
   const twoWeeks = addDays(today, 14);
@@ -70,14 +76,14 @@ export async function remindersFor(supabase: SupabaseClient, userId?: string): P
     due_on: string;
     items: { name: string } | null;
   }[]) {
-    const name = l.items?.name ?? "Una pieza";
+    const name = l.items?.name ?? t("Un artículo");
     const late = l.due_on < today;
     out.push({
       kind: "prestamo",
       urgent: late,
       text: late
-        ? `${l.borrower} tenía que devolverte ${name} el ${shortDate(l.due_on)}.`
-        : `${l.borrower} te devuelve ${name} el ${shortDate(l.due_on)}.`,
+        ? t("{who} tenía que devolverte {name} el {date}.", { who: l.borrower, name, date: date(l.due_on) })
+        : t("{who} te devuelve {name} el {date}.", { who: l.borrower, name, date: date(l.due_on) }),
       href: `/coleccion/${l.item_id}`,
     });
   }
@@ -88,8 +94,11 @@ export async function remindersFor(supabase: SupabaseClient, userId?: string): P
       kind: "preventa",
       urgent: false,
       text: late
-        ? `La preventa ${w.name} tenía que llegar el ${shortDate(w.expected_date)}. Pregunta en la tienda.`
-        : `Tu preventa ${w.name} llega hacia el ${shortDate(w.expected_date)}.`,
+        ? t("La preventa {name} tenía que llegar el {date}. Pregunta en la tienda.", {
+            name: w.name,
+            date: date(w.expected_date),
+          })
+        : t("Tu preventa {name} llega hacia el {date}.", { name: w.name, date: date(w.expected_date) }),
       href: "/deseos",
     });
   }
@@ -101,14 +110,14 @@ export async function remindersFor(supabase: SupabaseClient, userId?: string): P
     out.push({
       kind: "revision",
       urgent: false,
-      text: `${due[0].name} lleva más de un año sin limpieza ni engrase.`,
+      text: t("{name} lleva más de un año sin limpieza ni engrase.", { name: due[0].name }),
       href: `/coleccion/${due[0].id}`,
     });
   } else if (due.length > 1) {
     out.push({
       kind: "revision",
       urgent: false,
-      text: `${due.length} locomotoras llevan más de un año sin limpieza ni engrase.`,
+      text: t("{n} locomotoras llevan más de un año sin limpieza ni engrase.", { n: due.length }),
       href: "/mantenimiento",
     });
   }

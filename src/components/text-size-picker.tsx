@@ -2,12 +2,14 @@
 
 import { useSyncExternalStore } from "react";
 import type { TextSize } from "@/lib/text-size";
+import { useT } from "@/lib/i18n/client";
+import { msg } from "@/lib/i18n/translate";
 
 const SIZES: { id: TextSize; label: string; sample: string }[] = [
-  { id: "pequena", label: "Pequeña", sample: "text-[15px]" },
-  { id: "normal", label: "Normal", sample: "text-[18px]" },
-  { id: "grande", label: "Grande", sample: "text-[22px]" },
-  { id: "muy-grande", label: "Muy grande", sample: "text-[26px]" },
+  { id: "pequena", label: msg("Pequeña"), sample: "text-[15px]" },
+  { id: "normal", label: msg("Normal"), sample: "text-[18px]" },
+  { id: "grande", label: msg("Grande"), sample: "text-[22px]" },
+  { id: "muy-grande", label: msg("Muy grande"), sample: "text-[26px]" },
 ];
 
 // Same idea as the theme toggle: <html data-text> is the source of truth and the
@@ -19,6 +21,7 @@ function subscribe(onChange: () => void) {
 }
 
 export function TextSizePicker({ initial }: { initial: TextSize }) {
+  const t = useT();
   const size = useSyncExternalStore(
     subscribe,
     () => (document.documentElement.dataset.text as TextSize | undefined) ?? "normal",
@@ -26,7 +29,7 @@ export function TextSizePicker({ initial }: { initial: TextSize }) {
   );
 
   return (
-    <div role="radiogroup" aria-label="Tamaño de letra" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div role="radiogroup" aria-label={t("Tamaño de letra")} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {SIZES.map((s) => {
         const on = size === s.id;
         return (
@@ -43,7 +46,7 @@ export function TextSizePicker({ initial }: { initial: TextSize }) {
             <span className={`font-display font-bold leading-none ${s.sample}`} aria-hidden>
               Aa
             </span>
-            <span className="text-[17px] font-semibold">{s.label}</span>
+            <span className="text-[17px] font-semibold">{t(s.label)}</span>
           </button>
         );
       })}

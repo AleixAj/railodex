@@ -3,8 +3,12 @@ import { requireUser } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/ids";
 import type { Item } from "@/lib/types";
 import { AddPiece } from "./add-paths";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Añadir pieza" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Añadir artículo") };
+}
 
 export default async function AnadirPage({ searchParams }: PageProps<"/anadir">) {
   const sp = await searchParams;

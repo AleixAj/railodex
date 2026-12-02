@@ -3,6 +3,10 @@ import { createClient } from "@supabase/supabase-js";
 import { remindersFor, type Reminder } from "@/lib/reminders";
 import { TIME_ZONE, todayISO } from "@/lib/dates";
 import { siteOrigin } from "@/lib/site";
+import { makeT } from "@/lib/i18n/translate";
+
+// The app doesn't store each person's language, so the emails go out in Spanish.
+const t = makeT({});
 
 // Runs once a day (see vercel.json). Sends each person who asked for it a short
 // email with their reminders, at most once a week, and only when there's something.
@@ -36,7 +40,7 @@ export async function GET(request: NextRequest) {
 
   let sent = 0;
   for (const person of people ?? []) {
-    const reminders = await remindersFor(admin, person.user_id);
+    const reminders = await remindersFor(admin, { t, locale: "es", userId: person.user_id });
     if (reminders.length === 0) continue;
     const { data: user } = await admin.auth.admin.getUserById(person.user_id);
     const email = user?.user?.email;

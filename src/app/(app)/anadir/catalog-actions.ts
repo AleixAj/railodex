@@ -1,5 +1,6 @@
 "use server";
 
+import { getT } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/supabase/server";
 import { KINDS, labelOf } from "@/lib/catalog";
 import type { Item, ItemDetails } from "@/lib/types";
@@ -38,14 +39,15 @@ export async function searchCatalog(query: string): Promise<CatalogMatch[]> {
   if (q.length < 3) return [];
   const { supabase } = await requireUser();
   const { data } = await supabase.rpc("catalog_lookup", { q });
+  const t = await getT();
   return ((data ?? []) as Row[]).map((r) => ({
     id: r.id,
     // The catalogue doesn't keep anyone's own name for a piece, so build one from the model.
     label: r.road_number
       ? [r.railway, r.road_number].filter(Boolean).join(" ")
-      : [r.details?.wagonSubtype ?? (r.kind ? labelOf(KINDS, r.kind) : null), r.railway].filter(Boolean).join(" ") ||
+      : [t(r.details?.wagonSubtype ?? (r.kind ? labelOf(KINDS, r.kind) : "")), r.railway].filter(Boolean).join(" ") ||
         `${r.manufacturer} ${r.catalog_ref}`,
-    sub: [`${r.manufacturer} ${r.catalog_ref}`, r.scale, r.railway, r.epoch ? `Época ${r.epoch}` : null]
+    sub: [`${r.manufacturer} ${r.catalog_ref}`, r.scale, r.railway, r.epoch ? t("Época {e}", { e: r.epoch }) : null]
       .filter(Boolean)
       .join(" · "),
     seen: r.seen,

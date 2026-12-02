@@ -1,19 +1,26 @@
 // Every list of options used in the app. New makers, wheel arrangements etc. go here.
 
+import { msg } from "@/lib/i18n/translate";
+
 export const KINDS = [
-  { id: "locomotora", label: "Locomotora", hint: "Vapor, diésel, eléctrica", icon: "TrainFront" },
-  { id: "automotor", label: "Automotor / unidad múltiple", hint: "Ferrobús, TER, Schienenbus", icon: "TramFront" },
-  { id: "coche", label: "Coche de viajeros", hint: "Talgo, Silberling, coche cama", icon: "Armchair" },
-  { id: "vagon", label: "Vagón de mercancías", hint: "Tolva, cisterna, plataforma", icon: "Container" },
-  { id: "accesorio", label: "Accesorio", hint: "Vías, edificios, señales, figuras", icon: "Signpost" },
+  { id: "locomotora", label: msg("Locomotora"), hint: msg("Vapor, diésel, eléctrica"), icon: "TrainFront" },
+  {
+    id: "automotor",
+    label: msg("Automotor / unidad múltiple"),
+    hint: msg("Ferrobús, TER, Schienenbus"),
+    icon: "TramFront",
+  },
+  { id: "coche", label: msg("Coche de viajeros"), hint: msg("Talgo, Silberling, coche cama"), icon: "Armchair" },
+  { id: "vagon", label: msg("Vagón de mercancías"), hint: msg("Tolva, cisterna, plataforma"), icon: "Container" },
+  { id: "accesorio", label: msg("Accesorio"), hint: msg("Vías, edificios, señales, figuras"), icon: "Signpost" },
 ] as const;
 export type Kind = (typeof KINDS)[number]["id"];
 
 export const TRACTIONS = [
-  { id: "vapor", label: "Vapor" },
-  { id: "diesel", label: "Diésel" },
-  { id: "electrica", label: "Eléctrica" },
-  { id: "hibrida", label: "Híbrida / otra" },
+  { id: "vapor", label: msg("Vapor") },
+  { id: "diesel", label: msg("Diésel") },
+  { id: "electrica", label: msg("Eléctrica") },
+  { id: "hibrida", label: msg("Híbrida / otra") },
 ] as const;
 export type Traction = (typeof TRACTIONS)[number]["id"];
 
@@ -62,15 +69,15 @@ export const WHEEL_ARRANGEMENTS: Record<Traction, { uic: string; alt?: string }[
 };
 
 export const SCALES = [
-  { id: "H0", label: "H0", ratio: "1:87", gauge: "16,5 mm", color: "var(--sc-h0)" },
-  { id: "N", label: "N", ratio: "1:160", gauge: "9 mm", color: "var(--sc-n)" },
-  { id: "TT", label: "TT", ratio: "1:120", gauge: "12 mm", color: "var(--sc-tt)" },
-  { id: "Z", label: "Z", ratio: "1:220", gauge: "6,5 mm", color: "var(--sc-z)" },
-  { id: "0", label: "0", ratio: "1:43,5", gauge: "32 mm", color: "var(--sc-0)" },
-  { id: "1", label: "1", ratio: "1:32", gauge: "45 mm", color: "var(--sc-1)" },
-  { id: "G", label: "G", ratio: "1:22,5", gauge: "45 mm", color: "var(--sc-g)" },
-  { id: "H0m", label: "H0m", ratio: "1:87", gauge: "12 mm", color: "var(--sc-h0)" },
-  { id: "H0e", label: "H0e", ratio: "1:87", gauge: "9 mm", color: "var(--sc-h0)" },
+  { id: "H0", label: msg("H0"), ratio: "1:87", gauge: "16,5 mm", color: "var(--sc-h0)" },
+  { id: "N", label: msg("N"), ratio: "1:160", gauge: "9 mm", color: "var(--sc-n)" },
+  { id: "TT", label: msg("TT"), ratio: "1:120", gauge: "12 mm", color: "var(--sc-tt)" },
+  { id: "Z", label: msg("Z"), ratio: "1:220", gauge: "6,5 mm", color: "var(--sc-z)" },
+  { id: "0", label: msg("0"), ratio: "1:43,5", gauge: "32 mm", color: "var(--sc-0)" },
+  { id: "1", label: msg("1"), ratio: "1:32", gauge: "45 mm", color: "var(--sc-1)" },
+  { id: "G", label: msg("G"), ratio: "1:22,5", gauge: "45 mm", color: "var(--sc-g)" },
+  { id: "H0m", label: msg("H0m"), ratio: "1:87", gauge: "12 mm", color: "var(--sc-h0)" },
+  { id: "H0e", label: msg("H0e"), ratio: "1:87", gauge: "9 mm", color: "var(--sc-h0)" },
 ] as const;
 
 export const EPOCHS = ["I", "II", "III", "IV", "V", "VI"] as const;
@@ -111,7 +118,7 @@ export const MANUFACTURERS = [
   "Walthers",
   "Lionel",
   "MTH",
-  "Otro",
+  msg("Otro"),
 ] as const;
 
 export const RAILWAYS = [
@@ -134,34 +141,34 @@ export const RAILWAYS = [
   "ČSD",
   "PKP",
   "BR",
-  "Privada",
-  "Otra",
+  msg("Privada"),
+  msg("Otra"),
 ] as const;
 
 export const WAGON_SUBTYPES = {
   coche: [
-    "Primera",
-    "Segunda",
-    "Mixto",
-    "Cafetería",
-    "Restaurante",
-    "Coche cama",
-    "Litera",
-    "Furgón",
-    "Furgón generador",
-    "Panorámico",
+    msg("Primera"),
+    msg("Segunda"),
+    msg("Mixto"),
+    msg("Cafetería"),
+    msg("Restaurante"),
+    msg("Coche cama"),
+    msg("Litera"),
+    msg("Furgón"),
+    msg("Furgón generador"),
+    msg("Panorámico"),
   ],
   vagon: [
-    "Cerrado",
-    "Tolva",
-    "Plataforma",
-    "Cisterna",
-    "Frigorífico",
-    "Portacontenedores",
-    "Portacoches",
-    "Bordes altos",
-    "Jaula",
-    "Grúa / servicio",
+    msg("Cerrado"),
+    msg("Tolva"),
+    msg("Plataforma"),
+    msg("Cisterna"),
+    msg("Frigorífico"),
+    msg("Portacontenedores"),
+    msg("Portacoches"),
+    msg("Bordes altos"),
+    msg("Jaula"),
+    msg("Grúa / servicio"),
   ],
 } as const;
 
@@ -181,7 +188,7 @@ export const DECODER_BRANDS = [
   "Roco",
   "TCS",
   "Digitrax",
-  "Otro",
+  msg("Otro"),
 ] as const;
 
 export const INTERFACES = [
@@ -192,58 +199,58 @@ export const INTERFACES = [
   "PluX22",
   "Next18",
   "21MTC",
-  "Sin interfaz",
+  msg("Sin interfaz"),
 ] as const;
 
 export const ORIGINS = [
-  { id: "tienda", label: "Tienda física" },
-  { id: "online", label: "Tienda online" },
-  { id: "segunda_mano", label: "Segunda mano" },
-  { id: "feria", label: "Feria / bolsa" },
-  { id: "subasta", label: "Subasta" },
-  { id: "regalo", label: "Regalo" },
-  { id: "herencia", label: "Herencia" },
+  { id: "tienda", label: msg("Tienda física") },
+  { id: "online", label: msg("Tienda online") },
+  { id: "segunda_mano", label: msg("Segunda mano") },
+  { id: "feria", label: msg("Feria / bolsa") },
+  { id: "subasta", label: msg("Subasta") },
+  { id: "regalo", label: msg("Regalo") },
+  { id: "herencia", label: msg("Herencia") },
 ] as const;
 
 export const CONDITIONS = [
-  { id: "nuevo", label: "Nuevo" },
-  { id: "como_nuevo", label: "Como nuevo" },
-  { id: "usado", label: "Usado" },
-  { id: "para_reparar", label: "Para reparar" },
-  { id: "para_piezas", label: "Para piezas" },
+  { id: "nuevo", label: msg("Nuevo") },
+  { id: "como_nuevo", label: msg("Como nuevo") },
+  { id: "usado", label: msg("Usado") },
+  { id: "para_reparar", label: msg("Para reparar") },
+  { id: "para_piezas", label: msg("Para piezas") },
 ] as const;
 
 export const STATUSES = [
-  { id: "coleccion", label: "En mi colección" },
-  { id: "preventa", label: "Reservada / preventa" },
-  { id: "prestada", label: "Prestada" },
-  { id: "vendida", label: "Vendida" },
+  { id: "coleccion", label: msg("En mi colección") },
+  { id: "preventa", label: msg("Reservado / preventa") },
+  { id: "prestada", label: msg("Prestado") },
+  { id: "vendida", label: msg("Vendido") },
 ] as const;
 
 export const EVENT_KINDS = [
-  { id: "mantenimiento", label: "Mantenimiento" },
-  { id: "reparacion", label: "Reparación" },
-  { id: "digitalizacion", label: "Digitalización" },
-  { id: "ubicacion", label: "Ubicación" },
-  { id: "otro", label: "Otro" },
+  { id: "mantenimiento", label: msg("Mantenimiento") },
+  { id: "reparacion", label: msg("Reparación") },
+  { id: "digitalizacion", label: msg("Digitalización") },
+  { id: "ubicacion", label: msg("Ubicación") },
+  { id: "otro", label: msg("Otro") },
 ] as const;
 
 export const COUPLERS = [
   "NEM 362",
-  "NEM 362 con cinemática",
+  msg("NEM 362 con cinemática"),
   "Märklin Relex",
   "Kadee",
   "Rapido",
-  "Tornillo",
-  "Otro",
+  msg("Tornillo"),
+  msg("Otro"),
 ] as const;
 
 export const DEFAULT_FUNCTIONS: { key: string; label: string }[] = [
-  { key: "F0", label: "Luces" },
-  { key: "F1", label: "Sonido motor" },
-  { key: "F2", label: "Bocina larga" },
-  { key: "F3", label: "Bocina corta" },
-  { key: "F4", label: "Compresor" },
+  { key: "F0", label: msg("Luces") },
+  { key: "F1", label: msg("Sonido motor") },
+  { key: "F2", label: msg("Bocina larga") },
+  { key: "F3", label: msg("Bocina corta") },
+  { key: "F4", label: msg("Compresor") },
 ];
 
 export const FREE_PLAN_LIMIT = 100;

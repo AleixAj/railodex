@@ -10,18 +10,21 @@ import { money } from "@/lib/format";
 import type { Item } from "@/lib/types";
 import { Card, btn } from "@/components/ui";
 import { CompositionHeader, Train, type Member } from "./train";
+import { getT } from "@/lib/i18n/server";
 
 export async function generateMetadata({ params }: PageProps<"/composiciones/[id]">): Promise<Metadata> {
   const { id } = await params;
   const { supabase } = await requireUser();
   const { data } = await supabase.from("compositions").select("name").eq("id", id).maybeSingle();
-  return { title: data?.name ?? "Composición" };
+  return { title: data?.name ?? (await getT())("Composición") };
 }
 
 export default async function ComposicionPage({ params }: PageProps<"/composiciones/[id]">) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const { supabase } = await requireUser();
+  const t = await getT();
+  const { locale } = t;
 
   const [{ data: comp }, { data: links }, { data: all }] = await Promise.all([
     supabase.from("compositions").select("id, name").eq("id", id).maybeSingle(),
@@ -70,42 +73,45 @@ export default async function ComposicionPage({ params }: PageProps<"/composicio
   // Things worth knowing before you put this train on the layout.
   const warnings: string[] = [];
   const scales = new Set(ordered.map((i) => i.scale));
-  if (scales.size > 1) warnings.push(`Mezcla escalas: ${[...scales].join(", ")}.`);
+  if (scales.size > 1) warnings.push(t("Mezcla escalas: {list}.", { list: [...scales].join(", ") }));
   if (epochs.length > 1) {
     const idx = epochs.map((e) => EPOCHS.indexOf(e as (typeof EPOCHS)[number]));
     if (Math.max(...idx) - Math.min(...idx) > 1)
-      warnings.push(`Mezcla épocas muy separadas: ${epochs.sort().join(", ")}.`);
+      warnings.push(t("Mezcla épocas muy separadas: {list}.", { list: epochs.sort().join(", ") }));
   }
   const tractors = ordered.filter((i) => i.kind === "locomotora" || i.kind === "automotor");
-  if (tractors.some((t) => t.system === "digital") && tractors.some((t) => t.system === "analogico")) {
-    warnings.push("Hay locomotoras digitales y analógicas en el mismo tren.");
+  if (tractors.some((i) => i.system === "digital") && tractors.some((i) => i.system === "analogico")) {
+    warnings.push(t("Hay locomotoras digitales y analógicas en el mismo tren."));
   }
   const currents = new Set(
-    tractors.filter((t) => t.system === "analogico" && t.details?.current).map((t) => t.details.current),
+    tractors.filter((i) => i.system === "analogico" && i.details?.current).map((i) => i.details.current),
   );
-  if (currents.size > 1) warnings.push("Hay locomotoras de corriente continua y alterna.");
+  if (currents.size > 1) warnings.push(t("Hay locomotoras de corriente continua y alterna."));
   const couplers = new Set(ordered.map((i) => i.details?.coupler).filter(Boolean));
-  if (couplers.size > 1) warnings.push(`Enganches distintos: ${[...couplers].join(", ")}.`);
-  if (ordered.length > 0 && tractors.length === 0) warnings.push("El tren no tiene locomotora ni automotor.");
+  if (couplers.size > 1)
+    warnings.push(t("Enganches distintos: {list}.", { list: [...couplers].map((c) => t(c!)).join(", ") }));
+  if (ordered.length > 0 && tractors.length === 0) warnings.push(t("El tren no tiene locomotora ni automotor."));
 
   return (
     <div className="flex flex-col gap-5">
       <Link href="/composiciones" className={`${btn.ghost} self-start`}>
-        <ChevronLeft className="h-4 w-4" /> Composiciones
+        <ChevronLeft className="h-4 w-4" /> {t("Composiciones")}
       </Link>
       <CompositionHeader id={comp.id} name={comp.name} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Piezas" value={String(ordered.length)} />
+        <Stat label={t("Artículos")} value={String(ordered.length)} />
         <Stat
-          label="Longitud del tren"
-          value={length ? `${(length / 10).toLocaleString("es-ES", { maximumFractionDigits: 1 })} cm` : "—"}
+          label={t("Longitud del tren")}
+          value={length ? `${(length / 10).toLocaleString(t.intl, { maximumFractionDigits: 1 })} cm` : "—"}
           sub={
-            withLength.length < ordered.length ? `Faltan medidas de ${ordered.length - withLength.length}` : undefined
+            withLength.length < ordered.length
+              ? t("Faltan medidas de {n}", { n: ordered.length - withLength.length })
+              : undefined
           }
         />
-        <Stat label="Valor" value={money(value)} />
-        <Stat label="Épocas" value={epochs.length ? epochs.join(" · ") : "—"} />
+        <Stat label={t("Valor")} value={money(value, locale)} />
+        <Stat label={t("Épocas")} value={epochs.length ? epochs.join(" · ") : "—"} />
       </div>
 
       <Train id={comp.id} members={members} available={available} />
@@ -114,8 +120,8 @@ export default async function ComposicionPage({ params }: PageProps<"/composicio
         <Card className="p-4">
           {warnings.length === 0 ? (
             <p className="flex items-center gap-2 text-grn">
-              <CircleCheck className="h-5 w-5" /> Sin avisos: misma escala, épocas compatibles y nada que choque entre
-              las piezas.
+              <CircleCheck className="h-5 w-5" />{" "}
+              {t("Sin avisos: misma escala, épocas compatibles y nada que choque entre los artículos.")}
             </p>
           ) : (
             <ul className="flex flex-col gap-2">

@@ -5,6 +5,7 @@
 import { Plus, X } from "lucide-react";
 import { DEFAULT_FUNCTIONS } from "@/lib/catalog";
 import { PhotoBox, Tag, btn, field, Label } from "@/components/ui";
+import { useT } from "@/lib/i18n/client";
 
 export function Choice({
   options,
@@ -19,6 +20,7 @@ export function Choice({
   big?: boolean;
   mono?: boolean;
 }) {
+  const t = useT();
   return (
     <div className={big ? "grid grid-cols-2 gap-3 sm:grid-cols-4" : "flex flex-wrap gap-2"} role="radiogroup">
       {options.map((o) => {
@@ -34,7 +36,7 @@ export function Choice({
               on ? "border-amb bg-amb2 text-ambtx" : "border-ln2 bg-s3 text-fg2 hover:border-fg3 hover:text-fg"
             }`}
           >
-            {o.label}
+            {t(o.label)}
           </button>
         );
       })}
@@ -43,6 +45,7 @@ export function Choice({
 }
 
 export function Toggle({ label, value, onChange }: { label: string; value?: boolean; onChange: (v: boolean) => void }) {
+  const t = useT();
   return (
     <label className="flex min-h-10 cursor-pointer items-center gap-3">
       <button
@@ -56,7 +59,7 @@ export function Toggle({ label, value, onChange }: { label: string; value?: bool
           className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-[var(--ease-out)] ${value ? "translate-x-5" : "translate-x-0"}`}
         />
       </button>
-      <span className="text-[18px]">{label}</span>
+      <span className="text-[18px]">{t(label)}</span>
     </label>
   );
 }
@@ -68,19 +71,20 @@ export function FunctionsEditor({
   value: { key: string; label: string }[];
   onChange: (v: { key: string; label: string }[]) => void;
 }) {
+  const t = useT();
   const list = value;
   const update = (i: number, label: string) => onChange(list.map((f, j) => (j === i ? { ...f, label } : f)));
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <Label>Tabla de funciones</Label>
+        <Label>{t("Tabla de funciones")}</Label>
         {list.length === 0 && (
           <button
             type="button"
-            onClick={() => onChange(DEFAULT_FUNCTIONS)}
+            onClick={() => onChange(DEFAULT_FUNCTIONS.map((f) => ({ ...f, label: t(f.label) })))}
             className="text-[17px] text-ambtx hover:underline"
           >
-            Rellenar las habituales
+            {t("Rellenar las habituales")}
           </button>
         )}
       </div>
@@ -89,16 +93,16 @@ export function FunctionsEditor({
           <div key={f.key} className="flex items-center gap-2">
             <span className="w-12 font-mono font-semibold text-ambtx">{f.key}</span>
             <input
-              aria-label={`Función ${f.key}`}
+              aria-label={t("Función {key}", { key: f.key })}
               className={`${field} h-10`}
               value={f.label}
               onChange={(e) => update(i, e.target.value)}
-              placeholder="Luces, bocina, humo…"
+              placeholder={t("Luces, bocina, humo…")}
             />
             <button
               type="button"
               onClick={() => onChange(list.filter((_, j) => j !== i).map((x, j) => ({ ...x, key: `F${j}` })))}
-              aria-label={`Quitar ${f.key}`}
+              aria-label={t("Quitar {key}", { key: f.key })}
               className="rounded p-2 text-fg3 hover:text-red"
             >
               <X className="h-4 w-4" />
@@ -111,7 +115,7 @@ export function FunctionsEditor({
             onClick={() => onChange([...list, { key: `F${list.length}`, label: "" }])}
             className={`${btn.ghost} self-start`}
           >
-            <Plus className="h-4 w-4" /> Añadir función F{list.length}
+            <Plus className="h-4 w-4" /> {t("Añadir función {key}", { key: `F${list.length}` })}
           </button>
         )}
       </div>
@@ -120,17 +124,18 @@ export function FunctionsEditor({
 }
 
 export function PhotoThumb({ url, first, onRemove }: { url: string; first: boolean; onRemove: () => void }) {
+  const t = useT();
   return (
     <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-ln">
-      <PhotoBox src={url} alt="Foto de la pieza" />
+      <PhotoBox src={url} alt={t("Foto del artículo")} />
       {first && (
         <span className="absolute left-2 top-2">
-          <Tag tone="amb">Portada</Tag>
+          <Tag tone="amb">{t("Portada")}</Tag>
         </span>
       )}
       <button
         onClick={onRemove}
-        aria-label="Quitar foto"
+        aria-label={t("Quitar foto")}
         className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-bg/80 text-fg hover:text-red"
       >
         <X className="h-4 w-4" />

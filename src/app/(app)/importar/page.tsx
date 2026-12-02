@@ -4,49 +4,54 @@ import { DatabaseBackup, FileSpreadsheet, ShieldCheck } from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
 import { Card } from "@/components/ui";
 import { Importer } from "./importer";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Importar y exportar" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Importar y exportar") };
+}
 
 export default async function ImportarPage() {
   const { supabase } = await requireUser();
+  const t = await getT();
   const { data } = await supabase.from("items").select("manufacturer, catalog_ref");
   const existing = (data ?? []).map((i) => `${i.manufacturer.toLowerCase()}|${(i.catalog_ref ?? "").toLowerCase()}`);
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-[34px] font-bold tracking-tight">Importar y exportar</h1>
-        <p className="mt-1 text-fg2">Trae tu lista de Excel, o llévate tus datos cuando quieras: son tuyos.</p>
+        <h1 className="font-display text-[34px] font-bold tracking-tight">{t("Importar y exportar")}</h1>
+        <p className="mt-1 text-fg2">{t("Trae tu lista de Excel, o llévate tus datos cuando quieras: son tuyos.")}</p>
       </div>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-[20px] font-semibold">Exportar</h2>
+        <h2 className="text-[20px] font-semibold">{t("Exportar")}</h2>
         <div className="grid gap-3 md:grid-cols-3">
           <ExportCard
             href="/importar/csv"
             download
             icon={FileSpreadsheet}
-            title="Colección en CSV"
-            text="Se abre con Excel o Google Sheets."
+            title={t("Colección en CSV")}
+            text={t("Se abre con Excel o Google Sheets.")}
           />
           <ExportCard
             href="/importar/seguro"
             icon={ShieldCheck}
-            title="Informe para el seguro"
-            text="Listado con fotos, estado y valores, listo para imprimir o guardar en PDF."
+            title={t("Informe para el seguro")}
+            text={t("Listado con fotos, estado y valores, listo para imprimir o guardar en PDF.")}
           />
           <ExportCard
             href="/importar/copia"
             download
             icon={DatabaseBackup}
-            title="Copia de seguridad"
-            text="Todos tus datos en un archivo JSON (sin las fotos)."
+            title={t("Copia de seguridad")}
+            text={t("Todos tus datos en un archivo JSON (sin las fotos).")}
           />
         </div>
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-[20px] font-semibold">Importar desde Excel o CSV</h2>
+        <h2 className="text-[20px] font-semibold">{t("Importar desde Excel o CSV")}</h2>
         <Card className="p-5">
           <Importer existing={existing} />
         </Card>

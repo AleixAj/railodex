@@ -3,7 +3,7 @@
  * axles and ' marks a bogie. Co'Co' is two 3-axle powered bogies; 2'D1' is a 2-axle bogie,
  * 4 driven axles and 1 trailing axle.
  */
-export function WheelDiagram({ uic }: { uic: string }) {
+export function WheelDiagram({ uic, label = uic }: { uic: string; label?: string }) {
   const tokens = [...uic.replace(/\s*\+.*$/, "").matchAll(/(\d|[A-E])(o)?(')?/g)].map((m) => {
     const ch = m[1];
     const driven = /[A-E]/.test(ch);
@@ -30,7 +30,7 @@ export function WheelDiagram({ uic }: { uic: string }) {
   const width = Math.max(x, 120);
 
   return (
-    <svg viewBox={`0 0 ${width} 46`} className="h-12 w-full max-w-[320px]" role="img" aria-label={`Rodaje ${uic}`}>
+    <svg viewBox={`0 0 ${width} 46`} className="h-12 w-full max-w-[320px]" role="img" aria-label={label}>
       <rect x="4" y="2" width={width - 8} height="16" rx="3" fill="none" stroke="var(--ln2)" />
       {circles.map((c, i) => (
         <circle

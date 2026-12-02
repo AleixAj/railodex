@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { PHOTO_CREDITS } from "@/lib/demo/photo-credits";
 import loginColumns from "@/lib/login-photos.json";
+import { getT } from "@/lib/i18n/server";
 
 const LOGIN_CREDITS = loginColumns.flat().map((p) => ({
   src: p.src,
@@ -12,25 +13,30 @@ const LOGIN_CREDITS = loginColumns.flat().map((p) => ({
   page: p.page,
 }));
 
-export const metadata: Metadata = { title: "Créditos de las fotos" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Créditos de las fotos") };
+}
 
 // The example photos are from Wikimedia Commons; their licences ask to name the author.
-export default function CreditosPage() {
+export default async function CreditosPage() {
+  const t = await getT();
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-6 px-5 py-10">
       <Link href="/login" className="flex items-center gap-1 self-start text-[17px] text-fg2 hover:text-fg">
-        <ChevronLeft className="h-5 w-5" /> Volver
+        <ChevronLeft className="h-5 w-5" /> {t("Volver")}
       </Link>
       <div>
-        <h1 className="font-display text-[34px] font-bold tracking-tight">Créditos de las fotos</h1>
+        <h1 className="font-display text-[34px] font-bold tracking-tight">{t("Créditos de las fotos")}</h1>
         <p className="mt-2 text-[17px] text-fg2">
-          Las fotos de la pantalla de entrada y de la demo son de trenes de verdad, sacadas de Wikimedia Commons. Las de
-          la entrada son «imágenes destacadas» de Commons. Gracias a sus autores por compartirlas.
+          {t(
+            "Las fotos de la pantalla de entrada y de la demo son de trenes de verdad, sacadas de Wikimedia Commons. Las de la entrada son «imágenes destacadas» de Commons. Gracias a sus autores por compartirlas.",
+          )}
         </p>
       </div>
-      <h2 className="text-[20px] font-semibold">Pantalla de entrada</h2>
+      <h2 className="text-[20px] font-semibold">{t("Pantalla de entrada")}</h2>
       <CreditList credits={LOGIN_CREDITS} />
-      <h2 className="text-[20px] font-semibold">Colección de ejemplo</h2>
+      <h2 className="text-[20px] font-semibold">{t("Colección de ejemplo")}</h2>
       <CreditList credits={PHOTO_CREDITS} />
     </main>
   );

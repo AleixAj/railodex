@@ -5,8 +5,12 @@ import { isUuid } from "@/lib/ids";
 import { photoSrc } from "@/lib/photos";
 import type { Item, ItemPhoto } from "@/lib/types";
 import { ItemWizard } from "@/components/item-wizard/item-wizard";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Editar pieza" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Editar artículo") };
+}
 
 export default async function EditarPage({ params }: PageProps<"/coleccion/[id]/editar">) {
   const { id } = await params;

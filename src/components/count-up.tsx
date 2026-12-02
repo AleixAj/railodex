@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { money } from "@/lib/format";
+import { money, percent } from "@/lib/format";
+import { useT } from "@/lib/i18n/client";
+import { INTL_LOCALE, type Locale } from "@/lib/i18n/config";
 
 /**
  * A figure that counts up from zero the first time it shows. The final value is in the
@@ -9,8 +11,9 @@ import { money } from "@/lib/format";
  * number); the animation only rewrites the text while it runs.
  */
 export function CountUp({ value, format = "int" }: { value: number; format?: "int" | "money" | "pct" }) {
+  const { locale } = useT();
   const ref = useRef<HTMLSpanElement>(null);
-  const text = show(value, format);
+  const text = show(value, format, locale);
 
   useEffect(() => {
     const el = ref.current;
@@ -22,14 +25,14 @@ export function CountUp({ value, format = "int" }: { value: number; format?: "in
       const eased = 1 - Math.pow(1 - t, 4);
       // Money counts in whole euros until the end, so the cents don't flicker.
       const current = t < 1 ? Math.round(value * eased) : value;
-      el.textContent = show(current, format);
+      el.textContent = show(current, format, locale);
       if (t < 1) frame = requestAnimationFrame(tick);
     });
     return () => {
       cancelAnimationFrame(frame);
-      el.textContent = show(value, format);
+      el.textContent = show(value, format, locale);
     };
-  }, [value, format]);
+  }, [value, format, locale]);
 
   return (
     <span ref={ref} className="tabular">
@@ -38,8 +41,8 @@ export function CountUp({ value, format = "int" }: { value: number; format?: "in
   );
 }
 
-function show(n: number, format: "int" | "money" | "pct") {
-  if (format === "money") return money(n);
-  if (format === "pct") return `${n} %`;
-  return new Intl.NumberFormat("es-ES").format(n);
+function show(n: number, format: "int" | "money" | "pct", locale: Locale) {
+  if (format === "money") return money(n, locale);
+  if (format === "pct") return percent(n, locale);
+  return new Intl.NumberFormat(INTL_LOCALE[locale]).format(n);
 }

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
 
 type Theme = "oscuro" | "claro";
 
@@ -26,6 +27,7 @@ export function ThemeToggle({
   withLabel?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const theme = useSyncExternalStore(
     subscribe,
     () => (document.documentElement.dataset.theme === "claro" ? "claro" : "oscuro"),
@@ -62,12 +64,12 @@ export function ThemeToggle({
     <button
       type="button"
       onClick={toggle}
-      aria-label={`Cambiar a modo ${next}`}
-      title={`Modo ${next}`}
+      aria-label={next === "claro" ? t("Cambiar a modo claro") : t("Cambiar a modo oscuro")}
+      title={next === "claro" ? t("Modo claro") : t("Modo oscuro")}
       className={className}
     >
       <Icon className="h-5 w-5" />
-      {withLabel && <span>Cambiar a modo {next}</span>}
+      {withLabel && <span>{next === "claro" ? t("Cambiar a modo claro") : t("Cambiar a modo oscuro")}</span>}
     </button>
   );
 }

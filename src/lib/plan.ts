@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { FREE_PLAN_LIMIT } from "./catalog";
+import { getT } from "./i18n/server";
 
 /**
  * How many more pieces the user can add on the free plan.
@@ -11,7 +12,11 @@ export async function remainingSlots(supabase: SupabaseClient) {
   return Math.max(0, FREE_PLAN_LIMIT - (count ?? 0));
 }
 
-export const LIMIT_MESSAGE = `Has llegado al límite de ${FREE_PLAN_LIMIT} piezas del plan Gratis. Con Pro no hay límite.`;
+/** The message for an add refused by the free plan limit, in the visitor's language. */
+export async function limitMessage() {
+  const t = await getT();
+  return t("Has llegado al límite de {n} artículos del plan Gratis. Con Pro no hay límite.", { n: FREE_PLAN_LIMIT });
+}
 
 /** The database refuses inserts past the limit too (see the limites_en_la_base migration). */
 export function isLimitError(error: { hint?: string | null } | null | undefined) {

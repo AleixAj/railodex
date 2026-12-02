@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/supabase/server";
 import { TIME_ZONE, todayISO } from "@/lib/dates";
 
@@ -18,7 +19,7 @@ export async function GET() {
   const results = await Promise.all(tables.map((t) => supabase.from(t).select("*")));
 
   const failed = results.find((r) => r.error);
-  if (failed) return new Response("No se ha podido crear la copia", { status: 500 });
+  if (failed) return new Response(await tr("No se ha podido crear la copia"), { status: 500 });
 
   const backup = {
     app: "railodex",

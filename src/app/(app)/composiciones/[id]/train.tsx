@@ -6,6 +6,7 @@ import { Check, ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2, X } fro
 import { KINDS, type Kind } from "@/lib/catalog";
 import { PhotoBox, ScaleBadge, btn, field } from "@/components/ui";
 import { ListItemMotion } from "@/components/motion";
+import { msg } from "@/lib/i18n/translate";
 import {
   addToComposition,
   deleteComposition,
@@ -13,6 +14,7 @@ import {
   renameComposition,
   reorderComposition,
 } from "../actions";
+import { useT } from "@/lib/i18n/client";
 
 export type Candidate = { id: string; name: string; kind: Kind; scale: string; ref: string; cover?: string };
 
@@ -27,6 +29,7 @@ export type Member = {
 };
 
 export function CompositionHeader({ id, name }: { id: string; name: string }) {
+  const t = useT();
   const [editing, setEditing] = useState(false);
   const [pending, start] = useTransition();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -46,41 +49,41 @@ export function CompositionHeader({ id, name }: { id: string; name: string }) {
           <input
             name="name"
             defaultValue={name}
-            aria-label="Nombre"
+            aria-label={t("Nombre")}
             className={`${field} max-w-md text-[20px]`}
             autoFocus
             maxLength={120}
           />
           <button className={btn.primary} disabled={pending}>
-            Guardar
+            {t("Guardar")}
           </button>
           <button type="button" onClick={() => setEditing(false)} className={btn.ghost}>
-            Cancelar
+            {t("Cancelar")}
           </button>
         </form>
       ) : (
         <>
           <h1 className="font-display text-[34px] font-bold tracking-tight">{name}</h1>
-          <button onClick={() => setEditing(true)} className={btn.ghost} aria-label="Cambiar nombre">
+          <button onClick={() => setEditing(true)} className={btn.ghost} aria-label={t("Cambiar nombre")}>
             <Pencil className="h-4 w-4" />
           </button>
         </>
       )}
       <button onClick={() => dialog.current?.showModal()} className={`${btn.danger} ml-auto`}>
-        <Trash2 className="h-5 w-5" /> Eliminar
+        <Trash2 className="h-5 w-5" /> {t("Eliminar")}
       </button>
       <dialog
         ref={dialog}
         className="m-auto w-[min(420px,calc(100%-32px))] rounded-xl border border-ln2 bg-s1 p-6 text-fg backdrop:bg-black/60"
       >
-        <h2 className="font-display text-2xl font-bold">¿Eliminar la composición?</h2>
-        <p className="mt-2 text-fg2">Se borra solo la composición. Las piezas siguen en tu colección.</p>
+        <h2 className="font-display text-2xl font-bold">{t("¿Eliminar la composición?")}</h2>
+        <p className="mt-2 text-fg2">{t("Se borra solo la composición. Los artículos siguen en tu colección.")}</p>
         <div className="mt-6 flex justify-end gap-2">
           <button onClick={() => dialog.current?.close()} className={btn.secondary}>
-            Cancelar
+            {t("Cancelar")}
           </button>
           <button onClick={() => start(() => deleteComposition(id))} disabled={pending} className={btn.danger}>
-            Sí, eliminar
+            {t("Sí, eliminar")}
           </button>
         </div>
       </dialog>
@@ -89,6 +92,7 @@ export function CompositionHeader({ id, name }: { id: string; name: string }) {
 }
 
 export function Train({ id, members, available }: { id: string; members: Member[]; available: Candidate[] }) {
+  const t = useT();
   const [list, setList] = useOptimistic(members);
   const [pending, start] = useTransition();
 
@@ -111,9 +115,9 @@ export function Train({ id, members, available }: { id: string; members: Member[
     <div className="flex flex-col gap-4">
       <div className="overflow-x-auto rounded-xl border border-ln bg-s1 p-4">
         {list.length === 0 ? (
-          <p className="py-8 text-center text-fg3">Añade la locomotora y los coches de este tren.</p>
+          <p className="py-8 text-center text-fg3">{t("Añade la locomotora y los coches de este tren.")}</p>
         ) : (
-          <ol className="flex min-w-max items-end gap-1.5" aria-label="Orden del tren, de cabeza a cola">
+          <ol className="flex min-w-max items-end gap-1.5" aria-label={t("Orden del tren, de cabeza a cola")}>
             {list.map((m, i) => (
               <ListItemMotion key={m.id} type="reorder">
                 <li className="w-[180px] flex-none">
@@ -128,7 +132,7 @@ export function Train({ id, members, available }: { id: string; members: Member[
                       </span>
                       {m.sold && (
                         <span className="absolute right-1.5 top-1.5 rounded bg-red2 px-1.5 text-[14px] text-red">
-                          Vendida
+                          {t("Vendido")}
                         </span>
                       )}
                     </div>
@@ -141,7 +145,7 @@ export function Train({ id, members, available }: { id: string; members: Member[
                     <button
                       onClick={() => move(i, i - 1)}
                       disabled={i === 0 || pending}
-                      aria-label={`Mover ${m.name} hacia la cabeza`}
+                      aria-label={t("Mover {name} hacia la cabeza", { name: m.name })}
                       className="flex h-9 flex-1 items-center justify-center rounded-md border border-ln2 text-fg2 hover:text-fg disabled:opacity-30"
                     >
                       <ChevronLeft className="h-4 w-4" />
@@ -149,7 +153,7 @@ export function Train({ id, members, available }: { id: string; members: Member[
                     <button
                       onClick={() => move(i, i + 1)}
                       disabled={i === list.length - 1 || pending}
-                      aria-label={`Mover ${m.name} hacia la cola`}
+                      aria-label={t("Mover {name} hacia la cola", { name: m.name })}
                       className="flex h-9 flex-1 items-center justify-center rounded-md border border-ln2 text-fg2 hover:text-fg disabled:opacity-30"
                     >
                       <ChevronRight className="h-4 w-4" />
@@ -163,7 +167,7 @@ export function Train({ id, members, available }: { id: string; members: Member[
                         })
                       }
                       disabled={pending}
-                      aria-label={`Quitar ${m.name} del tren`}
+                      aria-label={t("Quitar {name} del tren", { name: m.name })}
                       className="flex h-9 w-9 items-center justify-center rounded-md border border-ln2 text-fg3 hover:text-red"
                     >
                       <X className="h-4 w-4" />
@@ -186,7 +190,7 @@ export function Train({ id, members, available }: { id: string; members: Member[
 }
 
 const KIND_FILTERS: { id: "" | Kind; label: string }[] = [
-  { id: "", label: "Todas" },
+  { id: "", label: msg("Todos") },
   ...KINDS.map((k) => ({ id: k.id, label: k.label })),
 ];
 
@@ -196,6 +200,7 @@ const KIND_FILTERS: { id: "" | Kind; label: string }[] = [
  * train can be added in one go.
  */
 function PiecePicker({ compositionId, available }: { compositionId: string; available: Candidate[] }) {
+  const t = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<"" | Kind>("");
@@ -216,7 +221,7 @@ function PiecePicker({ compositionId, available }: { compositionId: string; avai
     setError("");
     start(async () => {
       addTransitionType("reorder");
-      const res = await addToComposition(compositionId, piece.id).catch(() => ({ error: "Sin conexión." }));
+      const res = await addToComposition(compositionId, piece.id).catch(() => ({ error: t("Sin conexión.") }));
       if (res?.error) setError(res.error);
       else setAdded((list) => [...list, piece.id]);
       setBusy("");
@@ -234,7 +239,7 @@ function PiecePicker({ compositionId, available }: { compositionId: string; avai
         className={`${btn.primary} self-start`}
       >
         <Plus className="h-5 w-5" />{" "}
-        {available.length ? "Añadir artículo a la composición" : "No quedan artículos por añadir"}
+        {available.length ? t("Añadir artículo a la composición") : t("No quedan artículos por añadir")}
       </button>
       <dialog
         ref={dialog}
@@ -244,10 +249,10 @@ function PiecePicker({ compositionId, available }: { compositionId: string; avai
         <div className="flex flex-col gap-3 border-b border-ln p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 id="picker-title" className="font-display text-2xl font-bold">
-              Añadir artículo a la composición
+              {t("Añadir artículo a la composición")}
             </h2>
             <button onClick={() => dialog.current?.close()} className={`${btn.secondary} h-11 min-h-11 px-4`}>
-              Listo
+              {t("Listo")}
             </button>
           </div>
           <div className="relative">
@@ -255,13 +260,13 @@ function PiecePicker({ compositionId, available }: { compositionId: string; avai
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar por nombre o referencia"
-              aria-label="Buscar pieza"
+              placeholder={t("Buscar por nombre o referencia")}
+              aria-label={t("Buscar artículo")}
               className={`${field} pl-11`}
             />
           </div>
           {kinds.length > 2 && (
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de pieza">
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t("Tipo de artículo")}>
               {kinds.map((k) => (
                 <button
                   key={k.id}
@@ -271,7 +276,7 @@ function PiecePicker({ compositionId, available }: { compositionId: string; avai
                     kind === k.id ? "border-amb bg-amb2 text-ambtx" : "border-ln2 bg-s3 text-fg2 hover:text-fg"
                   }`}
                 >
-                  {k.label}
+                  {t(k.label)}
                 </button>
               ))}
             </div>
@@ -284,7 +289,7 @@ function PiecePicker({ compositionId, available }: { compositionId: string; avai
         </div>
 
         <ul className="flex flex-col gap-2 overflow-y-auto p-4">
-          {shown.length === 0 && <li className="px-2 py-8 text-center text-fg3">Ninguna pieza coincide.</li>}
+          {shown.length === 0 && <li className="px-2 py-8 text-center text-fg3">{t("Ningún artículo coincide.")}</li>}
           {shown.map((a) => {
             const done = added.includes(a.id);
             return (
@@ -311,13 +316,13 @@ function PiecePicker({ compositionId, available }: { compositionId: string; avai
                   >
                     {done ? (
                       <>
-                        <Check className="h-5 w-5" /> Añadida
+                        <Check className="h-5 w-5" /> {t("Añadido")}
                       </>
                     ) : busy === a.id ? (
-                      "Añadiendo…"
+                      t("Añadiendo…")
                     ) : (
                       <>
-                        <Plus className="h-5 w-5" /> Añadir
+                        <Plus className="h-5 w-5" /> {t("Añadir")}
                       </>
                     )}
                   </span>

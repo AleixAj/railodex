@@ -6,8 +6,12 @@ import { coversOf } from "@/lib/photos";
 import { Card, PhotoBox } from "@/components/ui";
 import type { Kind } from "@/lib/catalog";
 import { NewComposition } from "./new-composition";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Composiciones" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("Composiciones") };
+}
 
 type Row = {
   id: string;
@@ -17,6 +21,7 @@ type Row = {
 
 export default async function ComposicionesPage() {
   const { supabase } = await requireUser();
+  const t = await getT();
   const { data } = await supabase
     .from("compositions")
     .select("id, name, composition_items(position, items(id, name, kind, item_photos(path, position)))")
@@ -34,8 +39,10 @@ export default async function ComposicionesPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="font-display text-[34px] font-bold tracking-tight">Composiciones</h1>
-        <p className="mt-1 text-fg2">Forma trenes completos con tus locomotoras y coches, y comprueba que encajan.</p>
+        <h1 className="font-display text-[34px] font-bold tracking-tight">{t("Composiciones")}</h1>
+        <p className="mt-1 text-fg2">
+          {t("Forma trenes completos con tus locomotoras y coches, y comprueba que encajan.")}
+        </p>
       </div>
 
       <Card className="p-4">
@@ -45,7 +52,7 @@ export default async function ComposicionesPage() {
       {rows.length === 0 ? (
         <Card className="flex flex-col items-center gap-2 px-6 py-12 text-center">
           <TrainTrack className="h-10 w-10 text-ln2" strokeWidth={1.25} />
-          <p className="text-fg2">Aún no tienes composiciones. Crea una y añádele piezas de tu colección.</p>
+          <p className="text-fg2">{t("Aún no tienes composiciones. Crea una y añádele artículos de tu colección.")}</p>
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
@@ -58,7 +65,7 @@ export default async function ComposicionesPage() {
               <div className="flex items-baseline justify-between gap-3">
                 <p className="truncate text-[18px] font-semibold">{c.name}</p>
                 <span className="flex-none font-mono text-[15px] text-fg3">
-                  {c.members.length} {c.members.length === 1 ? "pieza" : "piezas"}
+                  {t(c.members.length === 1 ? "{n} artículo" : "{n} artículos", { n: c.members.length })}
                 </span>
               </div>
               <div className="mt-3 flex gap-1.5 overflow-hidden">

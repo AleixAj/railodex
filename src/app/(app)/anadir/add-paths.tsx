@@ -7,6 +7,7 @@ import type { Item } from "@/lib/types";
 import { ItemWizard } from "@/components/item-wizard/item-wizard";
 import { lookupModel, type Suggestion } from "./ai-actions";
 import { searchCatalog, type CatalogMatch } from "./catalog-actions";
+import { useT } from "@/lib/i18n/client";
 
 type WizardProps = Omit<React.ComponentProps<typeof ItemWizard>, "initial" | "mode">;
 type Filled = { fields: Partial<Item>; from: "catalogo" | "ia"; summary?: string };
@@ -26,6 +27,7 @@ export function AddPiece({
   formKey: string;
   wizard: WizardProps;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [matches, setMatches] = useState<CatalogMatch[] | null>(null);
   const [searching, setSearching] = useState(false);
@@ -60,7 +62,7 @@ export function AddPiece({
     if (res.fields) {
       setAiError("");
       fill({ fields: res.fields, from: "ia", summary: res.summary });
-    } else setAiError(res.error ?? "No se ha podido identificar.");
+    } else setAiError(res.error ?? t("No se ha podido identificar."));
   };
 
   const shown = query.trim().length >= 3 ? matches : null;
@@ -77,11 +79,12 @@ export function AddPiece({
       <section className="card-surface flex flex-col gap-3 rounded-2xl border border-ln bg-s1 p-5">
         <div>
           <h2 className="flex items-center gap-2 text-[19px] font-semibold">
-            <BookOpen className="h-5 w-5 text-ambtx" /> ¿Tienes la referencia?
+            <BookOpen className="h-5 w-5 text-ambtx" /> {t("¿Tienes la referencia?")}
           </h2>
           <p className="text-[17px] text-fg3">
-            Escribe el fabricante y el número de la caja. Si el modelo ya está en el catálogo de Railodex, se rellena
-            solo.
+            {t(
+              "Escribe el fabricante y el número de la caja. Si el modelo ya está en el catálogo de Railodex, se rellena solo.",
+            )}
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -90,8 +93,8 @@ export function AddPiece({
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="p. ej. Roco 73845"
-              aria-label="Fabricante y referencia"
+              placeholder={t("p. ej. Roco 73845")}
+              aria-label={t("Fabricante y referencia")}
               className={`${field} pl-11`}
               autoComplete="off"
             />
@@ -99,7 +102,7 @@ export function AddPiece({
         </div>
 
         {shown && shown.length > 0 && (
-          <ul className="appear flex flex-col gap-2" aria-label="Modelos encontrados">
+          <ul className="appear flex flex-col gap-2" aria-label={t("Modelos encontrados")}>
             {shown.map((m) => (
               <li key={m.id}>
                 <button
@@ -111,7 +114,7 @@ export function AddPiece({
                     <span className="block truncate font-semibold">{m.label}</span>
                     <span className="block truncate text-[16px] text-fg3">{m.sub}</span>
                   </span>
-                  <span className="flex-none text-[16px] font-medium text-ambtx">Usar este</span>
+                  <span className="flex-none text-[16px] font-medium text-ambtx">{t("Usar este")}</span>
                 </button>
               </li>
             ))}
@@ -120,7 +123,9 @@ export function AddPiece({
         {shown && shown.length === 0 && !searching && (
           <div className="appear flex flex-col gap-2 rounded-xl border border-dashed border-ln2 p-4">
             <p className="text-[17px] text-fg2">
-              Todavía no está en el catálogo. Rellénala a mano abajo: cuando la guardes, quedará para la próxima vez.
+              {t(
+                "Todavía no está en el catálogo. Rellénalo a mano abajo: cuando lo guardes, quedará para la próxima vez.",
+              )}
             </p>
             {aiReady && (
               <button
@@ -129,7 +134,7 @@ export function AddPiece({
                 onClick={() => startAi(async () => fromAi(await lookupModel(query)))}
                 className={`${btn.secondary} self-start`}
               >
-                <Sparkles className="h-5 w-5" /> Preguntar a la IA
+                <Sparkles className="h-5 w-5" /> {t("Preguntar a la IA")}
               </button>
             )}
           </div>
@@ -137,7 +142,7 @@ export function AddPiece({
 
         {aiPending && (
           <p role="status" className="flex items-center gap-2 text-[17px] text-ambtx">
-            <Loader2 className="h-5 w-5 animate-spin" /> La IA lo está mirando. Puede tardar unos segundos…
+            <Loader2 className="h-5 w-5 animate-spin" /> {t("La IA lo está mirando. Puede tardar unos segundos…")}
           </p>
         )}
         {!aiPending && aiError && (
@@ -160,14 +165,14 @@ export function AddPiece({
             <div className="flex-1">
               <p className="font-semibold">
                 {filled.from === "ia"
-                  ? "He rellenado el formulario con lo que sabe la IA. Puede equivocarse: revísalo antes de guardar."
-                  : "Formulario rellenado con el catálogo. Completa lo que es solo tuyo: precio, estado, fotos…"}
+                  ? t("He rellenado el formulario con lo que sabe la IA. Puede equivocarse: revísalo antes de guardar.")
+                  : t("Formulario rellenado con el catálogo. Completa lo que es solo tuyo: precio, estado, fotos…")}
               </p>
               {filled.summary && <p className="mt-1 text-fg2">{filled.summary}</p>}
             </div>
             <button
               onClick={() => fill(null)}
-              aria-label="Deshacer y vaciar el formulario"
+              aria-label={t("Deshacer y vaciar el formulario")}
               className="rounded-lg p-1.5 text-fg3 hover:bg-s2 hover:text-fg"
             >
               <X className="h-5 w-5" />

@@ -18,24 +18,24 @@
   <a href="https://railodex.aleixaj.com/login">Ver la demo sin cuenta</a>
 </p>
 
-App web para catalogar colecciones de **modelismo ferroviario**: locomotoras, automotores, coches de viajeros, vagones y accesorios, con todo el detalle que le importa a un coleccionista (referencia, escala, época, rodaje, decoder y funciones, compra, estado, mantenimiento y dónde está guardada cada pieza).
+App web para catalogar colecciones de **modelismo ferroviario**: locomotoras, automotores, coches de viajeros, vagones y accesorios, con todo el detalle que le importa a un coleccionista (referencia, escala, época, rodaje, decoder y funciones, compra, estado, mantenimiento y dónde está guardado cada artículo).
 
 Está pensada sobre todo para **personas mayores**, que son buena parte de los aficionados: letra grande que se puede agrandar más, alto contraste, botones grandes, textos sin jerga y ayudas «¿Qué es esto?» en los campos difíciles. Es una app real y publicada, con base de datos, login, fotos, demo pública y decisiones técnicas documentadas.
 
 ## Alcance del proyecto
 
 - **Colección** en cuadrícula, lista o tabla, con búsqueda, filtros (escala, tipo, compañía, época, sistema, fabricante, situación) y orden.
-- **Ficha de cada pieza:** galería de fotos, datos del modelo y del tren real, sistema analógico o digital con dirección DCC, decoder y tabla de funciones, compra y valor, historial de mantenimiento, préstamos, documentos (PDF o fotos) y una **ficha imprimible** de una hoja.
-- **Añadir pieza** con un asistente por pasos y vista previa en directo. Al escribir fabricante y referencia busca en el **catálogo común** de Railodex y rellena el formulario al momento. Si el modelo no está, se le puede preguntar a la IA (Gemini, opcional).
-- **Composiciones:** montar trenes con piezas de la colección, ordenarlas y ver avisos si se mezclan épocas o escalas.
+- **Ficha de cada artículo:** galería de fotos, datos del modelo y del tren real, sistema analógico o digital con dirección DCC, decoder y tabla de funciones, compra y valor, historial de mantenimiento, préstamos, documentos (PDF o fotos) y una **ficha imprimible** de una hoja.
+- **Añadir artículo** con un asistente por pasos y vista previa en directo. Al escribir fabricante y referencia busca en el **catálogo común** de Railodex y rellena el formulario al momento. Si el modelo no está, se le puede preguntar a la IA (Gemini, opcional).
+- **Composiciones:** montar trenes con artículos de la colección, ordenarlos y ver avisos si se mezclan épocas o escalas.
 - **Deseos y preventas:** lista de deseos con prioridad y precio objetivo, y preventas con señal y fecha prevista. «Ya la tengo» la pasa a la colección.
 - **Mantenimiento:** todo el historial junto, el gasto y las locomotoras que llevan más de un año sin revisar.
-- **Ubicaciones:** árbol de vitrinas y estanterías con **etiquetas QR** imprimibles que llevan a la pieza.
+- **Ubicaciones:** árbol de vitrinas y estanterías con **etiquetas QR** imprimibles que llevan al artículo.
 - **Digital:** direcciones DCC (las repetidas en rojo), decoders y locomotoras preparadas para digitalizar.
 - **Estadísticas:** valor frente a lo invertido, gasto por año, por fabricante y por compañía.
 - **Importar y exportar:** CSV con vista previa, exportación a CSV, copia de seguridad en JSON e informe para el seguro.
-- **Préstamos:** a quién se ha dejado una pieza y cuándo tiene que volver, con aviso si se pasa la fecha.
-- **Enseñar la colección:** un enlace de solo lectura para el club o la familia, sin login, que no muestra dónde se guardan las piezas, las notas ni lo que se pagó.
+- **Préstamos:** a quién se ha dejado un artículo y cuándo tiene que volver, con aviso si se pasa la fecha.
+- **Enseñar la colección:** un enlace de solo lectura para el club o la familia, sin login, que no muestra dónde se guardan los artículos, las notas ni lo que se pagó.
 - **Avisos en Inicio** (préstamos vencidos, preventas que llegan, locomotoras sin revisar) y, opcionalmente, por email.
 - **Instalable en el móvil** como una app más (PWA), sin pasar por la tienda.
 - **Demo pública sin cuenta** con una colección de ejemplo ([ver sección](#demo-sin-cuenta)).
@@ -43,7 +43,7 @@ Está pensada sobre todo para **personas mayores**, que son buena parte de los a
 
 ## Demo sin cuenta
 
-En la pantalla de entrada, **«Ver la demo sin cuenta»** abre la app ya llena: 21 piezas con fotos reales, historial de mantenimiento, un préstamo vencido, deseos, preventas y tres composiciones.
+En la pantalla de entrada, **«Ver la demo sin cuenta»** abre la app ya llena: 21 artículos con fotos reales, historial de mantenimiento, un préstamo vencido, deseos, preventas y tres composiciones.
 
 - **Cada visitante tiene su propia demo.** Es una cuenta anónima de Supabase, así que puede añadir, editar y borrar sin estropearle nada a nadie.
 - **Se borra sola.** Al pulsar «Salir» la cuenta se elimina en el momento, y las que se quedan abiertas las borra cada hora un trabajo de `pg_cron` cuando tienen más de un día.
@@ -54,16 +54,16 @@ En la pantalla de entrada, **«Ver la demo sin cuenta»** abre la app ya llena: 
 
 Railodex no depende de ninguna API externa de modelos: construye su propio catálogo con lo que guardan sus usuarios.
 
-- Cada pieza nueva enseña al catálogo **solo los datos del modelo** (fabricante, referencia, escala, época, compañía, matrícula, rodaje, decoder…). Nunca el nombre que le pone cada uno, el precio, las notas, dónde la guarda ni quién es.
+- Cada artículo nuevo enseña al catálogo **solo los datos del modelo** (fabricante, referencia, escala, época, compañía, matrícula, rodaje, decoder…). Nunca el nombre que le pone cada uno, el precio, las notas, dónde lo guarda ni quién es.
 - Se busca por fabricante y referencia normalizados («Roco 73845», «roco-73845»…), al instante y gratis.
 - La primera respuesta para cada campo se queda; las siguientes solo rellenan los huecos.
-- Lo hace un _trigger_ de Postgres que nunca bloquea el guardado: si el catálogo falla, la pieza se guarda igual.
+- Lo hace un _trigger_ de Postgres que nunca bloquea el guardado: si el catálogo falla, el artículo se guarda igual.
 
 ## Seguridad y privacidad
 
-- **Cada usuario solo ve y toca sus propias filas** gracias a Row Level Security en todas las tablas. Fotos, préstamos, documentos y composiciones comprueban además que la pieza a la que apuntan es suya.
-- **Límites en la propia base de datos:** 100 piezas en el plan gratis, 8 fotos por pieza, 10 documentos y tamaño máximo de los textos. Así nadie se los salta llamando a la API directamente con la clave pública.
-- **Fotos privadas** en un bucket por usuario, servidas por la app tras comprobar la sesión. El enlace compartido solo abre las fotos exactas que enseña, y nunca las de piezas vendidas.
+- **Cada usuario solo ve y toca sus propias filas** gracias a Row Level Security en todas las tablas. Fotos, préstamos, documentos y composiciones comprueban además que el artículo al que apuntan es suyo.
+- **Límites en la propia base de datos:** 100 artículos en el plan gratis, 8 fotos por artículo, 10 documentos y tamaño máximo de los textos. Así nadie se los salta llamando a la API directamente con la clave pública.
+- **Fotos privadas** en un bucket por usuario, servidas por la app tras comprobar la sesión. El enlace compartido solo abre las fotos exactas que enseña, y nunca las de artículos vendidos.
 - **Borrar la cuenta** elimina las filas, las fotos y los documentos de verdad, no solo los esconde.
 - **Cabeceras de seguridad** (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`) y sesión validada en el servidor en cada petición.
 
@@ -77,7 +77,7 @@ Railodex no depende de ninguna API externa de modelos: construye su propio catá
 ## Rendimiento
 
 - Las fotos se guardan dos veces (hasta 1600 px para la ficha y una miniatura de 800 px para las listas), en WebP, y se sirven con una URL fija para que el navegador las guarde para siempre.
-- Una página es una sola ronda de consultas: las fotos vienen dentro de la misma consulta que las piezas.
+- Una página es una sola ronda de consultas: las fotos vienen dentro de la misma consulta que los artículos.
 - La comprobación de sesión se comparte entre el layout y la página (`cache()` en `requireUser`).
 - El Worker comprimido ocupa unos 2,8 MB de los 3 MB del plan gratuito de Cloudflare.
 
@@ -111,7 +111,7 @@ Supabase
    ├─ Postgres + RLS         cada fila con user_id; políticas por tabla
    ├─ triggers               límites del plan, catálogo común
    ├─ pg_cron                borra las demos de más de un día
-   └─ Storage privado        item-photos, item-docs (<usuario>/<pieza>/<archivo>)
+   └─ Storage privado        item-photos, item-docs (<usuario>/<artículo>/<archivo>)
 ```
 
 Las consultas se hacen siempre con la sesión del propio usuario, nunca con una clave de administrador, así que una fuga en la app no puede saltarse RLS. Las únicas funciones `security definer` (ver la colección compartida, el catálogo común y borrar la propia cuenta) están acotadas y documentadas en sus migraciones.
@@ -128,7 +128,7 @@ src/
 │   ├── foto/, documento/   sirven fotos y documentos privados comprobando la sesión
 │   └── creditos/           autores y licencias de las fotos
 ├── components/
-│   ├── item-wizard/        asistente para añadir y editar piezas
+│   ├── item-wizard/        asistente para añadir y editar artículos
 │   ├── shell/              barra lateral y barra superior
 │   └── ui.tsx              piezas compartidas (botones, tarjetas, insignias)
 └── lib/
@@ -145,7 +145,7 @@ design/                     maquetas de diseño y el logo original
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com).
 2. En el **SQL Editor**, ejecuta en orden los archivos de `supabase/migrations/`:
-   - `20261125025818_init_coleccion.sql`: piezas, fotos e historial.
+   - `20261125025818_init_coleccion.sql`: artículos, fotos e historial.
    - `20261125110913_composiciones_y_deseos.sql`: composiciones y lista de deseos.
    - `20261126120000_limites_en_la_base.sql`: límites del plan, de fotos y de textos.
    - `20261130120000_prestamos_documentos_compartir.sql`: préstamos, documentos, enlace para compartir, avisos y borrar la cuenta.
@@ -193,7 +193,7 @@ Extras opcionales, cada uno se activa con sus variables (ver `.env.example`):
 
 ## Límites conocidos
 
-- Supabase devuelve como mucho 1.000 filas por consulta. Sobra con el plan gratuito de 100 piezas; la colección necesitará paginar antes de que el plan Pro sea ilimitado.
+- Supabase devuelve como mucho 1.000 filas por consulta. Sobra con el plan gratuito de 100 artículos; la colección necesitará paginar antes de que el plan Pro sea ilimitado.
 - El catálogo común no tiene moderación: si la primera entrada de un modelo está mal, se queda hasta que alguien la corrija en la base de datos.
 - El límite de 10 preguntas a la IA cada 10 minutos se guarda en la memoria del servidor, así que se reinicia con cada despliegue.
 - Los avisos por email necesitan un _Cron Trigger_ de Cloudflare que todavía no está configurado.
@@ -201,11 +201,11 @@ Extras opcionales, cada uno se activa con sus variables (ver `.env.example`):
 
 ## Hoja de ruta
 
-- [x] Colección, ficha completa, fotos y asistente para añadir piezas.
+- [x] Colección, ficha completa, fotos y asistente para añadir artículos.
 - [x] Composiciones, deseos y preventas, mantenimiento, ubicaciones con QR y digital.
 - [x] Estadísticas, importar y exportar, copia de seguridad e informe para el seguro.
 - [x] Préstamos, documentos, enlace para compartir, avisos e instalación como app.
-- [x] Catálogo común que aprende de las piezas guardadas, con la IA como respaldo.
+- [x] Catálogo común que aprende de los artículos guardados, con la IA como respaldo.
 - [x] Revisión de seguridad: límites en la base de datos, fotos compartidas acotadas y borrado real de la cuenta.
 - [x] Publicación en Cloudflare Workers con dominio propio.
 - [x] Demo pública sin cuenta, aislada y con limpieza automática.

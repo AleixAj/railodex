@@ -10,6 +10,7 @@ import type { ItemDocument, ItemLoan } from "@/lib/types";
 import { Card, SectionTitle, btn, field, Label } from "@/components/ui";
 import { DEMO_UPLOAD_NOTE, useIsDemo } from "@/components/demo-context";
 import { deleteDocument, deleteLoan, lendItem, returnItem, saveDocument, type LoanState } from "./extra-actions";
+import { useT } from "@/lib/i18n/client";
 
 // ─── Loans ───────────────────────────────────────────────────
 
@@ -18,6 +19,8 @@ function daysBetween(from: string, to: string) {
 }
 
 export function LoanCard({ itemId, loans }: { itemId: string; loans: ItemLoan[] }) {
+  const t = useT();
+  const { locale } = t;
   const open = loans.find((l) => !l.returned_on);
   const past = loans.filter((l) => l.returned_on);
   const [showForm, setShowForm] = useState(false);
@@ -39,12 +42,12 @@ export function LoanCard({ itemId, loans }: { itemId: string; loans: ItemLoan[] 
           !open &&
           !showForm && (
             <button onClick={() => setShowForm(true)} className={`${btn.secondary} h-10`}>
-              <Handshake className="h-5 w-5" /> Prestar
+              <Handshake className="h-5 w-5" /> {t("Prestar")}
             </button>
           )
         }
       >
-        Préstamo
+        {t("Préstamo")}
       </SectionTitle>
 
       {open ? (
@@ -52,17 +55,23 @@ export function LoanCard({ itemId, loans }: { itemId: string; loans: ItemLoan[] 
           className={`mt-3 rounded-xl border p-4 ${late > 0 ? "border-red/50 bg-red2" : "border-amb/40 bg-amb2"}`}
           role={late > 0 ? "alert" : undefined}
         >
-          <p className="text-[19px] font-semibold">La tiene {open.borrower}</p>
+          <p className="text-[19px] font-semibold">{t("Lo tiene {who}", { who: open.borrower })}</p>
           <p className="mt-1 text-fg2">
-            Desde el {shortDate(open.lent_on)}
-            {open.due_on && <> · la devuelve el {shortDate(open.due_on)}</>}
+            {t("Desde el {date}", { date: shortDate(open.lent_on, locale) })}
+            {open.due_on && <> · {t("lo devuelve el {date}", { date: shortDate(open.due_on, locale) })}</>}
           </p>
           {late > 0 && (
             <p className="mt-1 font-semibold text-red">
-              Se ha pasado la fecha: {late === 1 ? "1 día" : `${late} días`} de retraso.
+              {late === 1
+                ? t("Se ha pasado la fecha: 1 día de retraso.")
+                : t("Se ha pasado la fecha: {n} días de retraso.", { n: late })}
             </p>
           )}
-          {open.contact && <p className="mt-1 text-fg2">Contacto: {open.contact}</p>}
+          {open.contact && (
+            <p className="mt-1 text-fg2">
+              {t("Contacto:")} {open.contact}
+            </p>
+          )}
           {open.notes && <p className="mt-1 text-fg2">{open.notes}</p>}
           {error && <p className="mt-2 text-red">{error}</p>}
           <button
@@ -75,24 +84,24 @@ export function LoanCard({ itemId, loans }: { itemId: string; loans: ItemLoan[] 
             }
             className={`${btn.primary} mt-3`}
           >
-            <Undo2 className="h-5 w-5" /> {pending ? "Guardando…" : "Ya me la ha devuelto"}
+            <Undo2 className="h-5 w-5" /> {pending ? t("Guardando…") : t("Ya me lo ha devuelto")}
           </button>
         </div>
       ) : showForm ? (
         <form action={action} className="appear mt-3 flex flex-col gap-3 rounded-xl border border-ln bg-s3 p-4">
           <div className="flex items-center justify-between">
-            <span className="font-semibold">Prestar esta pieza</span>
+            <span className="font-semibold">{t("Prestar este artículo")}</span>
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              aria-label="Cerrar"
+              aria-label={t("Cerrar")}
               className="rounded p-1 text-fg3 hover:text-fg"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
           <div>
-            <Label htmlFor="loan-who">¿A quién?</Label>
+            <Label htmlFor="loan-who">{t("¿A quién?")}</Label>
             <input
               id="loan-who"
               name="borrower"
@@ -100,12 +109,12 @@ export function LoanCard({ itemId, loans }: { itemId: string; loans: ItemLoan[] 
               maxLength={120}
               defaultValue={state.values?.borrower}
               className={field}
-              placeholder="p. ej. Juan, del club"
+              placeholder={t("p. ej. Juan, del club")}
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label htmlFor="loan-from">Fecha del préstamo</Label>
+              <Label htmlFor="loan-from">{t("Fecha del préstamo")}</Label>
               <input
                 id="loan-from"
                 name="lent_on"
@@ -115,15 +124,15 @@ export function LoanCard({ itemId, loans }: { itemId: string; loans: ItemLoan[] 
               />
             </div>
             <div>
-              <Label htmlFor="loan-due" hint="opcional">
-                Te la devuelve el
+              <Label htmlFor="loan-due" hint={t("opcional")}>
+                {t("Te lo devuelve el")}
               </Label>
               <input id="loan-due" name="due_on" type="date" defaultValue={state.values?.due_on} className={field} />
             </div>
           </div>
           <div>
-            <Label htmlFor="loan-contact" hint="opcional">
-              Teléfono o email
+            <Label htmlFor="loan-contact" hint={t("opcional")}>
+              {t("Teléfono o email")}
             </Label>
             <input
               id="loan-contact"
@@ -134,8 +143,8 @@ export function LoanCard({ itemId, loans }: { itemId: string; loans: ItemLoan[] 
             />
           </div>
           <div>
-            <Label htmlFor="loan-notes" hint="opcional">
-              Notas
+            <Label htmlFor="loan-notes" hint={t("opcional")}>
+              {t("Notas")}
             </Label>
             <input
               id="loan-notes"
@@ -143,35 +152,37 @@ export function LoanCard({ itemId, loans }: { itemId: string; loans: ItemLoan[] 
               maxLength={1000}
               defaultValue={state.values?.notes}
               className={field}
-              placeholder="p. ej. Para la exposición de Navidad"
+              placeholder={t("p. ej. Para la exposición de Navidad")}
             />
           </div>
           {state.error && <p className="text-red">{state.error}</p>}
           <button className={btn.primary} disabled={saving}>
-            {saving ? "Guardando…" : "Guardar préstamo"}
+            {saving ? t("Guardando…") : t("Guardar préstamo")}
           </button>
         </form>
       ) : (
         <p className="mt-3 text-[17px] text-fg3">
-          Si la dejas a alguien, apúntalo aquí. Te avisaremos si se pasa la fecha de devolución.
+          {t("Si lo prestas a alguien, apúntalo aquí. Te avisaremos si se pasa la fecha de devolución.")}
         </p>
       )}
 
       {past.length > 0 && (
         <details className="mt-4">
-          <summary className="cursor-pointer text-[17px] text-fg2">Préstamos anteriores ({past.length})</summary>
+          <summary className="cursor-pointer text-[17px] text-fg2">
+            {t("Préstamos anteriores ({n})", { n: past.length })}
+          </summary>
           <ul className="mt-2 flex flex-col divide-y divide-ln">
             {past.map((l) => (
               <li key={l.id} className="flex items-center gap-3 py-2 text-[17px]">
                 <span className="flex-1">
                   {l.borrower}
                   <span className="block text-[16px] text-fg3">
-                    {shortDate(l.lent_on)} → {shortDate(l.returned_on)}
+                    {shortDate(l.lent_on, locale)} → {shortDate(l.returned_on, locale)}
                   </span>
                 </span>
                 <button
                   onClick={() => start(() => deleteLoan(itemId, l.id))}
-                  aria-label={`Borrar el préstamo a ${l.borrower}`}
+                  aria-label={t("Borrar el préstamo a {who}", { who: l.borrower })}
                   className="flex h-10 w-10 items-center justify-center rounded-lg text-fg3 hover:bg-s2 hover:text-red"
                 >
                   <Trash2 className="h-5 w-5" />
@@ -196,6 +207,7 @@ export function DocumentsCard({
   userId: string;
   documents: ItemDocument[];
 }) {
+  const t = useT();
   const isDemo = useIsDemo();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState("");
@@ -209,18 +221,18 @@ export function DocumentsCard({
     for (const file of Array.from(files)) {
       const type = DOC_TYPES.find((t) => t.mime === file.type);
       if (!type) {
-        setError(`«${file.name}» no es un PDF ni una foto.`);
+        setError(t("«{file}» no es un PDF ni una foto.", { file: file.name }));
         continue;
       }
       if (file.size > MAX_DOC_BYTES) {
-        setError(`«${file.name}» pesa más de 10 MB.`);
+        setError(t("«{file}» pesa más de 10 MB.", { file: file.name }));
         continue;
       }
-      setBusy(`Subiendo «${file.name}»…`);
+      setBusy(t("Subiendo «{file}»…", { file: file.name }));
       const path = `${userId}/${itemId}/${crypto.randomUUID()}.${type.ext}`;
       const { error: upErr } = await supabase.storage.from(DOC_BUCKET).upload(path, file, { contentType: file.type });
       if (upErr) {
-        setError(`No se ha podido subir «${file.name}».`);
+        setError(t("No se ha podido subir «{file}».", { file: file.name }));
         continue;
       }
       const name = file.name.replace(/\.[^.]+$/, "");
@@ -237,12 +249,12 @@ export function DocumentsCard({
         aside={
           isDemo ? undefined : (
             <button onClick={() => input.current?.click()} disabled={Boolean(busy)} className={`${btn.secondary} h-10`}>
-              <Paperclip className="h-5 w-5" /> Añadir
+              <Paperclip className="h-5 w-5" /> {t("Añadir")}
             </button>
           )
         }
       >
-        Documentos
+        {t("Documentos")}
       </SectionTitle>
       <input
         ref={input}
@@ -251,7 +263,7 @@ export function DocumentsCard({
         accept={DOC_TYPES.map((t) => t.mime).join(",")}
         onChange={(e) => upload(e.target.files)}
         className="sr-only"
-        aria-label="Elegir documentos"
+        aria-label={t("Elegir documentos")}
         tabIndex={-1}
       />
       {busy && (
@@ -266,8 +278,10 @@ export function DocumentsCard({
       )}
       {documents.length === 0 ? (
         <p className="mt-3 text-[17px] text-fg3">
-          {isDemo && <>{DEMO_UPLOAD_NOTE} </>}Guarda aquí las instrucciones en PDF, la factura o el certificado. Hasta
-          10 por pieza, 10 MB cada uno.
+          {isDemo && <>{t(DEMO_UPLOAD_NOTE)} </>}
+          {t(
+            "Guarda aquí las instrucciones en PDF, la factura o el certificado. Hasta 10 por artículo, 10 MB cada uno.",
+          )}
         </p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2">
@@ -285,15 +299,15 @@ export function DocumentsCard({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{d.name}</span>
                     <span className="block text-[15px] text-fg3">
-                      {d.mime === "application/pdf" ? "PDF" : "Imagen"} · {fileSize(d.size_bytes)}
+                      {d.mime === "application/pdf" ? "PDF" : t("Imagen")} · {fileSize(d.size_bytes)}
                     </span>
                   </span>
                 </a>
                 <button
                   onClick={() => {
-                    if (confirm(`¿Borrar «${d.name}»?`)) start(() => deleteDocument(itemId, d.id));
+                    if (confirm(t("¿Borrar «{name}»?", { name: d.name }))) start(() => deleteDocument(itemId, d.id));
                   }}
-                  aria-label={`Borrar ${d.name}`}
+                  aria-label={t("Borrar {name}", { name: d.name })}
                   className="flex h-11 w-11 items-center justify-center rounded-lg text-fg3 hover:bg-s2 hover:text-red"
                 >
                   <Trash2 className="h-5 w-5" />

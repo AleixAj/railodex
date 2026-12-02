@@ -4,11 +4,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { LayoutGrid, List, Search, SlidersHorizontal, Table2, X } from "lucide-react";
 import { EPOCHS, KINDS, SCALES, STATUSES } from "@/lib/catalog";
+import { useT } from "@/lib/i18n/client";
 
 const SELECT =
   "h-12 cursor-pointer rounded-xl border border-ln2 bg-s1 px-3 pr-8 text-[17px] text-fg transition-[border-color,box-shadow] duration-200 hover:border-fg3 focus:border-amb focus:shadow-[0_0_0_4px_var(--amb2)] focus:outline-none data-[on=true]:border-amb data-[on=true]:bg-amb2";
 
 export function FilterBar({ manufacturers, railways }: { manufacturers: string[]; railways: string[] }) {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -79,8 +81,8 @@ export function FilterBar({ manufacturers, railways }: { manufacturers: string[]
             type="search"
             value={text}
             onChange={(e) => search(e.target.value)}
-            placeholder="Buscar en la colección"
-            aria-label="Buscar en la colección"
+            placeholder={t("Buscar en la colección")}
+            aria-label={t("Buscar en la colección")}
             className="h-12 w-full rounded-xl border border-ln2 bg-s1 pl-11 pr-3 text-[17px] transition-[border-color,box-shadow] duration-200 placeholder:text-fg3 hover:border-fg3 focus:border-amb focus:shadow-[0_0_0_4px_var(--amb2)] focus:outline-none"
           />
         </form>
@@ -94,7 +96,8 @@ export function FilterBar({ manufacturers, railways }: { manufacturers: string[]
           }`}
         >
           <SlidersHorizontal className="h-5 w-5" />
-          Filtros{picked ? ` (${picked})` : ""}
+          {t("Filtros")}
+          {picked ? ` (${picked})` : ""}
         </button>
         <div
           id="filtros"
@@ -102,37 +105,37 @@ export function FilterBar({ manufacturers, railways }: { manufacturers: string[]
         >
           {select(
             "escala",
-            "Escala",
+            t("Escala"),
             SCALES.map((s) => ({ value: s.id, label: `${s.label} · ${s.ratio}` })),
           )}
           {select(
             "tipo",
-            "Tipo",
-            KINDS.map((k) => ({ value: k.id, label: k.label })),
+            t("Tipo"),
+            KINDS.map((k) => ({ value: k.id, label: t(k.label) })),
           )}
           {select(
             "compania",
-            "Compañía",
-            railways.map((r) => ({ value: r, label: r })),
+            t("Compañía"),
+            railways.map((r) => ({ value: r, label: t(r) })),
           )}
           {select(
             "epoca",
-            "Época",
-            EPOCHS.map((e) => ({ value: e, label: `Época ${e}` })),
+            t("Época"),
+            EPOCHS.map((e) => ({ value: e, label: t("Época {e}", { e }) })),
           )}
-          {select("sistema", "Sistema", [
-            { value: "digital", label: "Digital" },
-            { value: "analogico", label: "Analógico" },
+          {select("sistema", t("Sistema"), [
+            { value: "digital", label: t("Digital") },
+            { value: "analogico", label: t("Analógico") },
           ])}
           {select(
             "fabricante",
-            "Fabricante",
+            t("Fabricante"),
             manufacturers.map((m) => ({ value: m, label: m })),
           )}
           {select(
             "situacion",
-            "Situación",
-            STATUSES.map((s) => ({ value: s.id, label: s.label })),
+            t("Situación"),
+            STATUSES.map((s) => ({ value: s.id, label: t(s.label) })),
           )}
         </div>
         {active && (
@@ -153,28 +156,28 @@ export function FilterBar({ manufacturers, railways }: { manufacturers: string[]
             }}
             className="press inline-flex h-12 items-center gap-1.5 rounded-xl px-3 text-[17px] font-medium text-ambtx hover:bg-s2"
           >
-            <X className="h-5 w-5" /> Quitar filtros
+            <X className="h-5 w-5" /> {t("Quitar filtros")}
           </button>
         )}
 
         <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
           <select
-            aria-label="Ordenar"
+            aria-label={t("Ordenar")}
             value={params.get("orden") ?? "recientes"}
             onChange={(e) => set("orden", e.target.value === "recientes" ? "" : e.target.value)}
             className={`${SELECT} min-w-0 flex-1 sm:flex-none`}
           >
-            <option value="recientes">Fecha de alta</option>
-            <option value="nombre">Nombre</option>
-            <option value="valor">Valor</option>
-            <option value="referencia">Referencia</option>
-            <option value="compra">Fecha de compra</option>
+            <option value="recientes">{t("Fecha de alta")}</option>
+            <option value="nombre">{t("Nombre")}</option>
+            <option value="valor">{t("Valor")}</option>
+            <option value="referencia">{t("Referencia")}</option>
+            <option value="compra">{t("Fecha de compra")}</option>
           </select>
-          <div className="flex rounded-xl border border-ln2 bg-s1 p-1" role="group" aria-label="Vista">
+          <div className="flex rounded-xl border border-ln2 bg-s1 p-1" role="group" aria-label={t("Vista")}>
             {[
-              { id: "cuadricula", icon: LayoutGrid, label: "Cuadrícula" },
-              { id: "lista", icon: List, label: "Lista" },
-              { id: "tabla", icon: Table2, label: "Tabla" },
+              { id: "cuadricula", icon: LayoutGrid, label: t("Cuadrícula") },
+              { id: "lista", icon: List, label: t("Lista") },
+              { id: "tabla", icon: Table2, label: t("Tabla") },
             ].map((v) => (
               <button
                 key={v.id}

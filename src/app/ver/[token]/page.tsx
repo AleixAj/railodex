@@ -7,6 +7,8 @@ import { KINDS, TRACTIONS, labelOf, type Kind } from "@/lib/catalog";
 import { money } from "@/lib/format";
 import { thumbPath } from "@/lib/photos";
 import { PhotoBox, ScaleBadge, Tag } from "@/components/ui";
+import { LanguagePicker } from "@/components/language-picker";
+import { getT } from "@/lib/i18n/server";
 
 type SharedItem = {
   id: string;
@@ -35,8 +37,9 @@ const loadShared = cache(async (token: string) => {
 
 export async function generateMetadata({ params }: PageProps<"/ver/[token]">): Promise<Metadata> {
   const shared = await loadShared((await params).token);
+  const t = await getT();
   return {
-    title: shared?.owner ? `Colección de ${shared.owner}` : "Colección de trenes",
+    title: shared?.owner ? t("Colección de {owner}", { owner: shared.owner }) : t("Colección de trenes"),
     // Private links shouldn't end up in search engines.
     robots: { index: false, follow: false },
   };
@@ -46,6 +49,8 @@ export default async function SharedCollectionPage({ params }: PageProps<"/ver/[
   const shared = await loadShared((await params).token);
   if (!shared) notFound();
   const { items, owner, show_values } = shared;
+  const t = await getT();
+  const { locale } = t;
   const total = items.reduce((s, i) => s + Number(i.value ?? 0), 0);
 
   return (
@@ -57,26 +62,29 @@ export default async function SharedCollectionPage({ params }: PageProps<"/ver/[
             <img src="/logo.png" alt="" width={24} height={24} className="h-6 w-6" /> Railodex
           </p>
           <h1 className="mt-1 font-display text-[34px] font-bold tracking-tight">
-            {owner ? `La colección de ${owner}` : "Colección de trenes"}
+            {owner ? t("La colección de {owner}", { owner }) : t("Colección de trenes")}
           </h1>
           <p className="font-mono text-[16px] text-fg3">
-            {items.length} {items.length === 1 ? "pieza" : "piezas"}
-            {show_values && total > 0 ? ` · ${money(total)}` : ""}
+            {t(items.length === 1 ? "{n} artículo" : "{n} artículos", { n: items.length })}
+            {show_values && total > 0 ? ` · ${money(total, locale)}` : ""}
           </p>
         </div>
-        <Link href="/login" className="text-[17px] text-ambtx underline-offset-4 hover:underline">
-          Cataloga tu colección gratis
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <LanguagePicker />
+          <Link href="/login" className="text-[17px] text-ambtx underline-offset-4 hover:underline">
+            {t("Cataloga tu colección gratis")}
+          </Link>
+        </div>
       </header>
 
       {items.length === 0 ? (
         <p className="rounded-2xl border border-ln bg-s1 px-6 py-12 text-center text-fg2">
-          Todavía no hay piezas en esta colección.
+          {t("Todavía no hay artículos en esta colección.")}
         </p>
       ) : (
         <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((i) => {
-            const kind = [labelOf(KINDS, i.kind), i.traction ? labelOf(TRACTIONS, i.traction).toLowerCase() : ""]
+            const kind = [t(labelOf(KINDS, i.kind)), i.traction ? t(labelOf(TRACTIONS, i.traction)).toLowerCase() : ""]
               .filter(Boolean)
               .join(" ");
             return (
@@ -91,9 +99,15 @@ export default async function SharedCollectionPage({ params }: PageProps<"/ver/[
                 <div className="p-4">
                   <div className="flex items-center gap-1.5">
                     <ScaleBadge scale={i.scale} />
-                    {i.epoch && <Tag>Ép. {i.epoch}</Tag>}
-                    {i.system === "digital" && <Tag>{i.protocol ?? "Digital"}</Tag>}
-                    {show_values && i.value !== null && <span className="ml-auto font-semibold">{money(i.value)}</span>}
+                    {i.epoch && (
+                      <Tag>
+                        {t("Ép.")} {i.epoch}
+                      </Tag>
+                    )}
+                    {i.system === "digital" && <Tag>{t(i.protocol ?? "Digital")}</Tag>}
+                    {show_values && i.value !== null && (
+                      <span className="ml-auto font-semibold">{money(i.value, locale)}</span>
+                    )}
                   </div>
                   <h2 className="mt-2.5 text-[18px] font-semibold leading-snug">{i.name}</h2>
                   <p className="text-[16px] text-fg2">{[kind, i.railway].filter(Boolean).join(" · ")}</p>

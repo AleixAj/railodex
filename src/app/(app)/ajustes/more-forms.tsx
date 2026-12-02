@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState, useSyncExternalStore, useTransitio
 import { Check, Copy, Download, Link2, Link2Off, RefreshCw, Share, Smartphone, Trash2 } from "lucide-react";
 import { btn, field, Label } from "@/components/ui";
 import { createShare, deleteAccount, deleteShare, setReminders, setShareValues, type SettingsState } from "./actions";
+import { useT } from "@/lib/i18n/client";
 
 /** A big on/off switch with its label, for settings that apply straight away. */
 function Switch({
@@ -17,6 +18,7 @@ function Switch({
   label: string;
   disabled?: boolean;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -37,7 +39,7 @@ function Switch({
           }`}
         />
       </span>
-      {label}
+      {t(label)}
     </button>
   );
 }
@@ -45,13 +47,14 @@ function Switch({
 // ─── Share link ──────────────────────────────────────────────
 
 export function ShareSettings({ url, showValues }: { url: string | null; showValues: boolean }) {
+  const t = useT();
   const [pending, start] = useTransition();
   const [copied, setCopied] = useState(false);
 
   if (!url) {
     return (
       <button disabled={pending} onClick={() => start(() => createShare())} className={`${btn.primary} self-start`}>
-        <Link2 className="h-5 w-5" /> {pending ? "Creando…" : "Crear enlace"}
+        <Link2 className="h-5 w-5" /> {pending ? t("Creando…") : t("Crear enlace")}
       </button>
     );
   }
@@ -59,7 +62,7 @@ export function ShareSettings({ url, showValues }: { url: string | null; showVal
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <Label htmlFor="share-url">Tu enlace</Label>
+        <Label htmlFor="share-url">{t("Tu enlace")}</Label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
             id="share-url"
@@ -84,7 +87,7 @@ export function ShareSettings({ url, showValues }: { url: string | null; showVal
             className={`${btn.primary} flex-none`}
           >
             {copied ? <Check className="h-5 w-5" /> : <Copy className="h-5 w-5" />}
-            {copied ? "Copiado" : "Copiar"}
+            {copied ? t("Copiado") : t("Copiar")}
           </button>
         </div>
       </div>
@@ -92,23 +95,23 @@ export function ShareSettings({ url, showValues }: { url: string | null; showVal
         checked={showValues}
         disabled={pending}
         onChange={(v) => start(() => setShareValues(v))}
-        label="Enseñar lo que vale cada pieza"
+        label={t("Enseñar lo que vale cada artículo")}
       />
       <div className="flex flex-wrap gap-2">
         <a href={url} target="_blank" rel="noopener" className={btn.secondary}>
-          Ver cómo queda
+          {t("Ver cómo queda")}
         </a>
         <button
           disabled={pending}
           onClick={() => {
-            if (confirm("El enlace actual dejará de funcionar. ¿Crear uno nuevo?")) start(() => createShare());
+            if (confirm(t("El enlace actual dejará de funcionar. ¿Crear uno nuevo?"))) start(() => createShare());
           }}
           className={btn.ghost}
         >
-          <RefreshCw className="h-5 w-5" /> Cambiar el enlace
+          <RefreshCw className="h-5 w-5" /> {t("Cambiar el enlace")}
         </button>
         <button disabled={pending} onClick={() => start(() => deleteShare())} className={btn.ghost}>
-          <Link2Off className="h-5 w-5" /> Dejar de compartir
+          <Link2Off className="h-5 w-5" /> {t("Dejar de compartir")}
         </button>
       </div>
     </div>
@@ -118,13 +121,14 @@ export function ShareSettings({ url, showValues }: { url: string | null; showVal
 // ─── Email reminders ─────────────────────────────────────────
 
 export function RemindersSwitch({ on, available }: { on: boolean; available: boolean }) {
+  const t = useT();
   const [pending, start] = useTransition();
   return (
     <Switch
       checked={on}
       disabled={pending || !available}
       onChange={(v) => start(() => setReminders(v))}
-      label="Mandarme un resumen por email cuando haya algo"
+      label={t("Mandarme un resumen por email cuando haya algo")}
     />
   );
 }
@@ -142,6 +146,7 @@ function detectPlatform(): Platform {
 }
 
 export function InstallApp() {
+  const t = useT();
   const platform = useSyncExternalStore(noSubscribe, detectPlatform, () => "unknown" as Platform);
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [done, setDone] = useState(false);
@@ -164,7 +169,7 @@ export function InstallApp() {
   if (platform === "installed" || done) {
     return (
       <p className="flex items-center gap-2 text-[17px] text-grn">
-        <Check className="h-5 w-5" /> Ya la tienes instalada en este dispositivo.
+        <Check className="h-5 w-5" /> {t("Ya la tienes instalada en este dispositivo.")}
       </p>
     );
   }
@@ -179,38 +184,36 @@ export function InstallApp() {
         }}
         className={`${btn.primary} self-start`}
       >
-        <Download className="h-5 w-5" /> Instalar Railodex
+        <Download className="h-5 w-5" /> {t("Instalar Railodex")}
       </button>
     );
   }
   if (platform === "ios") {
     return (
       <ol className="flex list-decimal flex-col gap-1.5 pl-6 text-[17px] text-fg2">
+        <li>{t("Abre esta página en Safari.")}</li>
         <li>
-          Abre esta página en <strong className="text-fg">Safari</strong>.
+          {t("Pulsa el botón de compartir")}{" "}
+          <Share className="inline h-5 w-5 align-text-bottom" aria-label={t("Compartir")} />
+          {t(", abajo en el centro.")}
         </li>
-        <li>
-          Pulsa el botón de compartir <Share className="inline h-5 w-5 align-text-bottom" aria-label="Compartir" />,
-          abajo en el centro.
-        </li>
-        <li>
-          Elige <strong className="text-fg">«Añadir a pantalla de inicio»</strong> y luego «Añadir».
-        </li>
+        <li>{t("Elige «Añadir a pantalla de inicio» y luego «Añadir».")}</li>
       </ol>
     );
   }
   return (
     <div className="flex flex-col gap-1.5 text-[17px] text-fg2">
       <p className="flex items-center gap-2">
-        <Smartphone className="h-5 w-5 flex-none" /> En el móvil, abre Railodex en Chrome o Safari:
+        <Smartphone className="h-5 w-5 flex-none" /> {t("En el móvil, abre Railodex en Chrome o Safari:")}
       </p>
       <ul className="flex list-disc flex-col gap-1 pl-7">
         <li>
-          <strong className="text-fg">Android:</strong> menú ⋮ arriba a la derecha → «Añadir a pantalla de inicio» o
-          «Instalar aplicación».
+          <strong className="text-fg">{t("{os}:", { os: "Android" })}</strong>{" "}
+          {t("menú ⋮ arriba a la derecha → «Añadir a pantalla de inicio» o «Instalar aplicación».")}
         </li>
         <li>
-          <strong className="text-fg">iPhone:</strong> botón de compartir → «Añadir a pantalla de inicio».
+          <strong className="text-fg">{t("{os}:", { os: "iPhone" })}</strong>{" "}
+          {t("botón de compartir → «Añadir a pantalla de inicio».")}
         </li>
       </ul>
     </div>
@@ -220,23 +223,25 @@ export function InstallApp() {
 // ─── Delete the account ──────────────────────────────────────
 
 export function DeleteAccountForm() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<SettingsState, FormData>(deleteAccount, {});
   if (!open) {
     return (
       <button onClick={() => setOpen(true)} className={`${btn.danger} self-start`}>
-        <Trash2 className="h-5 w-5" /> Borrar mi cuenta
+        <Trash2 className="h-5 w-5" /> {t("Borrar mi cuenta")}
       </button>
     );
   }
   return (
     <form action={action} className="appear flex flex-col gap-3 rounded-xl border border-red/40 bg-red2 p-4">
       <p className="text-[17px]">
-        Se borrarán para siempre <strong>todas tus piezas, fotos, documentos, composiciones y deseos</strong>, y tu
-        cuenta. No se puede deshacer. Si quieres guardar una copia, descarga antes el CSV o la copia de seguridad.
+        {t(
+          "Se borrarán para siempre todos tus artículos, fotos, documentos, composiciones y deseos, y tu cuenta. No se puede deshacer. Si quieres guardar una copia, descarga antes el CSV o la copia de seguridad.",
+        )}
       </p>
       <div>
-        <Label htmlFor="confirm-delete">Para confirmar, escribe BORRAR</Label>
+        <Label htmlFor="confirm-delete">{t("Para confirmar, escribe {word}", { word: t("BORRAR") })}</Label>
         <input id="confirm-delete" name="confirm" autoComplete="off" className={field} />
       </div>
       {state.error && (
@@ -246,10 +251,10 @@ export function DeleteAccountForm() {
       )}
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => setOpen(false)} className={btn.secondary}>
-          Cancelar
+          {t("Cancelar")}
         </button>
         <button disabled={pending} className={btn.danger}>
-          {pending ? "Borrando…" : "Borrar todo para siempre"}
+          {pending ? t("Borrando…") : t("Borrar todo para siempre")}
         </button>
       </div>
     </form>

@@ -1,5 +1,6 @@
 "use server";
 
+import { tr } from "@/lib/i18n/server";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/supabase/server";
 import { isISODate, TIME_ZONE, todayISO } from "@/lib/dates";
@@ -23,16 +24,17 @@ export async function lendItem(itemId: string, prev: LoanState, fd: FormData): P
   const notes = text(fd, "notes", 1000);
   const values = { borrower, contact, lent_on, due_on, notes };
 
-  if (!borrower) return { values, error: "Escribe a quién se la prestas." };
-  if (!isISODate(lent_on)) return { values, error: "La fecha del préstamo no es válida." };
-  if (due_on && !isISODate(due_on)) return { values, error: "La fecha de devolución no es válida." };
-  if (due_on && due_on < lent_on) return { values, error: "La devolución no puede ser antes del préstamo." };
+  if (!borrower) return { values, error: await tr("Escribe a quién se lo prestas.") };
+  if (!isISODate(lent_on)) return { values, error: await tr("La fecha del préstamo no es válida.") };
+  if (due_on && !isISODate(due_on)) return { values, error: await tr("La fecha de devolución no es válida.") };
+  if (due_on && due_on < lent_on) return { values, error: await tr("La devolución no puede ser antes del préstamo.") };
 
   const { supabase } = await requireUser();
   const { data: item } = await supabase.from("items").select("status").eq("id", itemId).maybeSingle();
-  if (!item) return { values, error: "No se ha encontrado la pieza." };
-  if (item.status === "vendida") return { values, error: "Está marcada como vendida. Cambia antes su estado." };
-  if (item.status === "preventa") return { values, error: "Todavía no la tienes: está en preventa." };
+  if (!item) return { values, error: await tr("No se ha encontrado el artículo.") };
+  if (item.status === "vendida")
+    return { values, error: await tr("Está marcado como vendido. Cambia antes su estado.") };
+  if (item.status === "preventa") return { values, error: await tr("Todavía no lo tienes: está en preventa.") };
   const { error } = await supabase.from("item_loans").insert({
     item_id: itemId,
     borrower,
@@ -42,8 +44,8 @@ export async function lendItem(itemId: string, prev: LoanState, fd: FormData): P
     notes: notes || null,
   });
   // 23505: there's already an open loan (two tabs, or a double click).
-  if (error?.code === "23505") return { values, error: "Esta pieza ya está prestada." };
-  if (error) return { values, error: "No se ha podido guardar el préstamo." };
+  if (error?.code === "23505") return { values, error: await tr("Este artículo ya está prestado.") };
+  if (error) return { values, error: await tr("No se ha podido guardar el préstamo.") };
   await supabase.from("items").update({ status: "prestada" }).eq("id", itemId);
   revalidatePath("/", "layout");
   return { ok: Date.now() };
@@ -57,12 +59,12 @@ export async function returnItem(itemId: string, loanId: string) {
     .eq("id", loanId)
     .eq("item_id", itemId)
     .maybeSingle();
-  if (!loan) return { error: "No se ha encontrado el préstamo." };
+  if (!loan) return { error: await tr("No se ha encontrado el préstamo.") };
   // Returned "today", unless the loan was dated in the future by mistake.
   const today = todayISO(TIME_ZONE);
   const returned_on = today < loan.lent_on ? loan.lent_on : today;
   const { error } = await supabase.from("item_loans").update({ returned_on }).eq("id", loanId).eq("item_id", itemId);
-  if (error) return { error: "No se ha podido marcar como devuelta." };
+  if (error) return { error: await tr("No se ha podido marcar como devuelto.") };
   await supabase.from("items").update({ status: "coleccion" }).eq("id", itemId).eq("status", "prestada");
   revalidatePath("/", "layout");
   return {};
@@ -91,7 +93,7 @@ export async function saveDocument(
     DOC_TYPES.some((t) => t.mime === doc.mime) &&
     doc.size > 0 &&
     doc.size <= MAX_DOC_BYTES;
-  if (!valid) return { error: "Ese archivo no se puede guardar." };
+  if (!valid) return { error: await tr("Ese archivo no se puede guardar.") };
 
   const name = doc.name.trim().slice(0, 200) || "Documento";
   const { error } = await supabase
@@ -99,7 +101,10 @@ export async function saveDocument(
     .insert({ item_id: itemId, path: doc.path, name, mime: doc.mime, size_bytes: doc.size });
   if (error) {
     await supabase.storage.from(DOC_BUCKET).remove([doc.path]);
-    return { error: error.hint === "document_limit" ? "Ya tiene 10 documentos." : "No se ha podido guardar." };
+    return {
+      error:
+        error.hint === "document_limit" ? await tr("Ya tiene 10 documentos.") : await tr("No se ha podido guardar."),
+    };
   }
   revalidatePath(`/coleccion/${itemId}`);
   return {};

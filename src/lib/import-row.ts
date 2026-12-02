@@ -67,7 +67,8 @@ export function toItemRow(r: ImportRow) {
     purchase_date: date(r.purchase_date),
     estimated_value: money(r.estimated_value),
     location: text(r.location),
-    status: findId(STATUSES, r.status) ?? "coleccion",
+    // "Reservada / preventa" is how older exports wrote it, before the labels became masculine.
+    status: findId(STATUSES, r.status) ?? (/^reservad/i.test(r.status?.trim() ?? "") ? "preventa" : "coleccion"),
     tags: [
       ...new Set(
         (r.tags ?? "")

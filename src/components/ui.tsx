@@ -119,7 +119,8 @@ export function PhotoBox({
   return (
     <div
       className={`photo-placeholder flex h-full w-full items-center justify-center ${className}`}
-      aria-label="Sin foto"
+      role="img"
+      aria-label={alt}
     >
       <Icon className="h-10 w-10 text-ln2" strokeWidth={1.25} />
     </div>
