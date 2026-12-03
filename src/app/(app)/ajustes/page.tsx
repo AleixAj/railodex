@@ -61,8 +61,7 @@ const plans = (t: T) => [
   },
 ];
 
-export default async function AjustesPage({ searchParams }: PageProps<"/ajustes">) {
-  const { recuperar } = await searchParams;
+export default async function AjustesPage() {
   const { supabase, email, name, isDemo } = await requireUser();
   const t = await getT();
   const [{ count }, { data: share }, { data: settings }, origin] = await Promise.all([
@@ -160,13 +159,8 @@ export default async function AjustesPage({ searchParams }: PageProps<"/ajustes"
             )}
           </Card>
 
-          <Card id="contrasena" className={`scroll-mt-24 p-5 ${recuperar ? "border-amb" : ""}`}>
+          <Card id="contrasena" className="scroll-mt-24 p-5">
             <h2 className="text-[19px] font-semibold">{t("Contraseña")}</h2>
-            {recuperar && (
-              <p role="status" className="mt-2 text-ambtx">
-                {t("Has entrado con el enlace del email. Elige ahora tu contraseña nueva.")}
-              </p>
-            )}
             <div className="mt-4">
               <PasswordForm />
             </div>

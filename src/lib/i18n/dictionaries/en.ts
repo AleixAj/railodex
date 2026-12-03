@@ -351,8 +351,6 @@ const messages: Record<string, string> = {
   "Guardar préstamo": "Save loan",
   "Guardar y añadir otro parecido": "Save and add a similar one",
   "Guardar ya": "Save now",
-  "Has entrado con el enlace del email. Elige ahora tu contraseña nueva.":
-    "You signed in with the email link. Now choose your new password.",
   "Has llegado al límite de {n} artículos del plan Gratis. Con Pro no hay límite.":
     "You've reached the {n}-item limit of the Free plan. Pro has no limit.",
   "Has preguntado muchas veces seguidas. Espera unos minutos.": "You've asked many times in a row. Wait a few minutes.",
@@ -885,6 +883,10 @@ const messages: Record<string, string> = {
   "Los precios están ocultos. Si quieres verlos, actívalos en Ajustes.":
     "Prices are hidden. To see them, turn them on in Settings.",
   "Ir a Ajustes": "Go to Settings",
+  "Elige tu contraseña nueva": "Choose your new password",
+  "Para la cuenta {email}.": "For the account {email}.",
+  "Guardar y entrar": "Save and sign in",
+  "Ahora no, ir a la app": "Not now, go to the app",
 };
 
 export default messages;
