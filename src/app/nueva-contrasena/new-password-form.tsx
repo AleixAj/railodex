@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import { btn, field, Label } from "@/components/ui";
+import { btn, Label } from "@/components/ui";
 import type { SettingsState } from "@/app/(app)/ajustes/actions";
 import { useT } from "@/lib/i18n/client";
+import { PasswordInput } from "@/components/password-input";
 import { setNewPassword } from "./actions";
 
 export function NewPasswordForm() {
@@ -15,28 +16,11 @@ export function NewPasswordForm() {
         <Label htmlFor="pw" hint={t("mínimo 8")}>
           {t("Nueva contraseña")}
         </Label>
-        <input
-          id="pw"
-          name="password"
-          type="password"
-          minLength={8}
-          required
-          autoFocus
-          autoComplete="new-password"
-          className={field}
-        />
+        <PasswordInput id="pw" name="password" minLength={8} required autoFocus purpose="new" />
       </div>
       <div>
         <Label htmlFor="pw2">{t("Repítela")}</Label>
-        <input
-          id="pw2"
-          name="repeat"
-          type="password"
-          minLength={8}
-          required
-          autoComplete="new-password"
-          className={field}
-        />
+        <PasswordInput id="pw2" name="repeat" minLength={8} required purpose="new" />
       </div>
       {state.error && (
         <p role="alert" className="rounded-[10px] border border-red/40 bg-red2 px-3 py-2.5 text-[17px] text-red">

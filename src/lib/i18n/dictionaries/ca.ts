@@ -894,6 +894,8 @@ const messages: Record<string, string> = {
   "Para la cuenta {email}.": "Per al compte {email}.",
   "Guardar y entrar": "Desar i entrar",
   "Ahora no, ir a la app": "Ara no, anar a l'app",
+  "Mostrar contraseña": "Mostrar la contrasenya",
+  "Ocultar contraseña": "Amagar la contrasenya",
 };
 
 export default messages;

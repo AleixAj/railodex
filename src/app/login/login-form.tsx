@@ -5,6 +5,7 @@ import { PlayCircle } from "lucide-react";
 import { authenticate, startDemo, type AuthState } from "./actions";
 import { btn, field, Label } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
+import { PasswordInput } from "@/components/password-input";
 
 type Mode = "entrar" | "registro" | "recuperar";
 
@@ -78,14 +79,14 @@ export function LoginForm({ notice, info, next }: { notice?: string; info?: stri
             <Label htmlFor="password" hint={mode === "registro" ? t("mínimo 8 caracteres") : undefined}>
               {t("Contraseña")}
             </Label>
-            <input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               required
               minLength={mode === "registro" ? 8 : undefined}
-              autoComplete={mode === "registro" ? "new-password" : "current-password"}
-              className={field}
+              purpose={mode === "registro" ? "new" : "current"}
+              // A fresh field per mode: sign-up and sign-in fields behave differently.
+              key={mode}
             />
             {mode === "entrar" && (
               <button
