@@ -13,7 +13,9 @@ export type AuthState = { error?: string; info?: string; email?: string };
 const MESSAGES: Record<string, string> = {
   invalid_credentials: msg("El email o la contraseña no son correctos."),
   email_not_confirmed: msg("Aún no has confirmado tu email. Revisa tu bandeja de entrada."),
-  user_already_exists: msg("Ya hay una cuenta con ese email. Prueba a entrar."),
+  user_already_exists: msg(
+    "Ya hay una cuenta con ese email. Entra con tu contraseña o pulsa «¿Has olvidado la contraseña?».",
+  ),
   weak_password: msg("La contraseña es demasiado débil. Usa al menos 8 caracteres."),
   over_email_send_rate_limit: msg("Se han enviado demasiados emails. Espera unos minutos."),
   over_request_rate_limit: msg("Demasiados intentos seguidos. Espera un momento y vuelve a probar."),
@@ -58,8 +60,12 @@ export async function authenticate(prev: AuthState, formData: FormData): Promise
 
   // If email confirmation is turned off in Supabase we already have a session.
   if (data.session) redirect(next);
-  // Supabase answers the same whether or not the email already had an account,
-  // so nobody can use this form to find out who's registered.
+  // For an email that already has a confirmed account Supabase answers "ok" but sends nothing,
+  // and hands back a user with no identities. Say so: otherwise people wait for an email that
+  // never comes. It does let someone check whether an email is registered; clarity won here.
+  if (data.user && data.user.identities?.length === 0) {
+    return { email, error: t(MESSAGES.user_already_exists) };
+  }
   return { email, info: t("Listo. Si el email es correcto te llegará un enlace para confirmar la cuenta.") };
 }
 

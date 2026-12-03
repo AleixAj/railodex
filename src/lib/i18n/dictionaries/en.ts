@@ -776,7 +776,8 @@ const messages: Record<string, string> = {
   "Volver al inicio": "Back to home",
   "Vías, edificios, señales, figuras": "Track, buildings, signals, figures",
   "Y {n} filas más…": "And {n} more rows…",
-  "Ya hay una cuenta con ese email. Prueba a entrar.": "There's already an account with that email. Try signing in.",
+  "Ya hay una cuenta con ese email. Entra con tu contraseña o pulsa «¿Has olvidado la contraseña?».":
+    "There's already an account with that email. Sign in with your password or tap «Forgot your password?».",
   "Ya la tienes instalada en este dispositivo.": "It's already installed on this device.",
   "Ya lo tengo": "I've got it",
   "Ya me lo ha devuelto": "It's been returned",

@@ -783,7 +783,8 @@ const messages: Record<string, string> = {
   "Volver al inicio": "Tornar a l'inici",
   "Vías, edificios, señales, figuras": "Vies, edificis, senyals, figures",
   "Y {n} filas más…": "I {n} files més…",
-  "Ya hay una cuenta con ese email. Prueba a entrar.": "Ja hi ha un compte amb aquest correu. Prova d'entrar.",
+  "Ya hay una cuenta con ese email. Entra con tu contraseña o pulsa «¿Has olvidado la contraseña?».":
+    "Ja hi ha un compte amb aquest correu. Entra amb la teva contrasenya o prem «Has oblidat la contrasenya?».",
   "Ya la tienes instalada en este dispositivo.": "Ja la tens instal·lada en aquest dispositiu.",
   "Ya lo tengo": "Ja el tinc",
   "Ya me lo ha devuelto": "Ja me l'ha retornat",
