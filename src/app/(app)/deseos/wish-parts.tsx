@@ -4,6 +4,7 @@ import { useActionState, useRef, useState, useTransition } from "react";
 import { Check, ClipboardCopy, PackageCheck, Pencil, Plus, Trash2 } from "lucide-react";
 import { KINDS, MANUFACTURERS, RAILWAYS, SCALES } from "@/lib/catalog";
 import { btn, field, Label } from "@/components/ui";
+import { ComboBox, SelectBox } from "@/components/listbox";
 import { deleteWish, saveWish, wishToCollection, type WishState } from "./actions";
 import { useT } from "@/lib/i18n/client";
 import { usePricesShown } from "@/components/prices-context";
@@ -80,18 +81,12 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="w-mf">{t("Fabricante")}</Label>
-              <input
+              <ComboBox
                 id="w-mf"
                 name="manufacturer"
-                list="w-mfs"
                 defaultValue={initial("manufacturer")}
-                className={field}
+                options={MANUFACTURERS.map((m) => ({ value: m, label: t(m), last: m === "Otro" }))}
               />
-              <datalist id="w-mfs">
-                {MANUFACTURERS.map((m) => (
-                  <option key={m} value={m} />
-                ))}
-              </datalist>
             </div>
             <div>
               <Label htmlFor="w-ref">{t("Referencia")}</Label>
@@ -104,42 +99,48 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
             </div>
             <div>
               <Label htmlFor="w-kind">{t("Tipo")}</Label>
-              <select id="w-kind" name="kind" defaultValue={initial("kind")} className={field}>
-                <option value="">{t("Sin indicar")}</option>
-                {KINDS.map((k) => (
-                  <option key={k.id} value={k.id}>
-                    {t(k.label)}
-                  </option>
-                ))}
-              </select>
+              <SelectBox
+                id="w-kind"
+                name="kind"
+                defaultValue={initial("kind")}
+                placeholder={t("Sin indicar")}
+                options={KINDS.map((k) => ({ value: k.id, label: t(k.label) }))}
+              />
             </div>
             <div>
               <Label htmlFor="w-scale">{t("Escala")}</Label>
-              <select id="w-scale" name="scale" defaultValue={initial("scale")} className={field}>
-                <option value="">{t("Sin indicar")}</option>
-                {SCALES.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label} · {s.ratio}
-                  </option>
-                ))}
-              </select>
+              <SelectBox
+                id="w-scale"
+                name="scale"
+                defaultValue={initial("scale")}
+                placeholder={t("Sin indicar")}
+                sort={false}
+                options={SCALES.map((s) => ({ value: s.id, label: `${s.label} · ${s.ratio}` }))}
+              />
             </div>
             <div>
               <Label htmlFor="w-rw">{t("Compañía")}</Label>
-              <input id="w-rw" name="railway" list="w-rws" defaultValue={initial("railway")} className={field} />
-              <datalist id="w-rws">
-                {RAILWAYS.map((r) => (
-                  <option key={r} value={r} />
-                ))}
-              </datalist>
+              <ComboBox
+                id="w-rw"
+                name="railway"
+                defaultValue={initial("railway")}
+                options={RAILWAYS.map((r) => ({ value: r, label: t(r), last: r === "Otra" }))}
+              />
             </div>
             <div>
               <Label htmlFor="w-prio">{t("Prioridad")}</Label>
-              <select id="w-prio" name="priority" defaultValue={initial("priority") || "2"} className={field}>
-                <option value="1">{t("Alta")}</option>
-                <option value="2">{t("Media")}</option>
-                <option value="3">{t("Baja")}</option>
-              </select>
+              {/* High → low reads better than alphabetical here. */}
+              <SelectBox
+                id="w-prio"
+                name="priority"
+                defaultValue={initial("priority") || "2"}
+                sort={false}
+                options={[
+                  { value: "1", label: t("Alta") },
+                  { value: "2", label: t("Media") },
+                  { value: "3", label: t("Baja") },
+                ]}
+              />
             </div>
             {showPrices ? (
               <div>
@@ -186,7 +187,7 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
                   onClick={() => setStatus(s)}
                   className={`h-10 rounded-full border px-3.5 text-[17px] ${status === s ? "border-amb bg-amb2 text-ambtx" : "border-ln2 bg-s3 text-fg2"}`}
                 >
-                  {s === "deseo" ? t("Lo quiero") : t("Reservado / preventa")}
+                  {s === "deseo" ? t("Lo quiero") : t("Reserva de compra")}
                 </button>
               ))}
             </div>

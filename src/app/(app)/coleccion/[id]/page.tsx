@@ -359,11 +359,17 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
           <dl className="mt-3 flex flex-col gap-2 text-[17px]">
             <Row label={t("Compañía")} value={item.railway ?? undefined} />
             <Row label={t("Matrícula")} value={item.road_number ?? undefined} mono />
-            <Row label={t("Época NEM")} value={item.epoch ?? undefined} />
+            <Row label={t("Época")} value={item.epoch ?? undefined} />
             <Row label={t("Librea")} value={d.livery} />
-            {d.wagonSubtype && <Row label={t("Subtipo")} value={t(d.wagonSubtype)} />}
+            {d.wagonSubtype && <Row label={t("Clase")} value={t(d.wagonSubtype)} />}
             {d.units && <Row label={t("Unidades")} value={String(d.units)} />}
           </dl>
+          {d.annotations && (
+            <div className="mt-3 border-t border-ln pt-3 text-[17px]">
+              <p className="text-fg3">{t("Anotaciones")}</p>
+              <p className="mt-1 whitespace-pre-line text-fg2">{d.annotations}</p>
+            </div>
+          )}
         </Card>
         <Card className="p-5">
           <SectionTitle>{t("Compra")}</SectionTitle>

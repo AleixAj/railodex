@@ -120,7 +120,7 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
 // Sits on top of the photo, so it gets a solid dark plate: a tinted badge disappears
 // against a busy photo.
 function StatusBadge({ status, t }: { status: Item["status"]; t: T }) {
-  const label = status === "preventa" ? t("Preventa") : status === "prestada" ? t("Prestado") : t("Vendido");
+  const label = status === "preventa" ? t("Reservado") : status === "prestada" ? t("Prestado") : t("Vendido");
   const dot = status === "vendida" ? "bg-[#e5604f]" : status === "prestada" ? "bg-[#7fb3ff]" : "bg-[#f59245]";
   return (
     <span className="absolute right-3 top-3 inline-flex h-8 items-center gap-2 rounded-lg bg-[#12110f]/85 px-2.5 text-[16px] font-semibold text-[#f6f1e7] shadow-[0_2px_8px_rgba(0,0,0,0.35)] backdrop-blur-sm">

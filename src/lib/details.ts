@@ -4,7 +4,7 @@
 
 import type { ItemDetails } from "./types";
 
-type Field = "text" | "bool" | "int";
+type Field = "text" | "longtext" | "bool" | "int";
 
 const SPEC: Record<keyof ItemDetails, Field | "functions"> = {
   wheelArrangement: "text",
@@ -15,6 +15,7 @@ const SPEC: Record<keyof ItemDetails, Field | "functions"> = {
   catenaryPickup: "bool",
   units: "int",
   wagonSubtype: "text",
+  annotations: "longtext",
   interiorLighting: "bool",
   closeCoupling: "bool",
   protocol: "text",
@@ -85,6 +86,10 @@ function clean(field: Field | "functions", value: unknown) {
       const s = typeof value === "string" ? value.trim().slice(0, 200) : "";
       return s || undefined;
     }
+    case "longtext": {
+      const s = typeof value === "string" ? value.trim().slice(0, 2000) : "";
+      return s || undefined;
+    }
     case "bool":
       return typeof value === "boolean" ? value : undefined;
     case "int": {
@@ -117,6 +122,7 @@ export function sanitizeDetails(
   }
   if (piece.kind === "automotor") allowed.add("units");
   if (rolling) ROLLING.forEach((k) => allowed.add(k));
+  if (piece.kind === "coche") allowed.add("annotations");
   if (tractor && piece.system === "digital") DIGITAL.forEach((k) => allowed.add(k));
   if (tractor && piece.system === "analogico") ANALOGUE.forEach((k) => allowed.add(k));
 

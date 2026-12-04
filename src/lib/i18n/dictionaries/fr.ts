@@ -172,7 +172,7 @@ const messages: Record<string, string> = {
     "Depuis Excel : Fichier → Enregistrer sous → CSV. Obligatoires : Fabricante et Escala. Accepte des dates comme 18/11/2025 et des prix comme 289,50.",
   "Desde el {date}": "Depuis le {date}",
   Deseos: "Souhaits",
-  "Deseos y preventas": "Souhaits et précommandes",
+  "Reservas de compra": "Réservations d'achat",
   "Deshacer y vaciar el formulario": "Annuler et vider le formulaire",
   Diferencia: "Différence",
   Digital: "Numérique",
@@ -246,8 +246,8 @@ const messages: Record<string, string> = {
     "E-mail confirmé. Tu peux maintenant te connecter avec ton e-mail et ton mot de passe.",
   "Empieza por tu locomotora favorita. Luego podrás filtrar por escala, compañía, época o sistema.":
     "Commence par ta locomotive préférée. Ensuite tu pourras filtrer par échelle, compagnie, époque ou système.",
-  "En Inicio te avisamos de los préstamos que se pasan de fecha, las preventas que llegan pronto y las locomotoras que llevan más de un año sin revisar.":
-    "Sur l'Accueil, on te prévient des prêts en retard, des précommandes qui arrivent bientôt et des locomotives non révisées depuis plus d'un an.",
+  "En Inicio te avisamos de los préstamos que se pasan de fecha, las reservas que llegan pronto y las locomotoras que llevan más de un año sin revisar.":
+    "Sur l'Accueil, on te prévient des prêts en retard, des réservations qui arrivent bientôt et des locomotives non révisées depuis plus d'un an.",
   "En el móvil, abre Railodex en Chrome o Safari:": "Sur le téléphone, ouvre Railodex dans Chrome ou Safari :",
   "En la demo no se puede preguntar a la IA. Con tu cuenta, sí.":
     "Dans la démo, on ne peut pas interroger l'IA. Avec ton compte, si.",
@@ -418,10 +418,8 @@ const messages: Record<string, string> = {
   "La fecha no es válida.": "La date n'est pas valide.",
   "La pieza que engancha unos vagones con otros. Conviene que todos los de un mismo tren tengan el mismo tipo.":
     "La pièce qui relie les wagons entre eux. Mieux vaut que tous ceux d'un même train aient le même type.",
-  "La preventa {name} tenía que llegar el {date}. Pregunta en la tienda.":
-    "La précommande {name} devait arriver le {date}. Renseigne-toi auprès du magasin.",
-  "La primera es la portada. Se reducen automáticamente antes de subirlas.":
-    "La première est la couverture. Elles sont réduites automatiquement avant l'envoi.",
+  "La reserva {name} tenía que llegar el {date}. Pregunta en la tienda.":
+    "La réservation {name} devait arriver le {date}. Demande au magasin.",
   "La página no existe o el artículo ya no está en tu colección.":
     "La page n'existe pas ou l'article n'est plus dans ta collection.",
   "Las dos contraseñas no coinciden.": "Les deux mots de passe ne correspondent pas.",
@@ -591,9 +589,9 @@ const messages: Record<string, string> = {
   Prestado: "Prêté",
   Prestar: "Prêter",
   "Prestar este artículo": "Prêter cet article",
-  Preventa: "Précommande",
-  Preventas: "Précommandes",
-  "Preventas pendientes": "Précommandes en attente",
+  Reservado: "Réservé",
+  Reservas: "Réservations",
+  "Reservas pendientes": "Réservations en attente",
   Primera: "Première",
   Principal: "Principal",
   Prioridad: "Priorité",
@@ -625,8 +623,8 @@ const messages: Record<string, string> = {
   "Rellenar las habituales": "Remplir les habituelles",
   Reparación: "Réparation",
   Repítela: "Répète-le",
-  "Reservado / preventa": "Réservé / précommande",
-  "Reservados / preventas": "Réservés / précommandes",
+  "Reserva de compra": "Réservation d'achat",
+  Reservados: "Réservés",
   Restaurante: "Voiture-restaurant",
   "Revisa los precios: tienen que ser números.": "Vérifie les prix : ce doivent être des nombres.",
   "Revisa que todo esté bien. Podrás editarlo cuando quieras.":
@@ -687,7 +685,8 @@ const messages: Record<string, string> = {
   "Stock y fichas de venta": "Stock et fiches de vente",
   Subasta: "Enchères",
   "Subiendo «{file}»…": "Envoi de « {file} »…",
-  Subtipo: "Sous-type",
+  Clase: "Classe",
+  Anotaciones: "Annotations",
   Sí: "Oui",
   "Sí, eliminar": "Oui, supprimer",
   "TU COLECCIÓN": "TA COLLECTION",
@@ -713,7 +712,8 @@ const messages: Record<string, string> = {
   "Todavía no está en el catálogo. Rellénalo a mano abajo: cuando lo guardes, quedará para la próxima vez.":
     "Il n'est pas encore dans le catalogue. Remplis-le à la main ci-dessous : une fois enregistré, il y sera la prochaine fois.",
   "Todavía no hay artículos en esta colección.": "Il n'y a pas encore d'articles dans cette collection.",
-  "Todavía no lo tienes: está en preventa.": "Tu ne l'as pas encore : il est en précommande.",
+  "Todavía no lo tienes: está reservado y aún no ha llegado.":
+    "Tu ne l'as pas encore : il est réservé et n'est pas encore arrivé.",
   Todo: "Tout",
   "Todo el historial de tu colección. Se añade desde la ficha de cada artículo.":
     "Tout l'historique de ta collection. On l'ajoute depuis la fiche de chaque article.",
@@ -737,7 +737,7 @@ const messages: Record<string, string> = {
     "Ta liste est vide. Note cette locomotive que tu cherches depuis longtemps.",
   "Tu nombre": "Ton nom",
   "Tu plan": "Ton forfait",
-  "Tu preventa {name} llega hacia el {date}.": "Ta précommande {name} arrive vers le {date}.",
+  "Tu reserva {name} llega hacia el {date}.": "Ta réservation {name} arrive vers le {date}.",
   "Tu vitrina está vacía": "Ta vitrine est vide",
   "Tus datos": "Tes données",
   Técnico: "Technique",
@@ -869,11 +869,10 @@ const messages: Record<string, string> = {
   "¿Tienes la referencia?": "Tu as la référence ?",
   "¿Tu modelo lleva decoder? Si no lo sabes, elige Analógico y cámbialo más tarde.":
     "Ton modèle a-t-il un décodeur ? Si tu ne sais pas, choisis Analogique et change-le plus tard.",
-  "¿Ya lo tienes?": "Tu l'as déjà ?",
+  "¿Dónde lo tienes?": "Où l'as-tu ?",
   "Árbol de ubicaciones": "Arborescence des emplacements",
   "Ép.": "Ép.",
   Época: "Époque",
-  "Época NEM": "Époque NEM",
   "Época no válida.": "Époque non valide.",
   "Época {e}": "Époque {e}",
   Épocas: "Époques",
@@ -895,6 +894,26 @@ const messages: Record<string, string> = {
   "Ahora no, ir a la app": "Pas maintenant, aller à l'app",
   "Mostrar contraseña": "Afficher le mot de passe",
   "Ocultar contraseña": "Masquer le mot de passe",
+  "¿Qué enganche?": "Quel attelage ?",
+  "Escribe cuál": "Écris lequel",
+  "La primera es la portada. Al añadirlas eliges cómo encuadrarlas; se reducen antes de subirlas.":
+    "La première est la couverture. En les ajoutant, tu choisis comment les cadrer ; elles sont réduites avant l'envoi.",
+  "Encuadra la foto": "Cadre la photo",
+  "Foto {n} de {total}": "Photo {n} sur {total}",
+  "Arrastra para moverla y acerca o aleja para elegir qué se ve. Así se verá en la ficha.":
+    "Fais-la glisser pour la déplacer et zoome pour choisir ce qu'on voit. C'est ainsi qu'elle apparaîtra sur la fiche.",
+  "Encuadre de la foto. Usa las flechas para moverla y + o − para acercarla o alejarla.":
+    "Cadrage de la photo. Utilise les flèches pour la déplacer et + ou − pour zoomer.",
+  "Foto que vas a añadir": "Photo que tu vas ajouter",
+  Alejar: "Dézoomer",
+  Acercar: "Zoomer",
+  Zoom: "Zoom",
+  "Foto entera": "Photo entière",
+  "Llenar el marco": "Remplir le cadre",
+  "No añadir esta foto": "Ne pas ajouter cette photo",
+  "Preparando…": "Préparation…",
+  "Usar foto": "Utiliser la photo",
+  Encuadrar: "Recadrer",
 };
 
 export default messages;

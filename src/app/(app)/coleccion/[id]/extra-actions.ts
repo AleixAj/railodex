@@ -34,7 +34,8 @@ export async function lendItem(itemId: string, prev: LoanState, fd: FormData): P
   if (!item) return { values, error: await tr("No se ha encontrado el artículo.") };
   if (item.status === "vendida")
     return { values, error: await tr("Está marcado como vendido. Cambia antes su estado.") };
-  if (item.status === "preventa") return { values, error: await tr("Todavía no lo tienes: está en preventa.") };
+  if (item.status === "preventa")
+    return { values, error: await tr("Todavía no lo tienes: está reservado y aún no ha llegado.") };
   const { error } = await supabase.from("item_loans").insert({
     item_id: itemId,
     borrower,

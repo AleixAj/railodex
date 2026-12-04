@@ -2,7 +2,7 @@
 
 // Small form controls used across the wizard steps.
 
-import { Plus, X } from "lucide-react";
+import { Crop, Plus, X } from "lucide-react";
 import { DEFAULT_FUNCTIONS } from "@/lib/catalog";
 import { PhotoBox, Tag, btn, field, Label } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
@@ -123,7 +123,18 @@ export function FunctionsEditor({
   );
 }
 
-export function PhotoThumb({ url, first, onRemove }: { url: string; first: boolean; onRemove: () => void }) {
+export function PhotoThumb({
+  url,
+  first,
+  onRemove,
+  onCrop,
+}: {
+  url: string;
+  first: boolean;
+  onRemove: () => void;
+  /** Only for photos not uploaded yet: open the framing again. */
+  onCrop?: () => void;
+}) {
   const t = useT();
   return (
     <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-ln">
@@ -140,6 +151,15 @@ export function PhotoThumb({ url, first, onRemove }: { url: string; first: boole
       >
         <X className="h-4 w-4" />
       </button>
+      {onCrop && (
+        <button
+          type="button"
+          onClick={onCrop}
+          className="absolute bottom-2 left-2 inline-flex h-9 items-center gap-1.5 rounded-full bg-bg/85 px-3 text-[15px] font-medium text-fg hover:text-ambtx"
+        >
+          <Crop className="h-4 w-4" /> {t("Encuadrar")}
+        </button>
+      )}
     </div>
   );
 }

@@ -94,11 +94,11 @@ export async function remindersFor(
       kind: "preventa",
       urgent: false,
       text: late
-        ? t("La preventa {name} tenía que llegar el {date}. Pregunta en la tienda.", {
+        ? t("La reserva {name} tenía que llegar el {date}. Pregunta en la tienda.", {
             name: w.name,
             date: date(w.expected_date),
           })
-        : t("Tu preventa {name} llega hacia el {date}.", { name: w.name, date: date(w.expected_date) }),
+        : t("Tu reserva {name} llega hacia el {date}.", { name: w.name, date: date(w.expected_date) }),
       href: "/deseos",
     });
   }

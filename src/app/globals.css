@@ -339,6 +339,18 @@ a {
   }
 }
 
+/* Drop-down lists (listbox.tsx) open with a short fade and drop. */
+.pop-in {
+  animation: pop-in 160ms var(--ease-out) both;
+  transform-origin: top;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
 /* Loading skeleton: a soft light passing over, faster than a pulse feels. */
 .shimmer {
   background: linear-gradient(100deg, var(--s1) 30%, var(--s2) 50%, var(--s1) 70%);
@@ -498,6 +510,7 @@ html.theme-switching::view-transition-new(root) {
   .appear,
   .step-forward,
   .step-back,
+  .pop-in,
   dialog[open] {
     animation: photo-in 150ms ease both;
   }

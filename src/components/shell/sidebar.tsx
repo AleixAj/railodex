@@ -24,7 +24,7 @@ const MAIN = [
   { href: "/", label: msg("Inicio"), icon: Home },
   { href: "/coleccion", label: msg("Colección"), icon: Library, count: true },
   { href: "/composiciones", label: msg("Composiciones"), icon: TrainTrack },
-  { href: "/deseos", label: msg("Deseos y preventas"), icon: Heart },
+  { href: "/deseos", label: msg("Reservas de compra"), icon: Heart },
   { href: "/mantenimiento", label: msg("Mantenimiento"), icon: Wrench },
   { href: "/ubicaciones", label: msg("Ubicaciones"), icon: MapPin },
   { href: "/digital", label: msg("Digital"), icon: Cpu },

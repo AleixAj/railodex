@@ -11,6 +11,8 @@ export type ItemDetails = {
   catenaryPickup?: boolean;
   units?: number;
   wagonSubtype?: string;
+  /** Free notes for passenger coaches, asked in the Clase step. */
+  annotations?: string;
   interiorLighting?: boolean;
   closeCoupling?: boolean;
   // Digital

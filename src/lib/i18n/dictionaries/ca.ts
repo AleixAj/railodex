@@ -98,7 +98,7 @@ const messages: Record<string, string> = {
   "Cerrar menú": "Tancar el menú",
   "Cerrar sesión": "Tancar la sessió",
   "Cerrar sesión ({user})": "Tancar la sessió ({user})",
-  "Cinemática de enganche corto": "Cinemàtica d'enganx curt",
+  "Cinemática de enganche corto": "Cinemàtica d'acoblament curt",
   Cisterna: "Cisterna",
   "Coche cama": "Cotxe llit",
   "Coche de viajeros": "Cotxe de viatgers",
@@ -172,7 +172,7 @@ const messages: Record<string, string> = {
     "Des d'Excel: Fitxer → Desa com a → CSV. Obligatòries: Fabricante i Escala. Admet dates com 18/11/2025 i preus com 289,50.",
   "Desde el {date}": "Des del {date}",
   Deseos: "Desitjos",
-  "Deseos y preventas": "Desitjos i prevendes",
+  "Reservas de compra": "Reserves de compra",
   "Deshacer y vaciar el formulario": "Desfer i buidar el formulari",
   Diferencia: "Diferència",
   Digital: "Digital",
@@ -246,16 +246,16 @@ const messages: Record<string, string> = {
     "Correu confirmat. Ja pots entrar amb el teu correu i contrasenya.",
   "Empieza por tu locomotora favorita. Luego podrás filtrar por escala, compañía, época o sistema.":
     "Comença per la teva locomotora preferida. Després podràs filtrar per escala, companyia, època o sistema.",
-  "En Inicio te avisamos de los préstamos que se pasan de fecha, las preventas que llegan pronto y las locomotoras que llevan más de un año sin revisar.":
-    "A Inici t'avisem dels préstecs que passen de data, les prevendes que arriben aviat i les locomotores que fa més d'un any que no es revisen.",
+  "En Inicio te avisamos de los préstamos que se pasan de fecha, las reservas que llegan pronto y las locomotoras que llevan más de un año sin revisar.":
+    "A Inici t'avisem dels préstecs que passen de data, les reserves que arriben aviat i les locomotores que fa més d'un any que no es revisen.",
   "En el móvil, abre Railodex en Chrome o Safari:": "Al mòbil, obre Railodex a Chrome o Safari:",
   "En la demo no se puede preguntar a la IA. Con tu cuenta, sí.":
     "A la demo no es pot preguntar a la IA. Amb el teu compte, sí.",
   "En la demo no se pueden subir archivos. Con tu cuenta, sí.":
     "A la demo no es poden pujar fitxers. Amb el teu compte, sí.",
   "En mi colección": "A la meva col·lecció",
-  Enganche: "Enganx",
-  "Enganches distintos: {list}.": "Enganxos diferents: {list}.",
+  Enganche: "Acoblament",
+  "Enganches distintos: {list}.": "Acoblaments diferents: {list}.",
   Enlace: "Enllaç",
   "Enseñar lo que vale cada artículo": "Mostrar el que val cada article",
   "Enseñar tu colección": "Ensenyar la teva col·lecció",
@@ -418,10 +418,8 @@ const messages: Record<string, string> = {
   "La fecha no es válida.": "La data no és vàlida.",
   "La pieza que engancha unos vagones con otros. Conviene que todos los de un mismo tren tengan el mismo tipo.":
     "La peça que enganxa uns vagons amb els altres. Convé que tots els d'un mateix tren tinguin el mateix tipus.",
-  "La preventa {name} tenía que llegar el {date}. Pregunta en la tienda.":
-    "La prevenda {name} havia d'arribar el {date}. Pregunta a la botiga.",
-  "La primera es la portada. Se reducen automáticamente antes de subirlas.":
-    "La primera és la portada. Es redueixen automàticament abans de pujar-les.",
+  "La reserva {name} tenía que llegar el {date}. Pregunta en la tienda.":
+    "La reserva {name} havia d'arribar el {date}. Pregunta a la botiga.",
   "La página no existe o el artículo ya no está en tu colección.":
     "La pàgina no existeix o l'article ja no és a la teva col·lecció.",
   "Las dos contraseñas no coinciden.": "Les dues contrasenyes no coincideixen.",
@@ -592,9 +590,9 @@ const messages: Record<string, string> = {
   Prestado: "Prestat",
   Prestar: "Prestar",
   "Prestar este artículo": "Prestar aquest article",
-  Preventa: "Prevenda",
-  Preventas: "Prevendes",
-  "Preventas pendientes": "Prevendes pendents",
+  Reservado: "Reservat",
+  Reservas: "Reserves",
+  "Reservas pendientes": "Reserves pendents",
   Primera: "Primera",
   Principal: "Principal",
   Prioridad: "Prioritat",
@@ -626,8 +624,8 @@ const messages: Record<string, string> = {
   "Rellenar las habituales": "Omplir les habituals",
   Reparación: "Reparació",
   Repítela: "Repeteix-la",
-  "Reservado / preventa": "Reservat / prevenda",
-  "Reservados / preventas": "Reservats / prevendes",
+  "Reserva de compra": "Reserva de compra",
+  Reservados: "Reservats",
   Restaurante: "Restaurant",
   "Revisa los precios: tienen que ser números.": "Revisa els preus: han de ser números.",
   "Revisa que todo esté bien. Podrás editarlo cuando quieras.":
@@ -688,7 +686,8 @@ const messages: Record<string, string> = {
   "Stock y fichas de venta": "Estoc i fitxes de venda",
   Subasta: "Subhasta",
   "Subiendo «{file}»…": "Pujant «{file}»…",
-  Subtipo: "Subtipus",
+  Clase: "Classe",
+  Anotaciones: "Anotacions",
   Sí: "Sí",
   "Sí, eliminar": "Sí, eliminar",
   "TU COLECCIÓN": "LA TEVA COL·LECCIÓ",
@@ -714,7 +713,8 @@ const messages: Record<string, string> = {
   "Todavía no está en el catálogo. Rellénalo a mano abajo: cuando lo guardes, quedará para la próxima vez.":
     "Encara no és al catàleg. Omple-ho a mà a sota: quan ho desis, quedarà per a la propera vegada.",
   "Todavía no hay artículos en esta colección.": "Encara no hi ha articles en aquesta col·lecció.",
-  "Todavía no lo tienes: está en preventa.": "Encara no el tens: és en prevenda.",
+  "Todavía no lo tienes: está reservado y aún no ha llegado.":
+    "Encara no el tens: està reservat i encara no ha arribat.",
   Todo: "Tot",
   "Todo el historial de tu colección. Se añade desde la ficha de cada artículo.":
     "Tot l'historial de la teva col·lecció. S'afegeix des de la fitxa de cada article.",
@@ -738,7 +738,7 @@ const messages: Record<string, string> = {
     "La teva llista és buida. Apunta aquella locomotora que fa temps que busques.",
   "Tu nombre": "El teu nom",
   "Tu plan": "El teu pla",
-  "Tu preventa {name} llega hacia el {date}.": "La teva prevenda {name} arriba cap al {date}.",
+  "Tu reserva {name} llega hacia el {date}.": "La teva reserva {name} arriba cap al {date}.",
   "Tu vitrina está vacía": "La teva vitrina és buida",
   "Tus datos": "Les teves dades",
   Técnico: "Tècnic",
@@ -870,11 +870,10 @@ const messages: Record<string, string> = {
   "¿Tienes la referencia?": "Tens la referència?",
   "¿Tu modelo lleva decoder? Si no lo sabes, elige Analógico y cámbialo más tarde.":
     "El teu model porta descodificador? Si no ho saps, tria Analògic i canvia-ho més tard.",
-  "¿Ya lo tienes?": "Ja el tens?",
+  "¿Dónde lo tienes?": "On el tens?",
   "Árbol de ubicaciones": "Arbre d'ubicacions",
   "Ép.": "Èp.",
   Época: "Època",
-  "Época NEM": "Època NEM",
   "Época no válida.": "Època no vàlida.",
   "Época {e}": "Època {e}",
   Épocas: "Èpoques",
@@ -896,6 +895,26 @@ const messages: Record<string, string> = {
   "Ahora no, ir a la app": "Ara no, anar a l'app",
   "Mostrar contraseña": "Mostrar la contrasenya",
   "Ocultar contraseña": "Amagar la contrasenya",
+  "¿Qué enganche?": "Quin acoblament?",
+  "Escribe cuál": "Escriu quin",
+  "La primera es la portada. Al añadirlas eliges cómo encuadrarlas; se reducen antes de subirlas.":
+    "La primera és la portada. En afegir-les tries com enquadrar-les; es redueixen abans de pujar-les.",
+  "Encuadra la foto": "Enquadra la foto",
+  "Foto {n} de {total}": "Foto {n} de {total}",
+  "Arrastra para moverla y acerca o aleja para elegir qué se ve. Así se verá en la ficha.":
+    "Arrossega per moure-la i apropa o allunya per triar què es veu. Així es veurà a la fitxa.",
+  "Encuadre de la foto. Usa las flechas para moverla y + o − para acercarla o alejarla.":
+    "Enquadrament de la foto. Fes servir les fletxes per moure-la i + o − per apropar-la o allunyar-la.",
+  "Foto que vas a añadir": "Foto que afegiràs",
+  Alejar: "Allunyar",
+  Acercar: "Apropar",
+  Zoom: "Zoom",
+  "Foto entera": "Foto sencera",
+  "Llenar el marco": "Omplir el marc",
+  "No añadir esta foto": "No afegir aquesta foto",
+  "Preparando…": "Preparant…",
+  "Usar foto": "Fer servir la foto",
+  Encuadrar: "Enquadrar",
 };
 
 export default messages;

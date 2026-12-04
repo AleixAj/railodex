@@ -148,7 +148,7 @@ export default async function AjustesPage() {
             <h2 className="text-[19px] font-semibold">{t("Avisos")}</h2>
             <p className="mb-3 mt-1 text-[17px] text-fg3">
               {t(
-                "En Inicio te avisamos de los préstamos que se pasan de fecha, las preventas que llegan pronto y las locomotoras que llevan más de un año sin revisar.",
+                "En Inicio te avisamos de los préstamos que se pasan de fecha, las reservas que llegan pronto y las locomotoras que llevan más de un año sin revisar.",
               )}
             </p>
             <RemindersSwitch on={settings?.email_reminders ?? false} available={emailReady} />

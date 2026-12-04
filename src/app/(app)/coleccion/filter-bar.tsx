@@ -5,9 +5,11 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { LayoutGrid, List, Search, SlidersHorizontal, Table2, X } from "lucide-react";
 import { EPOCHS, KINDS, SCALES, STATUSES } from "@/lib/catalog";
 import { useT } from "@/lib/i18n/client";
+import { SelectBox, type ListOption } from "@/components/listbox";
 
 const SELECT =
-  "h-12 cursor-pointer rounded-xl border border-ln2 bg-s1 px-3 pr-8 text-[17px] text-fg transition-[border-color,box-shadow] duration-200 hover:border-fg3 focus:border-amb focus:shadow-[0_0_0_4px_var(--amb2)] focus:outline-none data-[on=true]:border-amb data-[on=true]:bg-amb2";
+  "h-12 rounded-xl border border-ln2 bg-s1 px-3 text-[17px] text-fg transition-[border-color,box-shadow] duration-200 hover:border-fg3 focus:border-amb focus:shadow-[0_0_0_4px_var(--amb2)] focus:outline-none";
+const SELECT_ON = "border-amb bg-amb2";
 
 export function FilterBar({
   manufacturers,
@@ -55,21 +57,17 @@ export function FilterBar({
   // On a phone seven dropdowns pushed every piece off the screen, so they fold away.
   const [showFilters, setShowFilters] = useState(false);
 
-  const select = (key: string, label: string, options: { value: string; label: string }[]) => (
-    <select
-      aria-label={label}
+  // With nothing picked the field shows its own name ("Escala"), which is also the "all" choice.
+  const select = (key: string, label: string, options: ListOption[], sort = true) => (
+    <SelectBox
+      ariaLabel={label}
+      placeholder={label}
       value={params.get(key) ?? ""}
-      data-on={Boolean(params.get(key))}
-      onChange={(e) => set(key, e.target.value)}
-      className={SELECT}
-    >
-      <option value="">{label}</option>
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+      onChange={(v) => set(key, v)}
+      sort={sort}
+      className={`${SELECT} ${params.get(key) ? SELECT_ON : ""}`}
+      options={options}
+    />
   );
 
   return (
@@ -109,12 +107,13 @@ export function FilterBar({
         </button>
         <div
           id="filtros"
-          className={`${showFilters ? "appear grid" : "hidden"} w-full grid-cols-2 gap-2 md:contents [&>select]:w-full md:[&>select]:w-auto`}
+          className={`${showFilters ? "appear grid" : "hidden"} w-full grid-cols-2 gap-2 md:contents [&>*]:w-full md:[&>*]:w-auto`}
         >
           {select(
             "escala",
             t("Escala"),
             SCALES.map((s) => ({ value: s.id, label: `${s.label} · ${s.ratio}` })),
+            false,
           )}
           {select(
             "tipo",
@@ -169,18 +168,24 @@ export function FilterBar({
         )}
 
         <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
-          <select
-            aria-label={t("Ordenar")}
-            value={!showPrices && params.get("orden") === "valor" ? "recientes" : (params.get("orden") ?? "recientes")}
-            onChange={(e) => set("orden", e.target.value === "recientes" ? "" : e.target.value)}
-            className={`${SELECT} min-w-0 flex-1 sm:flex-none`}
-          >
-            <option value="recientes">{t("Fecha de alta")}</option>
-            <option value="nombre">{t("Nombre")}</option>
-            {showPrices && <option value="valor">{t("Valor")}</option>}
-            <option value="referencia">{t("Referencia")}</option>
-            <option value="compra">{t("Fecha de compra")}</option>
-          </select>
+          <div className="min-w-0 flex-1 sm:flex-none">
+            <SelectBox
+              ariaLabel={t("Ordenar")}
+              value={
+                !showPrices && params.get("orden") === "valor" ? "recientes" : (params.get("orden") ?? "recientes")
+              }
+              onChange={(v) => set("orden", v === "recientes" ? "" : v)}
+              align="right"
+              className={SELECT}
+              options={[
+                { value: "recientes", label: t("Fecha de alta") },
+                { value: "nombre", label: t("Nombre") },
+                ...(showPrices ? [{ value: "valor", label: t("Valor") }] : []),
+                { value: "referencia", label: t("Referencia") },
+                { value: "compra", label: t("Fecha de compra") },
+              ]}
+            />
+          </div>
           <div className="flex rounded-xl border border-ln2 bg-s1 p-1" role="group" aria-label={t("Vista")}>
             {[
               { id: "cuadricula", icon: LayoutGrid, label: t("Cuadrícula") },

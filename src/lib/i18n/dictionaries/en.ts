@@ -170,7 +170,7 @@ const messages: Record<string, string> = {
     "From Excel: File → Save as → CSV. Required: Fabricante and Escala. Dates like 18/11/2025 and prices like 289,50 are accepted.",
   "Desde el {date}": "Since {date}",
   Deseos: "Wishlist",
-  "Deseos y preventas": "Wishes and pre-orders",
+  "Reservas de compra": "Purchase reservations",
   "Deshacer y vaciar el formulario": "Undo and clear the form",
   Diferencia: "Difference",
   Digital: "Digital",
@@ -243,8 +243,8 @@ const messages: Record<string, string> = {
     "Email confirmed. You can now sign in with your email and password.",
   "Empieza por tu locomotora favorita. Luego podrás filtrar por escala, compañía, época o sistema.":
     "Start with your favourite locomotive. Then you can filter by scale, company, era or system.",
-  "En Inicio te avisamos de los préstamos que se pasan de fecha, las preventas que llegan pronto y las locomotoras que llevan más de un año sin revisar.":
-    "On Home we alert you to overdue loans, pre-orders arriving soon and locomotives not serviced for over a year.",
+  "En Inicio te avisamos de los préstamos que se pasan de fecha, las reservas que llegan pronto y las locomotoras que llevan más de un año sin revisar.":
+    "On Home we alert you to overdue loans, reservations arriving soon and locomotives not serviced for over a year.",
   "En el móvil, abre Railodex en Chrome o Safari:": "On your phone, open Railodex in Chrome or Safari:",
   "En la demo no se puede preguntar a la IA. Con tu cuenta, sí.":
     "You can't ask the AI in the demo. With your account, you can.",
@@ -413,10 +413,8 @@ const messages: Record<string, string> = {
   "La fecha no es válida.": "The date isn't valid.",
   "La pieza que engancha unos vagones con otros. Conviene que todos los de un mismo tren tengan el mismo tipo.":
     "The part that couples wagons to each other. Ideally every vehicle in a train has the same type.",
-  "La preventa {name} tenía que llegar el {date}. Pregunta en la tienda.":
-    "The pre-order {name} was due on {date}. Ask the shop.",
-  "La primera es la portada. Se reducen automáticamente antes de subirlas.":
-    "The first one is the cover. They're shrunk automatically before uploading.",
+  "La reserva {name} tenía que llegar el {date}. Pregunta en la tienda.":
+    "The reservation {name} was due on {date}. Ask the shop.",
   "La página no existe o el artículo ya no está en tu colección.":
     "The page doesn't exist or the item is no longer in your collection.",
   "Las dos contraseñas no coinciden.": "The two passwords don't match.",
@@ -585,9 +583,9 @@ const messages: Record<string, string> = {
   Prestado: "On loan",
   Prestar: "Lend",
   "Prestar este artículo": "Lend this item",
-  Preventa: "Pre-order",
-  Preventas: "Pre-orders",
-  "Preventas pendientes": "Pending pre-orders",
+  Reservado: "Reserved",
+  Reservas: "Reservations",
+  "Reservas pendientes": "Pending reservations",
   Primera: "First class",
   Principal: "Main",
   Prioridad: "Priority",
@@ -619,8 +617,8 @@ const messages: Record<string, string> = {
   "Rellenar las habituales": "Fill in the usual ones",
   Reparación: "Repair",
   Repítela: "Repeat it",
-  "Reservado / preventa": "Reserved / pre-order",
-  "Reservados / preventas": "Reserved / pre-orders",
+  "Reserva de compra": "Purchase reservation",
+  Reservados: "Reserved",
   Restaurante: "Dining car",
   "Revisa los precios: tienen que ser números.": "Check the prices: they must be numbers.",
   "Revisa que todo esté bien. Podrás editarlo cuando quieras.":
@@ -681,7 +679,8 @@ const messages: Record<string, string> = {
   "Stock y fichas de venta": "Stock and sales sheets",
   Subasta: "Auction",
   "Subiendo «{file}»…": 'Uploading "{file}"…',
-  Subtipo: "Subtype",
+  Clase: "Class",
+  Anotaciones: "Annotations",
   Sí: "Yes",
   "Sí, eliminar": "Yes, delete",
   "TU COLECCIÓN": "YOUR COLLECTION",
@@ -707,7 +706,8 @@ const messages: Record<string, string> = {
   "Todavía no está en el catálogo. Rellénalo a mano abajo: cuando lo guardes, quedará para la próxima vez.":
     "It's not in the catalogue yet. Fill it in by hand below: once you save it, it'll be there next time.",
   "Todavía no hay artículos en esta colección.": "There are no items in this collection yet.",
-  "Todavía no lo tienes: está en preventa.": "You don't have it yet: it's on pre-order.",
+  "Todavía no lo tienes: está reservado y aún no ha llegado.":
+    "You don't have it yet: it's reserved and hasn't arrived.",
   Todo: "All",
   "Todo el historial de tu colección. Se añade desde la ficha de cada artículo.":
     "Your collection's full history. Add entries from each item's page.",
@@ -731,7 +731,7 @@ const messages: Record<string, string> = {
     "Your list is empty. Add that locomotive you've been hunting for.",
   "Tu nombre": "Your name",
   "Tu plan": "Your plan",
-  "Tu preventa {name} llega hacia el {date}.": "Your pre-order {name} arrives around {date}.",
+  "Tu reserva {name} llega hacia el {date}.": "Your reservation {name} arrives around {date}.",
   "Tu vitrina está vacía": "Your display cabinet is empty",
   "Tus datos": "Your data",
   Técnico: "Technical",
@@ -863,11 +863,10 @@ const messages: Record<string, string> = {
   "¿Tienes la referencia?": "Do you have the reference?",
   "¿Tu modelo lleva decoder? Si no lo sabes, elige Analógico y cámbialo más tarde.":
     "Does your model have a decoder? If you don't know, choose Analogue and change it later.",
-  "¿Ya lo tienes?": "Do you already have it?",
+  "¿Dónde lo tienes?": "Where is it?",
   "Árbol de ubicaciones": "Location tree",
   "Ép.": "Era",
   Época: "Era",
-  "Época NEM": "NEM era",
   "Época no válida.": "Invalid era.",
   "Época {e}": "Era {e}",
   Épocas: "Eras",
@@ -889,6 +888,26 @@ const messages: Record<string, string> = {
   "Ahora no, ir a la app": "Not now, go to the app",
   "Mostrar contraseña": "Show password",
   "Ocultar contraseña": "Hide password",
+  "¿Qué enganche?": "Which coupler?",
+  "Escribe cuál": "Type which one",
+  "La primera es la portada. Al añadirlas eliges cómo encuadrarlas; se reducen antes de subirlas.":
+    "The first one is the cover. When you add them you choose how to frame them; they're shrunk before uploading.",
+  "Encuadra la foto": "Frame the photo",
+  "Foto {n} de {total}": "Photo {n} of {total}",
+  "Arrastra para moverla y acerca o aleja para elegir qué se ve. Así se verá en la ficha.":
+    "Drag to move it and zoom in or out to choose what shows. This is how it will look on the item page.",
+  "Encuadre de la foto. Usa las flechas para moverla y + o − para acercarla o alejarla.":
+    "Photo framing. Use the arrow keys to move it and + or − to zoom in or out.",
+  "Foto que vas a añadir": "Photo you're adding",
+  Alejar: "Zoom out",
+  Acercar: "Zoom in",
+  Zoom: "Zoom",
+  "Foto entera": "Whole photo",
+  "Llenar el marco": "Fill the frame",
+  "No añadir esta foto": "Don't add this photo",
+  "Preparando…": "Preparing…",
+  "Usar foto": "Use photo",
+  Encuadrar: "Frame",
 };
 
 export default messages;

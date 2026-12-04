@@ -23,14 +23,16 @@ import {
   StepRolling,
   StepSystem,
   StepTraction,
+  type NewPhoto,
 } from "./steps";
 import { useT } from "@/lib/i18n/client";
 
-type StepId = "tipo" | "traccion" | "sistema" | "identificacion" | "compra" | "fotos" | "revision";
+type StepId = "tipo" | "traccion" | "clase" | "sistema" | "identificacion" | "compra" | "fotos" | "revision";
 
 const STEP_LABELS: Record<StepId, string> = {
   tipo: msg("Tipo"),
   traccion: msg("Tracción"),
+  clase: msg("Clase"),
   sistema: msg("Sistema"),
   identificacion: msg("Identificación"),
   compra: msg("Compra y origen"),
@@ -55,7 +57,7 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
   const [step, setStep] = useState<StepId>(mode === "editar" ? "identificacion" : "tipo");
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [keptPhotos, setKeptPhotos] = useState(existingPhotos);
-  const [newPhotos, setNewPhotos] = useState<{ file: File; url: string }[]>([]);
+  const [newPhotos, setNewPhotos] = useState<NewPhoto[]>([]);
   const [error, setError] = useState("");
   const [saving, startSaving] = useTransition();
 
@@ -80,7 +82,8 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
   const rolling = form.kind === "coche" || form.kind === "vagon";
   const steps = useMemo<StepId[]>(() => {
     const list: StepId[] = ["tipo"];
-    if (tractor || rolling) list.push("traccion");
+    if (tractor) list.push("traccion");
+    if (rolling) list.push("clase");
     if (tractor) list.push("sistema");
     list.push("identificacion", "compra", "fotos", "revision");
     return list;
@@ -184,7 +187,7 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
             <div className="mt-5 flex flex-col gap-6">
               {step === "tipo" && <StepKind {...stepProps} />}
               {step === "traccion" && tractor && <StepTraction {...stepProps} />}
-              {step === "traccion" && rolling && <StepRolling {...stepProps} />}
+              {step === "clase" && rolling && <StepRolling {...stepProps} />}
               {step === "sistema" && <StepSystem {...stepProps} addresses={addresses} itemId={initial?.id} />}
               {step === "identificacion" && <StepIdentity {...stepProps} />}
               {step === "compra" && <StepPurchase {...stepProps} />}

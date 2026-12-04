@@ -8,6 +8,7 @@ import { EVENT_KINDS, STATUSES } from "@/lib/catalog";
 import { todayISO } from "@/lib/dates";
 import type { Kind } from "@/lib/catalog";
 import { PhotoBox, btn, field, Label } from "@/components/ui";
+import { SelectBox } from "@/components/listbox";
 import { addEvent, deleteEvent, deleteItem, setStatus, type EventState } from "./actions";
 import { useT } from "@/lib/i18n/client";
 
@@ -79,24 +80,19 @@ export function StatusSelect({ itemId, status }: { itemId: string; status: strin
   const [shown, setShown] = useOptimistic(status);
   const [, start] = useTransition();
   return (
-    <select
-      aria-label={t("Estado del artículo")}
+    <SelectBox
+      ariaLabel={t("Estado del artículo")}
       value={shown}
-      onChange={(e) => {
-        const next = e.target.value;
+      onChange={(next) =>
         start(async () => {
           setShown(next);
           await setStatus(itemId, next);
-        });
-      }}
-      className="h-9 rounded-lg border border-ln2 bg-s1 px-2 text-[16px]"
-    >
-      {STATUSES.map((s) => (
-        <option key={s.id} value={s.id}>
-          {t(s.label)}
-        </option>
-      ))}
-    </select>
+        })
+      }
+      align="right"
+      className="h-9 rounded-lg border border-ln2 bg-s1 px-2.5 text-[16px] hover:border-fg3 focus:border-amb focus:outline-none"
+      options={STATUSES.map((s) => ({ value: s.id, label: t(s.label) }))}
+    />
   );
 }
 
@@ -188,13 +184,12 @@ export function AddEventForm({ itemId, showPrices }: { itemId: string; showPrice
       <div className={`grid gap-2 ${showPrices ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         <div>
           <Label htmlFor="ev-kind">{t("Tipo")}</Label>
-          <select id="ev-kind" name="kind" defaultValue={state.values?.kind} className={field}>
-            {EVENT_KINDS.map((k) => (
-              <option key={k.id} value={k.id}>
-                {t(k.label)}
-              </option>
-            ))}
-          </select>
+          <SelectBox
+            id="ev-kind"
+            name="kind"
+            defaultValue={state.values?.kind ?? EVENT_KINDS[0].id}
+            options={EVENT_KINDS.map((k) => ({ value: k.id, label: t(k.label), last: k.id === "otro" }))}
+          />
         </div>
         <div>
           <Label htmlFor="ev-date">{t("Fecha")}</Label>

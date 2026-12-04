@@ -12,7 +12,7 @@ import type { Locale } from "@/lib/i18n/config";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t("Deseos y preventas") };
+  return { title: t("Reservas de compra") };
 }
 
 const PRIORITY = {
@@ -55,7 +55,7 @@ export default async function DeseosPage() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end gap-3">
         <div className="mr-auto">
-          <h1 className="font-display text-[34px] font-bold tracking-tight">{t("Deseos y preventas")}</h1>
+          <h1 className="font-display text-[34px] font-bold tracking-tight">{t("Reservas de compra")}</h1>
           <p className="mt-1 text-fg2">
             {t("Lo que quieres y lo que ya has reservado. Cuando llegue, pásalo a tu colección con un botón.")}
           </p>
@@ -72,20 +72,14 @@ export default async function DeseosPage() {
       ) : (
         <>
           <div className={`grid grid-cols-2 gap-3 ${showPrices ? "lg:grid-cols-4" : ""}`}>
-            <Mini label={t("Preventas")} value={String(reserved.length)} />
+            <Mini label={t("Reservas")} value={String(reserved.length)} />
             {showPrices && <Mini label={t("Pendiente de pagar")} value={money(pendingToPay, locale)} />}
             <Mini label={t("Deseos")} value={String(wanted.length)} />
             {showPrices && <Mini label={t("Coste de la lista")} value={money(wantedTotal, locale)} />}
           </div>
 
           {reserved.length > 0 && (
-            <Section
-              title={t("Reservados / preventas")}
-              wishes={reserved}
-              t={t}
-              locale={locale}
-              showPrices={showPrices}
-            />
+            <Section title={t("Reservados")} wishes={reserved} t={t} locale={locale} showPrices={showPrices} />
           )}
           {wanted.length > 0 && (
             <Section title={t("Lista de deseos")} wishes={wanted} t={t} locale={locale} showPrices={showPrices} />

@@ -68,16 +68,21 @@ export const WHEEL_ARRANGEMENTS: Record<Traction, { uic: string; alt?: string }[
   ],
 };
 
+/** From smallest to largest; lists show them in this order, not alphabetically. */
 export const SCALES = [
-  { id: "H0", label: msg("H0"), ratio: "1:87", gauge: "16,5 mm", color: "var(--sc-h0)" },
-  { id: "N", label: msg("N"), ratio: "1:160", gauge: "9 mm", color: "var(--sc-n)" },
-  { id: "TT", label: msg("TT"), ratio: "1:120", gauge: "12 mm", color: "var(--sc-tt)" },
   { id: "Z", label: msg("Z"), ratio: "1:220", gauge: "6,5 mm", color: "var(--sc-z)" },
-  { id: "0", label: msg("0"), ratio: "1:43,5", gauge: "32 mm", color: "var(--sc-0)" },
-  { id: "1", label: msg("1"), ratio: "1:32", gauge: "45 mm", color: "var(--sc-1)" },
-  { id: "G", label: msg("G"), ratio: "1:22,5", gauge: "45 mm", color: "var(--sc-g)" },
+  { id: "N", label: msg("N"), ratio: "1:160", gauge: "9 mm", color: "var(--sc-n)" },
+  { id: "Nm", label: msg("Nm"), ratio: "1:160", gauge: "6,5 mm", color: "var(--sc-n)" },
+  { id: "TT", label: msg("TT"), ratio: "1:120", gauge: "12 mm", color: "var(--sc-tt)" },
+  { id: "H0", label: msg("H0"), ratio: "1:87", gauge: "16,5 mm", color: "var(--sc-h0)" },
   { id: "H0m", label: msg("H0m"), ratio: "1:87", gauge: "12 mm", color: "var(--sc-h0)" },
   { id: "H0e", label: msg("H0e"), ratio: "1:87", gauge: "9 mm", color: "var(--sc-h0)" },
+  { id: "00", label: msg("00"), ratio: "1:76", gauge: "16,5 mm", color: "var(--sc-h0)" },
+  { id: "0n30", label: msg("0n30"), ratio: "1:48", gauge: "16,5 mm", color: "var(--sc-0)" },
+  { id: "0", label: msg("0"), ratio: "1:43,5", gauge: "32 mm", color: "var(--sc-0)" },
+  { id: "0m", label: msg("0m"), ratio: "1:43,5", gauge: "22,5 mm", color: "var(--sc-0)" },
+  { id: "1", label: msg("1"), ratio: "1:32", gauge: "45 mm", color: "var(--sc-1)" },
+  { id: "G", label: msg("G"), ratio: "1:22,5", gauge: "45 mm", color: "var(--sc-g)" },
 ] as const;
 
 export const EPOCHS = ["I", "II", "III", "IV", "V", "VI"] as const;
@@ -90,6 +95,7 @@ export const MANUFACTURERS = [
   "Fleischmann",
   "Piko",
   "Arnold",
+  "Bemo",
   "Electrotren",
   "Ibertren",
   "Mabar",
@@ -122,25 +128,29 @@ export const MANUFACTURERS = [
 ] as const;
 
 export const RAILWAYS = [
-  "RENFE",
-  "Renfe Operadora",
-  "FEVE",
-  "FGC",
-  "Euskotren",
+  "BR",
+  "BVZ",
+  "CFL",
   "CP",
+  "ČSD",
   "DB",
   "DB AG",
+  "DFB",
   "DR",
-  "SNCF",
+  "Euskotren",
+  "FEVE",
+  "FGC",
   "FS",
-  "SBB",
-  "ÖBB",
+  "MGB",
   "NS",
-  "SNCB",
-  "CFL",
-  "ČSD",
+  "ÖBB",
   "PKP",
-  "BR",
+  "RENFE",
+  "Renfe Operadora",
+  "RhB",
+  "SBB",
+  "SNCB",
+  "SNCF",
   msg("Privada"),
   msg("Otra"),
 ] as const;
@@ -222,7 +232,7 @@ export const CONDITIONS = [
 
 export const STATUSES = [
   { id: "coleccion", label: msg("En mi colección") },
-  { id: "preventa", label: msg("Reservado / preventa") },
+  { id: "preventa", label: msg("Reserva de compra") },
   { id: "prestada", label: msg("Prestado") },
   { id: "vendida", label: msg("Vendido") },
 ] as const;
@@ -242,6 +252,9 @@ export const COUPLERS = [
   "Kadee",
   "Rapido",
   msg("Tornillo"),
+  "Roco",
+  "Bemo",
+  "Fleischmann",
   msg("Otro"),
 ] as const;
 

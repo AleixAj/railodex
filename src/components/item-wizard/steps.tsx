@@ -2,7 +2,7 @@
 
 // One component per wizard step. Each gets the form plus the setters it needs.
 
-import type { Dispatch, SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { Cpu, Gauge, ImagePlus, TriangleAlert } from "lucide-react";
 import {
   CONDITIONS,
@@ -30,6 +30,8 @@ import { HELP } from "@/lib/help";
 import { WheelDiagram } from "@/components/wheel-diagram";
 import type { ItemPayload } from "@/app/(app)/anadir/actions";
 import { Choice, FunctionsEditor, PhotoThumb, Toggle } from "./fields";
+import { PhotoCropper } from "./photo-cropper";
+import { ComboBox, SelectBox } from "@/components/listbox";
 import { useT } from "@/lib/i18n/client";
 import { usePricesShown } from "@/components/prices-context";
 
@@ -100,20 +102,17 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
             >
               {t("Rodaje")}
             </HelpLabel>
-            <select
+            <SelectBox
               id="wa"
-              className={field}
+              mono
+              placeholder={t("Sin indicar")}
               value={form.details.wheelArrangement ?? ""}
-              onChange={(e) => setD("wheelArrangement", e.target.value || undefined)}
-            >
-              <option value="">{t("Sin indicar")}</option>
-              {WHEEL_ARRANGEMENTS[form.traction as Traction].map((w) => (
-                <option key={w.uic} value={w.uic}>
-                  {w.uic}
-                  {w.alt && w.alt !== w.uic ? `  ·  ${w.alt}` : ""}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setD("wheelArrangement", v || undefined)}
+              options={WHEEL_ARRANGEMENTS[form.traction as Traction].map((w) => ({
+                value: w.uic,
+                label: w.alt && w.alt !== w.uic ? `${w.uic}  ·  ${w.alt}` : w.uic,
+              }))}
+            />
           </div>
           {form.details.wheelArrangement && (
             <div className="rounded-lg border border-ln bg-s3 p-3">
@@ -196,14 +195,11 @@ export function StepRolling({ form, setD }: StepProps) {
   const kind = form.kind;
   return (
     <>
-      <div>
-        <Label>{t("Subtipo")}</Label>
-        <Choice
-          options={WAGON_SUBTYPES[kind as "coche" | "vagon"].map((w) => ({ id: w, label: w }))}
-          value={form.details.wagonSubtype ?? ""}
-          onChange={(v) => setD("wagonSubtype", v)}
-        />
-      </div>
+      <Choice
+        options={WAGON_SUBTYPES[kind as "coche" | "vagon"].map((w) => ({ id: w, label: w }))}
+        value={form.details.wagonSubtype ?? ""}
+        onChange={(v) => setD("wagonSubtype", v)}
+      />
       <div className="flex flex-col gap-2">
         <Toggle
           label={t("Iluminación interior")}
@@ -216,6 +212,19 @@ export function StepRolling({ form, setD }: StepProps) {
           onChange={(v) => setD("closeCoupling", v)}
         />
       </div>
+      {kind === "coche" && (
+        <div>
+          <Label htmlFor="annotations">{t("Anotaciones")}</Label>
+          <textarea
+            id="annotations"
+            rows={4}
+            maxLength={2000}
+            className={`${field} h-auto py-2.5`}
+            value={form.details.annotations ?? ""}
+            onChange={(e) => setD("annotations", e.target.value)}
+          />
+        </div>
+      )}
     </>
   );
 }
@@ -290,19 +299,13 @@ export function StepSystem({
             </div>
             <div>
               <Label htmlFor="decoder">{t("Marca y modelo")}</Label>
-              <input
+              <ComboBox
                 id="decoder"
-                list="decoders"
-                className={field}
                 value={form.details.decoder ?? ""}
-                onChange={(e) => setD("decoder", e.target.value)}
+                onChange={(v) => setD("decoder", v)}
                 placeholder={t("p. ej. ESU LokSound 5")}
+                options={DECODER_BRANDS.map((d) => ({ value: d, label: t(d), last: d === "Otro" }))}
               />
-              <datalist id="decoders">
-                {DECODER_BRANDS.map((d) => (
-                  <option key={d} value={d} />
-                ))}
-              </datalist>
             </div>
             <div>
               <HelpLabel htmlFor="addr" hint="1 – 10239" help={HELP.address}>
@@ -414,19 +417,13 @@ export function StepIdentity({ form, set, setD }: StepProps) {
         <Label htmlFor="mf" hint={t("obligatorio")}>
           {t("Fabricante")}
         </Label>
-        <input
+        <ComboBox
           id="mf"
-          list="mfs"
-          className={field}
           value={form.manufacturer}
-          onChange={(e) => set("manufacturer", e.target.value)}
+          onChange={(v) => set("manufacturer", v)}
           placeholder={t("p. ej. Roco")}
+          options={MANUFACTURERS.map((m) => ({ value: m, label: t(m), last: m === "Otro" }))}
         />
-        <datalist id="mfs">
-          {MANUFACTURERS.map((m) => (
-            <option key={m} value={m} />
-          ))}
-        </datalist>
       </div>
       <div>
         <HelpLabel htmlFor="ref" help={HELP.catalogRef}>
@@ -465,19 +462,13 @@ export function StepIdentity({ form, set, setD }: StepProps) {
       </div>
       <div>
         <Label htmlFor="rw">{t("Compañía")}</Label>
-        <input
+        <ComboBox
           id="rw"
-          list="rws"
-          className={field}
           value={form.railway}
-          onChange={(e) => set("railway", e.target.value)}
+          onChange={(v) => set("railway", v)}
           placeholder={t("p. ej. RENFE")}
+          options={RAILWAYS.map((r) => ({ value: r, label: t(r), last: r === "Otra" }))}
         />
-        <datalist id="rws">
-          {RAILWAYS.map((r) => (
-            <option key={r} value={r} />
-          ))}
-        </datalist>
       </div>
       <div>
         <HelpLabel htmlFor="road" help={HELP.roadNumber}>
@@ -492,7 +483,7 @@ export function StepIdentity({ form, set, setD }: StepProps) {
         />
       </div>
       <div className="sm:col-span-2">
-        <HelpLabel help={HELP.epoch}>{t("Época NEM")}</HelpLabel>
+        <HelpLabel help={HELP.epoch}>{t("Época")}</HelpLabel>
         <Choice
           options={EPOCHS.map((e) => ({ id: e, label: e }))}
           value={form.epoch}
@@ -514,19 +505,7 @@ export function StepIdentity({ form, set, setD }: StepProps) {
         <HelpLabel htmlFor="coupler" help={HELP.coupler}>
           {t("Enganche")}
         </HelpLabel>
-        <select
-          id="coupler"
-          className={field}
-          value={form.details.coupler ?? ""}
-          onChange={(e) => setD("coupler", e.target.value || undefined)}
-        >
-          <option value="">{t("Sin indicar")}</option>
-          {COUPLERS.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
+        <CouplerField value={form.details.coupler} onChange={(v) => setD("coupler", v)} />
       </div>
       <div>
         <Label htmlFor="year">{t("Año del modelo")}</Label>
@@ -579,6 +558,37 @@ export function StepIdentity({ form, set, setD }: StepProps) {
           onChange={(e) => setD("limitedEdition", e.target.value)}
         />
       </div>
+    </div>
+  );
+}
+
+// "Otro" opens a box to type the coupler; what's typed is saved as the coupler itself.
+function CouplerField({ value, onChange }: { value?: string; onChange: (v: string | undefined) => void }) {
+  const t = useT();
+  const known = (v?: string) => !!v && (COUPLERS as readonly string[]).includes(v) && v !== "Otro";
+  const [other, setOther] = useState(() => !!value && !known(value));
+  return (
+    <div className="flex flex-col gap-2">
+      <SelectBox
+        id="coupler"
+        placeholder={t("Sin indicar")}
+        value={other ? "Otro" : (value ?? "")}
+        onChange={(v) => {
+          setOther(v === "Otro");
+          onChange(v === "Otro" ? (known(value) ? undefined : value) : v || undefined);
+        }}
+        options={COUPLERS.map((c) => ({ value: c, label: t(c), last: c === "Otro" }))}
+      />
+      {other && (
+        <input
+          aria-label={t("¿Qué enganche?")}
+          className={field}
+          value={value ?? ""}
+          onChange={(e) => onChange(e.target.value || undefined)}
+          placeholder={t("Escribe cuál")}
+          autoFocus
+        />
+      )}
     </div>
   );
 }
@@ -661,7 +671,7 @@ export function StepPurchase({ form, set, setD }: StepProps) {
         />
       </div>
       <div className="sm:col-span-2">
-        <Label>{t("¿Ya lo tienes?")}</Label>
+        <Label>{t("¿Dónde lo tienes?")}</Label>
         <Choice
           options={STATUSES.map((s) => ({ id: s.id, label: s.label }))}
           value={form.status}
@@ -675,19 +685,43 @@ export function StepPurchase({ form, set, setD }: StepProps) {
 export type PhotoState = {
   keptPhotos: { id: string; path: string; url: string }[];
   setKeptPhotos: Dispatch<SetStateAction<{ id: string; path: string; url: string }[]>>;
-  newPhotos: { file: File; url: string }[];
-  setNewPhotos: Dispatch<SetStateAction<{ file: File; url: string }[]>>;
+  newPhotos: NewPhoto[];
+  setNewPhotos: Dispatch<SetStateAction<NewPhoto[]>>;
 };
+
+/** A photo picked in this session: `file` is the framed one, `source` the original to frame again. */
+export type NewPhoto = { file: File; url: string; source: File };
 
 export function StepPhotos({ form, set, keptPhotos, setKeptPhotos, newPhotos, setNewPhotos }: StepProps & PhotoState) {
   const t = useT();
   const isDemo = useIsDemo();
+  // Photos waiting to be framed, one at a time. `replace` = framing again a photo already added.
+  const [queue, setQueue] = useState<{ source: File; replace?: string }[]>([]);
+  const [batch, setBatch] = useState(0);
+  const current = queue[0];
+  const next = () => setQueue((q) => q.slice(1));
+  const room = 8 - keptPhotos.length - newPhotos.length - queue.length;
   return (
     <>
+      <PhotoCropper
+        file={current?.source ?? null}
+        position={{ n: batch - queue.length + 1, total: batch }}
+        onSkip={next}
+        onDone={(file) => {
+          const url = URL.createObjectURL(file);
+          const replace = current?.replace;
+          setNewPhotos((ps) => {
+            if (!replace) return [...ps, { file, url, source: current!.source }];
+            URL.revokeObjectURL(replace);
+            return ps.map((p) => (p.url === replace ? { file, url, source: p.source } : p));
+          });
+          next();
+        }}
+      />
       <div>
         <Label>{t("Fotos")}</Label>
         <p className="mb-3 text-[17px] text-fg3">
-          {t("La primera es la portada. Se reducen automáticamente antes de subirlas.")}
+          {t("La primera es la portada. Al añadirlas eliges cómo encuadrarlas; se reducen antes de subirlas.")}
         </p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {keptPhotos.map((p, i) => (
@@ -703,6 +737,10 @@ export function StepPhotos({ form, set, keptPhotos, setKeptPhotos, newPhotos, se
               key={p.url}
               url={p.url}
               first={keptPhotos.length === 0 && i === 0}
+              onCrop={() => {
+                setBatch(1);
+                setQueue([{ source: p.source, replace: p.url }]);
+              }}
               onRemove={() => {
                 URL.revokeObjectURL(p.url);
                 setNewPhotos((ps) => ps.filter((x) => x.url !== p.url));
@@ -714,7 +752,7 @@ export function StepPhotos({ form, set, keptPhotos, setKeptPhotos, newPhotos, se
               {t(DEMO_UPLOAD_NOTE)}
             </p>
           )}
-          {!isDemo && keptPhotos.length + newPhotos.length < 8 && (
+          {!isDemo && room > 0 && (
             <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-ln2 bg-s3 text-fg2 hover:border-amb hover:text-ambtx">
               <ImagePlus className="h-7 w-7" strokeWidth={1.5} />
               <span className="text-[17px]">{t("Añadir fotos")}</span>
@@ -724,9 +762,11 @@ export function StepPhotos({ form, set, keptPhotos, setKeptPhotos, newPhotos, se
                 multiple
                 className="sr-only"
                 onChange={(e) => {
-                  const files = [...(e.target.files ?? [])].slice(0, 8 - keptPhotos.length - newPhotos.length);
-                  setNewPhotos((ps) => [...ps, ...files.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
+                  const files = [...(e.target.files ?? [])].slice(0, room);
                   e.target.value = "";
+                  if (!files.length) return;
+                  setBatch(files.length);
+                  setQueue(files.map((source) => ({ source })));
                 }}
               />
             </label>

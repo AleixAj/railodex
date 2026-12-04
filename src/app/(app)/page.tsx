@@ -98,7 +98,7 @@ export default async function InicioPage() {
         <QuickAction
           href="/deseos"
           icon={Heart}
-          title={t("Deseos y preventas")}
+          title={t("Reservas de compra")}
           text={t("Lo que quieres y lo que esperas")}
         />
         <QuickAction href="/importar" icon={FileUp} title={t("Importar mi lista")} text={t("Desde Excel o CSV")} />
@@ -294,7 +294,7 @@ export default async function InicioPage() {
                       </Link>
                     }
                   >
-                    {t("Preventas pendientes")}
+                    {t("Reservas pendientes")}
                   </SectionTitle>
                   <ul className="mt-3 flex flex-col gap-3">
                     {(reservedWishes ?? []).map((w) => (
