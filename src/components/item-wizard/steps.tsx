@@ -32,6 +32,7 @@ import type { ItemPayload } from "@/app/(app)/anadir/actions";
 import { Choice, FunctionsEditor, PhotoThumb, Toggle } from "./fields";
 import { PhotoCropper } from "./photo-cropper";
 import { ComboBox, SelectBox } from "@/components/listbox";
+import { DateField } from "@/components/date-field";
 import { useT } from "@/lib/i18n/client";
 import { usePricesShown } from "@/components/prices-context";
 
@@ -614,13 +615,7 @@ export function StepPurchase({ form, set, setD }: StepProps) {
       )}
       <div>
         <Label htmlFor="pdate">{t("Fecha de compra")}</Label>
-        <input
-          id="pdate"
-          type="date"
-          className={field}
-          value={form.purchase_date}
-          onChange={(e) => set("purchase_date", e.target.value)}
-        />
+        <DateField id="pdate" value={form.purchase_date} onChange={(v) => set("purchase_date", v)} />
       </div>
       <div className="sm:col-span-2">
         <Label>{t("Origen")}</Label>

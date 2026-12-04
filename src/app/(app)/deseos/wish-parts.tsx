@@ -6,6 +6,7 @@ import { KINDS, MANUFACTURERS, RAILWAYS, SCALES } from "@/lib/catalog";
 import { btn, field, Label } from "@/components/ui";
 import { ComboBox, SelectBox } from "@/components/listbox";
 import { deleteWish, saveWish, wishToCollection, type WishState } from "./actions";
+import { DateField } from "@/components/date-field";
 import { useT } from "@/lib/i18n/client";
 import { usePricesShown } from "@/components/prices-context";
 
@@ -210,13 +211,7 @@ export function WishDialog({ wish, trigger }: { wish?: Wish; trigger: "nuevo" | 
               )}
               <div>
                 <Label htmlFor="w-date">{t("Llegada prevista")}</Label>
-                <input
-                  id="w-date"
-                  name="expected_date"
-                  type="date"
-                  defaultValue={initial("expected_date")}
-                  className={field}
-                />
+                <DateField id="w-date" name="expected_date" defaultValue={initial("expected_date")} />
               </div>
             </div>
           )}

@@ -10,6 +10,7 @@ import type { Kind } from "@/lib/catalog";
 import { PhotoBox, btn, field, Label } from "@/components/ui";
 import { SelectBox } from "@/components/listbox";
 import { addEvent, deleteEvent, deleteItem, setStatus, type EventState } from "./actions";
+import { DateField } from "@/components/date-field";
 import { useT } from "@/lib/i18n/client";
 
 type GalleryPhoto = { full: string; thumb: string };
@@ -193,11 +194,10 @@ export function AddEventForm({ itemId, showPrices }: { itemId: string; showPrice
         </div>
         <div>
           <Label htmlFor="ev-date">{t("Fecha")}</Label>
-          <input
+          <DateField
             id="ev-date"
             name="happened_on"
-            type="date"
-            className={field}
+            clearable={false}
             defaultValue={state.values?.happened_on ?? todayISO()}
           />
         </div>

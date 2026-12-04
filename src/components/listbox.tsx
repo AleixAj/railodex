@@ -8,7 +8,7 @@
 // They work both controlled (value + onChange) and inside a plain <form> (name + defaultValue):
 // then a hidden input carries the value, and resetting the form puts the default back.
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { field } from "@/components/ui";
 
@@ -27,7 +27,7 @@ const fold = (s: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
-type ValueProps = {
+export type ValueProps = {
   value?: string;
   defaultValue?: string;
   onChange?: (v: string) => void;
@@ -36,7 +36,10 @@ type ValueProps = {
 };
 
 /** Controlled when `value` is given; otherwise keeps its own value and follows form resets. */
-function useValue({ value, defaultValue = "", onChange }: ValueProps, wrap: React.RefObject<HTMLDivElement | null>) {
+export function useValue(
+  { value, defaultValue = "", onChange }: ValueProps,
+  wrap: React.RefObject<HTMLDivElement | null>,
+) {
   const [own, setOwn] = useState(defaultValue);
   const controlled = value !== undefined;
   const latestDefault = useRef(defaultValue);
@@ -88,6 +91,41 @@ function usePopup(count: number, wrap: React.RefObject<HTMLDivElement | null>) {
   return { open, setOpen, active, setActive, list, move };
 }
 
+/**
+ * Opens a pop-up upwards when it wouldn't fit below its field (near the bottom of the
+ * window or of a dialog), then scrolls just enough to show it whole. The pop-up starts
+ * with `top-full mt-1.5`; this swaps those classes on the element itself after measuring.
+ */
+export function useFlipUp(popup: React.RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const el = popup.current;
+    const anchor = el?.parentElement;
+    if (!el || !anchor) return;
+    const box = anchor.getBoundingClientRect();
+    const clip = anchor.closest("dialog")?.getBoundingClientRect();
+    const bottom = Math.min(window.innerHeight, clip?.bottom ?? Infinity);
+    const top = Math.max(0, clip?.top ?? 0);
+    const need = el.getBoundingClientRect().height + 8;
+    if (bottom - box.bottom < need && box.top - top > bottom - box.bottom) {
+      el.classList.remove("top-full", "mt-1.5");
+      el.classList.add("bottom-full", "mb-1.5", "origin-bottom");
+    }
+    const frame = requestAnimationFrame(() => el.scrollIntoView({ block: "nearest" }));
+    return () => cancelAnimationFrame(frame);
+  }, [popup]);
+}
+
+/** A pop-up panel under its field that opens upwards when there's no room below. */
+export function FlipPanel({ className = "", children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
+  const ref = useRef<HTMLDivElement>(null);
+  useFlipUp(ref);
+  return (
+    <div ref={ref} {...rest} className={`${className} top-full mt-1.5`}>
+      {children}
+    </div>
+  );
+}
+
 function Popup({
   id,
   listRef,
@@ -109,14 +147,15 @@ function Popup({
   empty?: string;
   align: "left" | "right";
 }) {
+  useFlipUp(listRef);
   return (
     <ul
       ref={listRef}
       id={id}
       role="listbox"
-      className={`pop-in absolute top-full z-40 mt-1.5 max-h-72 w-max max-w-[min(340px,90vw)] min-w-full overflow-y-auto overscroll-contain rounded-xl border border-ln2 bg-s1 p-1.5 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.45)] ${
+      className={`pop-in absolute z-40 max-h-72 w-max max-w-[min(340px,90vw)] min-w-full overflow-y-auto overscroll-contain rounded-xl border border-ln2 bg-s1 p-1.5 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.45)] ${
         align === "right" ? "right-0" : "left-0"
-      }`}
+      } top-full mt-1.5`}
     >
       {options.length === 0 && empty && <li className="px-3 py-2.5 text-[16px] text-fg3">{empty}</li>}
       {options.map((o, i) => {

@@ -10,6 +10,7 @@ import type { ItemDocument, ItemLoan } from "@/lib/types";
 import { Card, SectionTitle, btn, field, Label } from "@/components/ui";
 import { DEMO_UPLOAD_NOTE, useIsDemo } from "@/components/demo-context";
 import { deleteDocument, deleteLoan, lendItem, returnItem, saveDocument, type LoanState } from "./extra-actions";
+import { DateField } from "@/components/date-field";
 import { useT } from "@/lib/i18n/client";
 
 // ─── Loans ───────────────────────────────────────────────────
@@ -115,19 +116,18 @@ export function LoanCard({ itemId, loans }: { itemId: string; loans: ItemLoan[] 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="loan-from">{t("Fecha del préstamo")}</Label>
-              <input
+              <DateField
                 id="loan-from"
                 name="lent_on"
-                type="date"
+                clearable={false}
                 defaultValue={state.values?.lent_on ?? today}
-                className={field}
               />
             </div>
             <div>
               <Label htmlFor="loan-due" hint={t("opcional")}>
                 {t("Te lo devuelve el")}
               </Label>
-              <input id="loan-due" name="due_on" type="date" defaultValue={state.values?.due_on} className={field} />
+              <DateField id="loan-due" name="due_on" defaultValue={state.values?.due_on} />
             </div>
           </div>
           <div>

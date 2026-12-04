@@ -915,6 +915,13 @@ const messages: Record<string, string> = {
   "Preparando…": "Preparant…",
   "Usar foto": "Fer servir la foto",
   Encuadrar: "Enquadrar",
+  Hoy: "Avui",
+  Borrar: "Esborrar",
+  Mes: "Mes",
+  Año: "Any",
+  "Elegir fecha": "Triar la data",
+  "Mes anterior": "Mes anterior",
+  "Mes siguiente": "Mes següent",
 };
 
 export default messages;
