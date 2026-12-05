@@ -31,6 +31,7 @@ import { WheelDiagram } from "@/components/wheel-diagram";
 import type { ItemPayload } from "@/app/(app)/anadir/actions";
 import { Choice, FunctionsEditor, PhotoThumb, Toggle } from "./fields";
 import { PhotoCropper } from "./photo-cropper";
+import { WheelPicker } from "./wheel-picker";
 import { ComboBox, SelectBox } from "@/components/listbox";
 import { DateField } from "@/components/date-field";
 import { useT } from "@/lib/i18n/client";
@@ -89,43 +90,49 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
         options={TRACTIONS.map((t) => ({ id: t.id, label: t.label }))}
         value={form.traction ?? ""}
         onChange={(v) =>
-          setForm((f) => ({ ...f, traction: v, details: { ...f.details, wheelArrangement: undefined } }))
+          setForm((f) => {
+            // Keep the wheel arrangement if the new traction also has it (Bo'Bo' is diesel and electric)
+            const wa = f.details.wheelArrangement;
+            const keep = wa && WHEEL_ARRANGEMENTS[v as Traction]?.some((w) => w.uic === wa);
+            return { ...f, traction: v, details: { ...f.details, wheelArrangement: keep ? wa : undefined } };
+          })
         }
         big
       />
-      {form.traction && (
-        <div className="grid gap-5 sm:grid-cols-[1fr_auto]">
-          <div>
-            <HelpLabel
-              htmlFor="wa"
-              hint={form.traction === "vapor" ? "UIC · Whyte" : "UIC · AAR"}
-              help={HELP.wheelArrangement}
-            >
-              {t("Rodaje")}
-            </HelpLabel>
-            <SelectBox
-              id="wa"
-              mono
-              placeholder={t("Sin indicar")}
-              value={form.details.wheelArrangement ?? ""}
-              onChange={(v) => setD("wheelArrangement", v || undefined)}
-              options={WHEEL_ARRANGEMENTS[form.traction as Traction].map((w) => ({
-                value: w.uic,
-                label: w.alt && w.alt !== w.uic ? `${w.uic}  ·  ${w.alt}` : w.uic,
-              }))}
+      <div className="grid gap-5 sm:grid-cols-[1fr_auto]">
+        <div>
+          <HelpLabel
+            htmlFor="wa"
+            hint={!form.traction ? "UIC" : form.traction === "vapor" ? "UIC · Whyte" : "UIC · AAR"}
+            help={HELP.wheelArrangement}
+          >
+            {t("Rodaje")}
+          </HelpLabel>
+          <WheelPicker
+            id="wa"
+            traction={(form.traction as Traction | null) || null}
+            value={form.details.wheelArrangement}
+            onChange={(v, traction) =>
+              setForm((f) => ({
+                ...f,
+                // Picking from the full list also tells us how the engine moves
+                traction: f.traction || traction,
+                details: { ...f.details, wheelArrangement: v },
+              }))
+            }
+          />
+        </div>
+        {form.details.wheelArrangement && (
+          <div className="rounded-lg border border-ln bg-s3 p-3">
+            <p className="font-mono text-[14px] text-fg3">{t("VISTA DEL RODAJE")}</p>
+            <WheelDiagram
+              uic={form.details.wheelArrangement}
+              traction={form.traction}
+              label={t("Rodaje {uic}", { uic: form.details.wheelArrangement })}
             />
           </div>
-          {form.details.wheelArrangement && (
-            <div className="rounded-lg border border-ln bg-s3 p-3">
-              <p className="font-mono text-[14px] text-fg3">{t("VISTA DEL RODAJE")}</p>
-              <WheelDiagram
-                uic={form.details.wheelArrangement}
-                label={t("Rodaje {uic}", { uic: form.details.wheelArrangement })}
-              />
-            </div>
-          )}
-        </div>
-      )}
+        )}
+      </div>
       {form.traction === "vapor" && (
         <div className="flex flex-col gap-2">
           <Toggle label={t("Con ténder")} value={form.details.tender} onChange={(v) => setD("tender", v)} />

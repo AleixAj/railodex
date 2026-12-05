@@ -1,5 +1,8 @@
 // Traducciones. La clave es el texto en español.
 const messages: Record<string, string> = {
+  "Elegir rodaje": "Choisir la disposition d'essieux",
+  "Elige el rodaje": "Choisis la disposition d'essieux",
+  "Quitar el rodaje": "Retirer la disposition d'essieux",
   ", abajo en el centro.": ", en bas au centre.",
   ", {n} sin importar (faltaban datos o se llegó al límite)":
     ", {n} non importés (données manquantes ou limite atteinte)",

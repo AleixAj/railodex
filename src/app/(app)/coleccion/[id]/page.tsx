@@ -215,7 +215,11 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
                   )}
                 </div>
                 <p className="mt-1 font-mono text-[30px] font-semibold">{d.wheelArrangement}</p>
-                <WheelDiagram uic={d.wheelArrangement} label={t("Rodaje {uic}", { uic: d.wheelArrangement })} />
+                <WheelDiagram
+                  uic={d.wheelArrangement}
+                  traction={item.traction}
+                  label={t("Rodaje {uic}", { uic: d.wheelArrangement })}
+                />
                 <p className="mt-2 flex gap-4 text-[15px] text-fg3">
                   <span className="flex items-center gap-1.5">
                     <i className="h-2.5 w-2.5 rounded-full bg-amb" />
