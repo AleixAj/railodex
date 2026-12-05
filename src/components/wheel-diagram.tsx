@@ -81,10 +81,12 @@ export function WheelDiagram({
   uic,
   label = uic,
   traction,
+  className = "mt-2 h-auto w-full max-w-[380px]",
 }: {
   uic: string;
   label?: string;
   traction?: string | null;
+  className?: string;
 }) {
   const resolved = toUic(uic, traction);
   const groups = parse(resolved.code);
@@ -149,7 +151,7 @@ export function WheelDiagram({
   return (
     <svg
       viewBox={`0 0 ${width} 108`}
-      className="mt-2 h-auto w-full max-w-[380px]"
+      className={className}
       role="img"
       aria-label={label}
       strokeLinejoin="round"

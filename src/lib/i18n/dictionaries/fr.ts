@@ -1,5 +1,7 @@
 // Traducciones. La clave es el texto en español.
 const messages: Record<string, string> = {
+  Cambiar: "Modifier",
+  "Verás cada rodaje dibujado para elegirlo": "Tu verras chaque disposition d'essieux dessinée pour la choisir",
   "Elegir rodaje": "Choisir la disposition d'essieux",
   "Elige el rodaje": "Choisis la disposition d'essieux",
   "Quitar el rodaje": "Retirer la disposition d'essieux",

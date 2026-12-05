@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronRight, Plus, X } from "lucide-react";
 import { TRACTIONS, WHEEL_ARRANGEMENTS, type Traction } from "@/lib/catalog";
 import { WheelDiagram } from "@/components/wheel-diagram";
-import { field } from "@/components/ui";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Wheel arrangement field: a button that opens a window with the arrangements drawn as
+ * Wheel arrangement field: a card showing the chosen arrangement and its drawing (or an
+ * invitation to choose one). Clicking anywhere on it opens a window with the arrangements drawn as
  * locomotives, so they can be picked by their look instead of by their code. It opens on the
  * chosen traction (or on all of them, grouped, if there is none), and tabs at the top switch
  * traction without leaving the window. Picking one sets the traction it belongs to.
@@ -71,12 +71,54 @@ export function WheelPicker({
           setOpen(true);
           dialog.current?.showModal();
         }}
-        className={`${field} flex w-full cursor-pointer items-center justify-between gap-2 text-left`}
+        className={`press flex w-full cursor-pointer rounded-xl border bg-s3 text-left transition-colors ${
+          value
+            ? "flex-col overflow-hidden border-ln2 hover:border-fg3"
+            : "items-center gap-3 border-dashed border-ln2 p-4 hover:border-amb sm:p-5"
+        }`}
       >
-        <span className={value ? "font-mono" : "text-fg3"}>
-          {value ? (current?.alt && current.alt !== value ? `${value}  ·  ${current.alt}` : value) : t("Elegir rodaje")}
-        </span>
-        <ChevronDown className="h-5 w-5 flex-none text-fg3" />
+        {value ? (
+          <>
+            {/* Header: the code and its Whyte/AAR equivalent, centred over the drawing.
+                "Cambiar" sits at the right on wide screens and under the drawing on phones. */}
+            <span className="relative flex items-center justify-center gap-3 px-4 pt-4 pb-3 sm:px-28">
+              <span className="font-mono text-[30px] leading-none font-semibold">{value}</span>
+              {current?.alt && current.alt !== value && (
+                <span className="rounded-md border border-ln2 px-2.5 py-1 font-mono text-[18px] leading-none text-fg2">
+                  {current.alt}
+                </span>
+              )}
+              <span className="absolute top-1/2 right-5 hidden -translate-y-1/2 items-center gap-1 text-[16px] font-semibold text-ambtx sm:inline-flex">
+                {t("Cambiar")}
+                <ChevronRight className="h-4 w-4" />
+              </span>
+            </span>
+            {/* The drawing right under it, centred on its own strip */}
+            <span className="block border-t border-ln bg-s1 px-4 pt-2 pb-3">
+              <WheelDiagram
+                uic={value}
+                traction={traction}
+                label={t("Rodaje {uic}", { uic: value })}
+                className="mx-auto block h-auto w-full max-w-[420px]"
+              />
+              <span className="mt-1 flex items-center justify-end gap-1 text-[16px] font-semibold text-ambtx sm:hidden">
+                {t("Cambiar")}
+                <ChevronRight className="h-4 w-4" />
+              </span>
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-amb2 text-ambtx">
+              <Plus className="h-5 w-5" />
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="text-[18px] font-semibold">{t("Elegir rodaje")}</span>
+              <span className="text-[15px] text-fg3">{t("Verás cada rodaje dibujado para elegirlo")}</span>
+            </span>
+            <ChevronRight className="ml-auto h-5 w-5 flex-none text-fg3" />
+          </>
+        )}
       </button>
 
       <dialog

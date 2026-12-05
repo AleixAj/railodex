@@ -1,5 +1,7 @@
 // Traducciones. La clave es el texto en español.
 const messages: Record<string, string> = {
+  Cambiar: "Canviar",
+  "Verás cada rodaje dibujado para elegirlo": "Veuràs cada disposició d'eixos dibuixada per triar-la",
   "Elegir rodaje": "Triar la disposició d'eixos",
   "Elige el rodaje": "Tria la disposició d'eixos",
   "Quitar el rodaje": "Treure la disposició d'eixos",

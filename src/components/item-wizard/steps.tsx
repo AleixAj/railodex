@@ -28,7 +28,6 @@ import { DEMO_UPLOAD_NOTE, useIsDemo } from "@/components/demo-context";
 import { KIND_ICONS, field, Label } from "@/components/ui";
 import { HelpLabel } from "@/components/help";
 import { HELP } from "@/lib/help";
-import { WheelDiagram } from "@/components/wheel-diagram";
 import type { ItemPayload } from "@/app/(app)/anadir/actions";
 import { Choice, FunctionsEditor, PhotoThumb, Toggle } from "./fields";
 import { WheelPicker } from "./wheel-picker";
@@ -103,39 +102,27 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
         }
         big
       />
-      <div className="grid gap-5 sm:grid-cols-[1fr_auto]">
-        <div>
-          <HelpLabel
-            htmlFor="wa"
-            hint={!form.traction ? "UIC" : form.traction === "vapor" ? "UIC · Whyte" : "UIC · AAR"}
-            help={HELP.wheelArrangement}
-          >
-            {t("Rodaje")}
-          </HelpLabel>
-          <WheelPicker
-            id="wa"
-            traction={(form.traction as Traction | null) || null}
-            value={form.details.wheelArrangement}
-            onChange={(v, traction) =>
-              setForm((f) => ({
-                ...f,
-                // The arrangement was picked under a traction tab, so that is how the engine moves
-                traction: traction ?? f.traction,
-                details: { ...f.details, wheelArrangement: v },
-              }))
-            }
-          />
-        </div>
-        {form.details.wheelArrangement && (
-          <div className="rounded-lg border border-ln bg-s3 p-3">
-            <p className="font-mono text-[14px] text-fg3">{t("VISTA DEL RODAJE")}</p>
-            <WheelDiagram
-              uic={form.details.wheelArrangement}
-              traction={form.traction}
-              label={t("Rodaje {uic}", { uic: form.details.wheelArrangement })}
-            />
-          </div>
-        )}
+      <div>
+        <HelpLabel
+          htmlFor="wa"
+          hint={!form.traction ? "UIC" : form.traction === "vapor" ? "UIC · Whyte" : "UIC · AAR"}
+          help={HELP.wheelArrangement}
+        >
+          {t("Rodaje")}
+        </HelpLabel>
+        <WheelPicker
+          id="wa"
+          traction={(form.traction as Traction | null) || null}
+          value={form.details.wheelArrangement}
+          onChange={(v, traction) =>
+            setForm((f) => ({
+              ...f,
+              // The arrangement was picked under a traction tab, so that is how the engine moves
+              traction: traction ?? f.traction,
+              details: { ...f.details, wheelArrangement: v },
+            }))
+          }
+        />
       </div>
       {form.traction === "vapor" && (
         <div className="flex flex-col gap-2">
