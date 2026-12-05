@@ -186,15 +186,34 @@ a {
   border-radius: 6px;
 }
 
+/* Scrollbars in the brand orange, on pages and inside windows (dialogs, lists).
+   Chrome, Edge and Safari take the ::-webkit-scrollbar rules, which allow the rounded
+   thumb; Chrome ignores them if scrollbar-color is set, so that one is only for Firefox. */
 *::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
 *::-webkit-scrollbar-thumb {
-  background: var(--ln2);
+  background: color-mix(in srgb, var(--amb) 75%, transparent);
   border-radius: 10px;
   border: 3px solid transparent;
   background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--amb);
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-color: var(--amb) transparent;
+    scrollbar-width: thin;
+  }
 }
 
 @media print {

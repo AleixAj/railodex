@@ -91,15 +91,17 @@ export function WheelDiagram({
   const steam = resolved.steam;
 
   // ---- Lay out the axles along the track
-  const radius = (a: Axle) => (steam ? (a.driven ? 15 : 9) : 10);
+  // A diesel or electric without bogies is a shunter: a low hood, one cab at the end and
+  // bigger wheels joined by rods, spread over about half the engine's length.
+  const shunter = !steam && groups.every((g) => !g.bogie);
+  const radius = (a: Axle) => (steam ? (a.driven ? 15 : 9) : shunter ? 12 : 10);
   const wheels: { x: number; r: number; driven: boolean; group: number }[] = [];
   const bogies: { x1: number; x2: number; r: number }[] = [];
   const rigid: { x1: number; x2: number; r: number }[] = [];
-  // A diesel or electric without bogies (a shunter) has its axles spread under the whole body
-  const shunter = !steam && groups.every((g) => !g.bogie);
   const axleCount = groups.reduce((n, g) => n + g.axles.length, 0);
   if (axleCount === 0 || axleCount > MAX_AXLES) return null;
-  const shunterGap = axleCount > 1 ? Math.max(6, (118 - axleCount * 20) / (axleCount - 1)) : 6;
+  const SHUNTER_LENGTH = 150;
+  const shunterGap = axleCount > 1 ? Math.max(6, (SHUNTER_LENGTH * 0.46) / (axleCount - 1) - 24) : 6;
   let x = 0;
   groups.forEach((g, gi) => {
     if (gi > 0) {
@@ -129,6 +131,9 @@ export function WheelDiagram({
     bodyL = Math.min(-12, lead.x - lead.r - 30 - 8);
     // The cab (or bunker) overhangs the last axle a little
     bodyR = Math.max(x + 10, bodyL + 120);
+  } else if (shunter) {
+    bodyL = Math.min(-16, x / 2 - SHUNTER_LENGTH / 2);
+    bodyR = Math.max(x + 16, x / 2 + SHUNTER_LENGTH / 2);
   }
   const length = bodyR - bodyL;
   const width = Math.max(length, steam ? 190 : 170) + 12;
@@ -152,19 +157,22 @@ export function WheelDiagram({
     >
       {steam ? (
         <SteamBody wheels={wheels} x0={x0} x1={x1} />
+      ) : shunter ? (
+        <ShunterBody x0={x0} x1={x1} electric={traction === "electrica"} />
       ) : (
         <BoxBody x0={x0} x1={x1} bogies={bogies} electric={traction === "electrica"} />
       )}
 
-      {/* Axles fixed to the body (shunters without bogies): a frame plate down to the axles */}
+      {/* Driven axles fixed in a body that sits on bogies elsewhere (1'Do1'): a frame down to them */}
       {!steam &&
+        !shunter &&
         rigid.map((b, i) => (
           <rect
             key={i}
             x={b.x1 - b.r - 4}
-            y={68}
+            y={76}
             width={b.x2 - b.x1 + b.r * 2 + 8}
-            height={RAIL - b.r - 68 + 4}
+            height={RAIL - b.r - 76 + 4}
             fill="var(--ln)"
             stroke="var(--ln2)"
           />
@@ -174,9 +182,9 @@ export function WheelDiagram({
         <rect
           key={i}
           x={b.x1 - b.r - 5}
-          y={RAIL - b.r - (steam ? 6 : 9)}
+          y={RAIL - b.r - (steam ? 6 : 10)}
           width={b.x2 - b.x1 + b.r * 2 + 10}
-          height={steam ? 9 : 12}
+          height={steam ? 9 : 13}
           rx={2.5}
           fill="var(--ln)"
           stroke="var(--ln2)"
@@ -203,7 +211,7 @@ export function WheelDiagram({
           />
         ))}
 
-      {steam && <Rods wheels={wheels} />}
+      {(steam || shunter) && <Rods wheels={wheels} cylinder={steam} />}
 
       {/* Track: rail, sleepers and ballast line */}
       <rect x={0} y={RAIL} width={width} height={3.5} fill="var(--fg3)" />
@@ -243,7 +251,7 @@ function Wheel({ x, r, driven, spokes }: { x: number; r: number; driven: boolean
 }
 
 /** Coupling rods between the steam drivers and the main rod back to the cylinder. */
-function Rods({ wheels }: { wheels: { x: number; r: number; driven: boolean }[] }) {
+function Rods({ wheels, cylinder }: { wheels: { x: number; r: number; driven: boolean }[]; cylinder: boolean }) {
   const drivers = wheels.filter((w) => w.driven);
   if (drivers.length === 0) return null;
   const pinY = (w: { r: number }) => RAIL - w.r + w.r * 0.45;
@@ -262,7 +270,7 @@ function Rods({ wheels }: { wheels: { x: number; r: number; driven: boolean }[] 
           strokeWidth={3}
         />
       )}
-      <line x1={cylX} y1={RAIL - 27} x2={main.x} y2={pinY(main)} stroke="var(--fg2)" strokeWidth={2.5} />
+      {cylinder && <line x1={cylX} y1={RAIL - 27} x2={main.x} y2={pinY(main)} stroke="var(--fg2)" strokeWidth={2.5} />}
       {drivers.map((d, i) => (
         <circle key={i} cx={d.x} cy={pinY(d)} r={2.2} fill="var(--s1)" stroke="var(--fg2)" />
       ))}
@@ -344,7 +352,8 @@ function BoxBody({
   const slots = Math.max(1, Math.floor((m2 - m1) / 16));
   const slotW = (m2 - m1 - (slots - 1) * 4) / slots;
   return (
-    <g>
+    // Drawn 6 lower so the underframe rests on the bogies, as on a real engine
+    <g transform="translate(0 6)">
       {/* Bogie pivots */}
       {bogies.map((b, i) => (
         <rect key={i} x={(b.x1 + b.x2) / 2 - 5} y={bottom + 4} width={10} height={10} fill="var(--ln2)" />
@@ -415,10 +424,79 @@ function BoxBody({
   );
 }
 
+/**
+ * Shunter seen from the side: a low engine hood in front, one tall cab at the back and an
+ * outside frame over the wheels, the way most rod-coupled shunting engines are built.
+ */
+function ShunterBody({ x0, x1, electric }: { x0: number; x1: number; electric: boolean }) {
+  const line = { stroke: "var(--fg3)", strokeWidth: 1.4 };
+  const deck = 62; // top of the running board
+  const cab = x1 - 46; // where the cab starts
+  const hoodTop = 36;
+  const louvres = Math.max(2, Math.floor((cab - x0 - 34) / 9));
+  return (
+    <g>
+      {/* Outside frame behind the wheels, with buffer beams at both ends */}
+      <rect x={x0 + 4} y={deck} width={x1 - x0 - 8} height={18} fill="var(--ln)" stroke="var(--ln2)" />
+      <rect x={x0} y={deck - 2} width={7} height={14} rx={1} fill="var(--ln)" {...line} />
+      <rect x={x1 - 7} y={deck - 2} width={7} height={14} rx={1} fill="var(--ln)" {...line} />
+      <rect x={x0 - 4} y={deck + 3} width={5} height={5} rx={1} fill="var(--fg3)" />
+      <rect x={x1 - 1} y={deck + 3} width={5} height={5} rx={1} fill="var(--fg3)" />
+      {/* Exhaust stack, or a small pantograph for an electric shunter */}
+      {electric ? (
+        <Pantograph x={(cab + x1) / 2 - 2} roof={20} />
+      ) : (
+        <rect x={x0 + 26} y={hoodTop - 6} width={6} height={6} rx={1} fill="var(--s2)" {...line} />
+      )}
+      {/* Engine hood with radiator grille and louvres */}
+      <path
+        d={`M${x0 + 6} ${deck} V${hoodTop + 4} Q${x0 + 6} ${hoodTop} ${x0 + 10} ${hoodTop} H${cab} V${deck} Z`}
+        fill="var(--s2)"
+        {...line}
+      />
+      <rect
+        x={x0 + 10}
+        y={hoodTop + 5}
+        width={10}
+        height={deck - hoodTop - 10}
+        rx={1.5}
+        fill="var(--s3)"
+        stroke="var(--ln2)"
+      />
+      {[0.25, 0.5, 0.75].map((f) => (
+        <line
+          key={f}
+          x1={x0 + 12}
+          x2={x0 + 18}
+          y1={hoodTop + 5 + (deck - hoodTop - 10) * f}
+          y2={hoodTop + 5 + (deck - hoodTop - 10) * f}
+          stroke="var(--ln2)"
+        />
+      ))}
+      {Array.from({ length: louvres }, (_, i) => {
+        const lx = x0 + 28 + i * 9;
+        return (
+          <rect key={i} x={lx} y={hoodTop + 6} width={5} height={11} rx={1} fill="var(--s3)" stroke="var(--ln2)" />
+        );
+      })}
+      <line x1={x0 + 24} x2={cab - 3} y1={deck - 7} y2={deck - 7} stroke="var(--ln2)" />
+      <circle cx={x0 + 8} cy={hoodTop + 3} r={1.8} fill="var(--fg2)" />
+      {/* Cab with windows, door and roof */}
+      <path d={`M${cab} ${deck} V22 H${x1 - 4} V${deck} Z`} fill="var(--s2)" {...line} />
+      <path d={`M${cab - 3} 22 Q${(cab + x1) / 2} 15 ${x1 - 1} 22`} fill="var(--s2)" {...line} />
+      <rect x={cab + 5} y={27} width={13} height={12} rx={1.5} fill="var(--s1)" stroke="var(--fg3)" />
+      <rect x={cab + 22} y={27} width={x1 - cab - 31} height={12} rx={1.5} fill="var(--s1)" stroke="var(--fg3)" />
+      <rect x={cab + 22} y={42} width={x1 - cab - 31} height={deck - 45} rx={1} fill="none" stroke="var(--ln2)" />
+      <circle cx={x1 - 7} cy={deck - 5} r={1.6} fill="var(--fg2)" />
+      {/* Running board */}
+      <rect x={x0 + 2} y={deck} width={x1 - x0 - 4} height={3} fill="var(--fg3)" />
+    </g>
+  );
+}
+
 /** Single-arm pantograph standing on the roof at x. */
-function Pantograph({ x, up = false }: { x: number; up?: boolean }) {
-  const roof = 22;
-  const head = up ? 3 : 14;
+function Pantograph({ x, up = false, roof = 22 }: { x: number; up?: boolean; roof?: number }) {
+  const head = up ? roof - 19 : roof - 8;
   return (
     <g stroke="var(--fg3)" strokeWidth={1.3} fill="none">
       <rect x={x - 8} y={roof - 3} width={16} height={3} rx={1} fill="var(--ln2)" stroke="none" />

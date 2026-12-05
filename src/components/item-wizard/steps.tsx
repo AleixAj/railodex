@@ -119,8 +119,8 @@ export function StepTraction({ form, setForm, setD }: StepProps) {
             onChange={(v, traction) =>
               setForm((f) => ({
                 ...f,
-                // Picking from the full list also tells us how the engine moves
-                traction: f.traction || traction,
+                // The arrangement was picked under a traction tab, so that is how the engine moves
+                traction: traction ?? f.traction,
                 details: { ...f.details, wheelArrangement: v },
               }))
             }
