@@ -6,6 +6,8 @@ import pieces from "./pieces.json";
 import wishes from "./wishes.json";
 import compositions from "./compositions.json";
 import events from "./events.json";
+import { makeT } from "@/lib/i18n/translate";
+import { slotLocation, type Slot } from "@/lib/warehouse";
 
 type DemoPiece = { slug: string; photo?: { extra?: unknown[] }; item: ItemPayload };
 
@@ -22,7 +24,7 @@ export async function seedDemo(supabase: SupabaseClient) {
     return built.row;
   });
 
-  const { data: items, error } = await supabase.from("items").insert(rows).select("id, name, status");
+  const { data: items, error } = await supabase.from("items").insert(rows).select("id, name, kind, status");
   if (error || !items) throw error ?? new Error("Demo pieces not saved");
   const idByName = new Map(items.map((i) => [i.name, i.id]));
 
@@ -51,6 +53,7 @@ export async function seedDemo(supabase: SupabaseClient) {
   };
 
   await Promise.all([
+    seedWarehouse(supabase, items),
     supabase.from("item_photos").insert(photos),
     supabase.from("item_events").insert(history),
     supabase.from("wishes").insert(wishes),
@@ -69,6 +72,55 @@ export async function seedDemo(supabase: SupabaseClient) {
       }
     }),
   ]);
+}
+
+// A small storeroom with every piece that's at home (not sold, lent or still on pre-order):
+// locomotives on unit A, the rest on unit B, sorted by kind and filled from the bottom up.
+const DEMO_WAREHOUSE = { name: "Trastero", racks: 2, bays: 3, levels: 3 };
+const KIND_ORDER = ["locomotora", "automotor", "coche", "vagon", "accesorio"];
+
+type SeededItem = { id: string; name: string; kind: string; status: string };
+
+async function seedWarehouse(supabase: SupabaseClient, items: SeededItem[]) {
+  const { error } = await supabase.from("warehouses").insert(DEMO_WAREHOUSE);
+  if (error) return; // The almacen_3d migration hasn't run yet: the demo works without it.
+  const t = makeT({}); // The demo collection is in Spanish.
+
+  const { racks, bays, levels } = DEMO_WAREHOUSE;
+  const perRack = bays * levels;
+  const shelf = (k: number): Slot => ({
+    rack: Math.floor(k / perRack) + 1,
+    bay: ((k % perRack) % bays) + 1,
+    level: Math.floor((k % perRack) / bays) + 1,
+  });
+
+  const home = items
+    .filter((i) => i.status === "coleccion")
+    .sort(
+      (a, b) =>
+        KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
+        a.name.localeCompare(b.name, "es", { numeric: true }),
+    );
+  const locos = home.filter((i) => i.kind === "locomotora");
+  const rest = home.filter((i) => i.kind !== "locomotora");
+  // Each group is spread over its own shelves; when there are more pieces than shelves they pile up.
+  const spread = (group: SeededItem[], first: number, count: number) =>
+    group.map((item, n) => ({ item, slot: shelf(first + Math.floor((n * count) / Math.max(group.length, count))) }));
+  const placed = [...spread(locos, 0, perRack), ...spread(rest, perRack, (racks - 1) * perRack)];
+
+  await Promise.all(
+    placed.map(({ item, slot }) =>
+      supabase
+        .from("items")
+        .update({
+          shelf_rack: slot.rack,
+          shelf_bay: slot.bay,
+          shelf_level: slot.level,
+          location: slotLocation(DEMO_WAREHOUSE.name, slot, t),
+        })
+        .eq("id", item.id),
+    ),
+  );
 }
 
 function shiftDays(iso: string, days: number) {

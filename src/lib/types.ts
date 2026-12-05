@@ -64,6 +64,10 @@ export type Item = {
   currency: string;
   purchase_date: string | null;
   location: string | null;
+  /** Shelf in the 3D storeroom (all three or none). Missing until the almacen_3d migration runs. */
+  shelf_rack?: number | null;
+  shelf_bay?: number | null;
+  shelf_level?: number | null;
   tags: string[];
   notes: string | null;
   details: ItemDetails;

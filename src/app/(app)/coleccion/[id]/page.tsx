@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Copy, MapPin, Pencil, Printer, TriangleAlert } from "lucide-react";
+import { ChevronLeft, Copy, MapPin, Pencil, Printer, TriangleAlert, Warehouse } from "lucide-react";
+import { rowSlot, slotKey } from "@/lib/warehouse";
 import { requireUser } from "@/lib/supabase/server";
 import { photoSrc } from "@/lib/photos";
 import { isUuid } from "@/lib/ids";
@@ -84,6 +85,11 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
   const compositions = (compsData ?? []).map((c) => ({ ...c, member: inTrains.has(c.id) }));
 
   const d = item.details ?? {};
+  const shelf = rowSlot({
+    shelf_rack: item.shelf_rack ?? null,
+    shelf_bay: item.shelf_bay ?? null,
+    shelf_level: item.shelf_level ?? null,
+  });
   const photos = item.item_photos;
   const events = item.item_events;
   const gallery = photos.map((p) => ({ full: photoSrc(p.path), thumb: photoSrc(p.path, "thumb") }));
@@ -190,13 +196,20 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
             </Card>
           </div>
 
-          {(item.location || item.condition) && (
-            <Card className="flex items-center gap-3 px-4 py-3">
-              <MapPin className="h-5 w-5 text-fg3" />
-              <span className="flex-1">{item.location ?? t("Sin ubicación")}</span>
-              {item.condition && <span className="text-fg2">{t(labelOf(CONDITIONS, item.condition))}</span>}
-            </Card>
-          )}
+          <Card className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+            <MapPin className="h-5 w-5 text-fg3" />
+            <span className="flex-1">{item.location ?? t("Sin ubicación")}</span>
+            {item.condition && <span className="text-fg2">{t(labelOf(CONDITIONS, item.condition))}</span>}
+            {item.status !== "vendida" && (
+              <Link
+                href={shelf ? `/almacen?c=${slotKey(shelf)}` : `/almacen?colocar=${item.id}`}
+                className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ambtx hover:underline"
+              >
+                <Warehouse className="h-4 w-4" />
+                {shelf ? t("Ver en el almacén") : t("Colocar en el almacén")}
+              </Link>
+            )}
+          </Card>
         </div>
       </div>
 

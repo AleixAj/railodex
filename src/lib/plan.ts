@@ -22,3 +22,12 @@ export async function limitMessage() {
 export function isLimitError(error: { hint?: string | null } | null | undefined) {
   return error?.hint === "plan_limit";
 }
+
+/**
+ * Pro features (the 3D storeroom). There's no paid plan yet, so everyone has them
+ * for now. When payments arrive, look the user's plan up here (and in the database).
+ */
+export async function hasPro(supabase: SupabaseClient) {
+  void supabase;
+  return true;
+}

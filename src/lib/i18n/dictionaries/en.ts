@@ -920,6 +920,67 @@ const messages: Record<string, string> = {
   "Elegir fecha": "Choose a date",
   "Mes anterior": "Previous month",
   "Mes siguiente": "Next month",
+  // Almacén 3D
+  "Almacén 3D": "3D storeroom",
+  "Tus estanterías en 3D. Coloca cada artículo en su balda y búscalo para saber dónde está.":
+    "Your shelves in 3D. Put each item on its shelf and search to find where it is.",
+  "El almacén 3D es del plan Pro.": "The 3D storeroom is part of the Pro plan.",
+  Estanterías: "Shelving units",
+  "una al lado de otra": "side by side",
+  "Módulos por estantería": "Modules per unit",
+  "los huecos a lo largo": "the sections along it",
+  "Baldas por módulo": "Shelves per module",
+  "de abajo arriba": "from bottom to top",
+  Almacén: "Storeroom",
+  "Se usa como ubicación, p. ej. «{name} › Estantería A › Módulo 2 › Balda 1».":
+    "Used as the location, e.g. “{name} › Unit A › Module 2 › Shelf 1”.",
+  "{total} baldas en total": "{total} shelves in total",
+  "Crear almacén": "Create storeroom",
+  "Crea tu almacén": "Create your storeroom",
+  "Todas las estanterías son iguales. Podrás cambiar el tamaño más adelante.":
+    "All units are the same. You can change the size later.",
+  Menos: "Fewer",
+  Más: "More",
+  "Estantería {x}": "Unit {x}",
+  "Módulo {n}": "Module {n}",
+  "Balda {n}": "Shelf {n}",
+  "Buscar en el almacén": "Search the storeroom",
+  "Buscar artículo, marca, referencia o balda (A-2-1)": "Search item, maker, reference or shelf (A-2-1)",
+  Plano: "Plan",
+  Tamaño: "Size",
+  "Toca la balda donde va «{name}».": "Tap the shelf where “{name}” goes.",
+  "Arrastra para girar · rueda para acercar · clic derecho para mover":
+    "Drag to turn · wheel to zoom · right-click to pan",
+  "{n} resultado": "{n} result",
+  "{n} resultados": "{n} results",
+  "No hay ningún artículo que coincida.": "No item matches.",
+  Colocar: "Place",
+  "{placed} de {total} artículos colocados": "{placed} of {total} items placed",
+  "Elige una balda para ver qué hay o añadir artículos. Busca arriba para saber dónde está algo.":
+    "Pick a shelf to see what's on it or add items. Search above to find where something is.",
+  "Esta balda está vacía.": "This shelf is empty.",
+  "Mover a otra balda": "Move to another shelf",
+  "Mover «{name}» a otra balda": "Move “{name}” to another shelf",
+  "Quitar de la balda": "Take off the shelf",
+  "Quitar «{name}» de la balda": "Take “{name}” off the shelf",
+  "Añadir artículos a esta balda": "Add items to this shelf",
+  "Borrar el almacén no borra artículos: solo los quita de las baldas.":
+    "Deleting the storeroom doesn't delete items: it only takes them off the shelves.",
+  "¿Borrar el almacén? Los artículos se quedan en la colección, sin balda.":
+    "Delete the storeroom? The items stay in the collection, off the shelves.",
+  "Borrar almacén": "Delete storeroom",
+  "Cargando 3D…": "Loading 3D…",
+  "Ver en el almacén": "See in the storeroom",
+  "Colocar en el almacén": "Place in the storeroom",
+  "Revisa los números: entre 1 y el máximo de cada uno.": "Check the numbers: between 1 and each one's maximum.",
+  "Hay 1 artículo en una balda que desaparecería. Muévelo antes de hacerlo más pequeño.":
+    "1 item is on a shelf that would disappear. Move it before making it smaller.",
+  "Hay {n} artículos en baldas que desaparecerían. Muévelos antes de hacerlo más pequeño.":
+    "{n} items are on shelves that would disappear. Move them before making it smaller.",
+  "No se ha podido guardar el almacén.": "The storeroom couldn't be saved.",
+  "Primero crea tu almacén.": "Create your storeroom first.",
+  "Esa balda no existe en tu almacén.": "That shelf doesn't exist in your storeroom.",
+  "No se ha podido borrar el almacén.": "The storeroom couldn't be deleted.",
 };
 
 export default messages;

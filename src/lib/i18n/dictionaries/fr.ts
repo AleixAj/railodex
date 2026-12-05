@@ -926,6 +926,68 @@ const messages: Record<string, string> = {
   "Elegir fecha": "Choisir une date",
   "Mes anterior": "Mois précédent",
   "Mes siguiente": "Mois suivant",
+  // Almacén 3D
+  "Almacén 3D": "Entrepôt 3D",
+  "Tus estanterías en 3D. Coloca cada artículo en su balda y búscalo para saber dónde está.":
+    "Vos étagères en 3D. Rangez chaque article sur son étagère et cherchez-le pour savoir où il est.",
+  "El almacén 3D es del plan Pro.": "L'entrepôt 3D fait partie de l'offre Pro.",
+  Estanterías: "Étagères",
+  "una al lado de otra": "côte à côte",
+  "Módulos por estantería": "Modules par étagère",
+  "los huecos a lo largo": "les sections sur la longueur",
+  "Baldas por módulo": "Tablettes par module",
+  "de abajo arriba": "de bas en haut",
+  Almacén: "Entrepôt",
+  "Se usa como ubicación, p. ej. «{name} › Estantería A › Módulo 2 › Balda 1».":
+    "Sert d'emplacement, p. ex. « {name} › Étagère A › Module 2 › Tablette 1 ».",
+  "{total} baldas en total": "{total} tablettes au total",
+  "Crear almacén": "Créer l'entrepôt",
+  "Crea tu almacén": "Créez votre entrepôt",
+  "Todas las estanterías son iguales. Podrás cambiar el tamaño más adelante.":
+    "Toutes les étagères sont identiques. Vous pourrez changer la taille plus tard.",
+  Menos: "Moins",
+  Más: "Plus",
+  "Estantería {x}": "Étagère {x}",
+  "Módulo {n}": "Module {n}",
+  "Balda {n}": "Tablette {n}",
+  "Buscar en el almacén": "Rechercher dans l'entrepôt",
+  "Buscar artículo, marca, referencia o balda (A-2-1)":
+    "Chercher un article, une marque, une référence ou une tablette (A-2-1)",
+  Plano: "Plan",
+  Tamaño: "Taille",
+  "Toca la balda donde va «{name}».": "Touchez la tablette où va « {name} ».",
+  "Arrastra para girar · rueda para acercar · clic derecho para mover":
+    "Glissez pour tourner · molette pour zoomer · clic droit pour déplacer",
+  "{n} resultado": "{n} résultat",
+  "{n} resultados": "{n} résultats",
+  "No hay ningún artículo que coincida.": "Aucun article ne correspond.",
+  Colocar: "Ranger",
+  "{placed} de {total} artículos colocados": "{placed} sur {total} articles rangés",
+  "Elige una balda para ver qué hay o añadir artículos. Busca arriba para saber dónde está algo.":
+    "Choisissez une tablette pour voir ce qu'il y a ou ajouter des articles. Cherchez en haut pour savoir où se trouve quelque chose.",
+  "Esta balda está vacía.": "Cette tablette est vide.",
+  "Mover a otra balda": "Déplacer vers une autre tablette",
+  "Mover «{name}» a otra balda": "Déplacer « {name} » vers une autre tablette",
+  "Quitar de la balda": "Retirer de la tablette",
+  "Quitar «{name}» de la balda": "Retirer « {name} » de la tablette",
+  "Añadir artículos a esta balda": "Ajouter des articles à cette tablette",
+  "Borrar el almacén no borra artículos: solo los quita de las baldas.":
+    "Supprimer l'entrepôt ne supprime pas les articles : ils sont seulement retirés des tablettes.",
+  "¿Borrar el almacén? Los artículos se quedan en la colección, sin balda.":
+    "Supprimer l'entrepôt ? Les articles restent dans la collection, sans tablette.",
+  "Borrar almacén": "Supprimer l'entrepôt",
+  "Cargando 3D…": "Chargement 3D…",
+  "Ver en el almacén": "Voir dans l'entrepôt",
+  "Colocar en el almacén": "Ranger dans l'entrepôt",
+  "Revisa los números: entre 1 y el máximo de cada uno.": "Vérifiez les nombres : entre 1 et le maximum de chacun.",
+  "Hay 1 artículo en una balda que desaparecería. Muévelo antes de hacerlo más pequeño.":
+    "1 article est sur une tablette qui disparaîtrait. Déplacez-le avant de réduire la taille.",
+  "Hay {n} artículos en baldas que desaparecerían. Muévelos antes de hacerlo más pequeño.":
+    "{n} articles sont sur des tablettes qui disparaîtraient. Déplacez-les avant de réduire la taille.",
+  "No se ha podido guardar el almacén.": "Impossible d'enregistrer l'entrepôt.",
+  "Primero crea tu almacén.": "Créez d'abord votre entrepôt.",
+  "Esa balda no existe en tu almacén.": "Cette tablette n'existe pas dans votre entrepôt.",
+  "No se ha podido borrar el almacén.": "Impossible de supprimer l'entrepôt.",
 };
 
 export default messages;

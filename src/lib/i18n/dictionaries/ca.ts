@@ -927,6 +927,67 @@ const messages: Record<string, string> = {
   "Elegir fecha": "Triar la data",
   "Mes anterior": "Mes anterior",
   "Mes siguiente": "Mes següent",
+  // Almacén 3D
+  "Almacén 3D": "Magatzem 3D",
+  "Tus estanterías en 3D. Coloca cada artículo en su balda y búscalo para saber dónde está.":
+    "Les teves prestatgeries en 3D. Col·loca cada article al seu prestatge i cerca'l per saber on és.",
+  "El almacén 3D es del plan Pro.": "El magatzem 3D és del pla Pro.",
+  Estanterías: "Prestatgeries",
+  "una al lado de otra": "una al costat de l'altra",
+  "Módulos por estantería": "Mòduls per prestatgeria",
+  "los huecos a lo largo": "els buits al llarg",
+  "Baldas por módulo": "Prestatges per mòdul",
+  "de abajo arriba": "de baix a dalt",
+  Almacén: "Magatzem",
+  "Se usa como ubicación, p. ej. «{name} › Estantería A › Módulo 2 › Balda 1».":
+    "S'usa com a ubicació, p. ex. «{name} › Prestatgeria A › Mòdul 2 › Prestatge 1».",
+  "{total} baldas en total": "{total} prestatges en total",
+  "Crear almacén": "Crea el magatzem",
+  "Crea tu almacén": "Crea el teu magatzem",
+  "Todas las estanterías son iguales. Podrás cambiar el tamaño más adelante.":
+    "Totes les prestatgeries són iguals. Podràs canviar la mida més endavant.",
+  Menos: "Menys",
+  Más: "Més",
+  "Estantería {x}": "Prestatgeria {x}",
+  "Módulo {n}": "Mòdul {n}",
+  "Balda {n}": "Prestatge {n}",
+  "Buscar en el almacén": "Cerca al magatzem",
+  "Buscar artículo, marca, referencia o balda (A-2-1)": "Cerca article, marca, referència o prestatge (A-2-1)",
+  Plano: "Plànol",
+  Tamaño: "Mida",
+  "Toca la balda donde va «{name}».": "Toca el prestatge on va «{name}».",
+  "Arrastra para girar · rueda para acercar · clic derecho para mover":
+    "Arrossega per girar · roda per apropar · clic dret per moure",
+  "{n} resultado": "{n} resultat",
+  "{n} resultados": "{n} resultats",
+  "No hay ningún artículo que coincida.": "No hi ha cap article que coincideixi.",
+  Colocar: "Col·loca",
+  "{placed} de {total} artículos colocados": "{placed} de {total} articles col·locats",
+  "Elige una balda para ver qué hay o añadir artículos. Busca arriba para saber dónde está algo.":
+    "Tria un prestatge per veure què hi ha o afegir-hi articles. Cerca a dalt per saber on és una cosa.",
+  "Esta balda está vacía.": "Aquest prestatge és buit.",
+  "Mover a otra balda": "Mou a un altre prestatge",
+  "Mover «{name}» a otra balda": "Mou «{name}» a un altre prestatge",
+  "Quitar de la balda": "Treu del prestatge",
+  "Quitar «{name}» de la balda": "Treu «{name}» del prestatge",
+  "Añadir artículos a esta balda": "Afegeix articles a aquest prestatge",
+  "Borrar el almacén no borra artículos: solo los quita de las baldas.":
+    "Esborrar el magatzem no esborra articles: només els treu dels prestatges.",
+  "¿Borrar el almacén? Los artículos se quedan en la colección, sin balda.":
+    "Vols esborrar el magatzem? Els articles es queden a la col·lecció, sense prestatge.",
+  "Borrar almacén": "Esborra el magatzem",
+  "Cargando 3D…": "Carregant 3D…",
+  "Ver en el almacén": "Mostra al magatzem",
+  "Colocar en el almacén": "Col·loca al magatzem",
+  "Revisa los números: entre 1 y el máximo de cada uno.": "Revisa els números: entre 1 i el màxim de cadascun.",
+  "Hay 1 artículo en una balda que desaparecería. Muévelo antes de hacerlo más pequeño.":
+    "Hi ha 1 article en un prestatge que desapareixeria. Mou-lo abans de fer-lo més petit.",
+  "Hay {n} artículos en baldas que desaparecerían. Muévelos antes de hacerlo más pequeño.":
+    "Hi ha {n} articles en prestatges que desapareixerien. Mou-los abans de fer-lo més petit.",
+  "No se ha podido guardar el almacén.": "No s'ha pogut desar el magatzem.",
+  "Primero crea tu almacén.": "Primer crea el teu magatzem.",
+  "Esa balda no existe en tu almacén.": "Aquest prestatge no existeix al teu magatzem.",
+  "No se ha podido borrar el almacén.": "No s'ha pogut esborrar el magatzem.",
 };
 
 export default messages;

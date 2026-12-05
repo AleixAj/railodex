@@ -13,6 +13,7 @@ import {
   MapPin,
   Settings,
   TrainTrack,
+  Warehouse,
   Wrench,
   X,
 } from "lucide-react";
@@ -27,6 +28,7 @@ const MAIN = [
   { href: "/deseos", label: msg("Reservas de compra"), icon: Heart },
   { href: "/mantenimiento", label: msg("Mantenimiento"), icon: Wrench },
   { href: "/ubicaciones", label: msg("Ubicaciones"), icon: MapPin },
+  { href: "/almacen", label: msg("Almacén 3D"), icon: Warehouse, pro: true },
   { href: "/digital", label: msg("Digital"), icon: Cpu },
   { href: "/estadisticas", label: msg("Estadísticas"), icon: BarChart3 },
 ];
@@ -70,6 +72,11 @@ export function Sidebar({
         <span className="flex-1">{t(item.label)}</span>
         {"count" in item && item.count && (
           <span className="rounded-md bg-s2 px-1.5 font-mono text-[15px] text-fg2">{count}</span>
+        )}
+        {"pro" in item && item.pro && (
+          <span className="rounded-md border border-amb/50 bg-amb2 px-1.5 font-mono text-[13px] font-semibold text-ambtx">
+            PRO
+          </span>
         )}
         <PendingTrack />
       </Link>
