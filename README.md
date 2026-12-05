@@ -9,6 +9,7 @@
   <img src="https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=111" alt="React 19">
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=fff" alt="TypeScript 5">
   <img src="https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=fff" alt="Tailwind CSS 4">
+  <img src="https://img.shields.io/badge/Three.js-3D-000?logo=threedotjs&logoColor=fff" alt="Three.js">
   <img src="https://img.shields.io/badge/Supabase-Postgres_+_Auth-3ecf8e?logo=supabase&logoColor=fff" alt="Supabase">
   <img src="https://img.shields.io/badge/Cloudflare-Workers-f38020?logo=cloudflare&logoColor=fff" alt="Cloudflare Workers">
 </p>
@@ -25,12 +26,13 @@ Está pensada sobre todo para **personas mayores**, que son buena parte de los a
 ## Alcance del proyecto
 
 - **Colección** en cuadrícula, lista o tabla, con búsqueda, filtros (escala, tipo, compañía, época, sistema, fabricante, situación) y orden.
-- **Ficha de cada artículo:** galería de fotos, datos del modelo y del tren real, sistema analógico o digital con dirección DCC, decoder y tabla de funciones, compra y valor, historial de mantenimiento, préstamos, documentos (PDF o fotos) y una **ficha imprimible** de una hoja.
-- **Añadir artículo** con un asistente por pasos y vista previa en directo. Al escribir fabricante y referencia busca en el **catálogo común** de Railodex y rellena el formulario al momento. Si el modelo no está, se le puede preguntar a la IA (Gemini, opcional).
+- **Ficha de cada artículo:** galería de fotos, datos del modelo y del tren real, rodaje con su dibujo (Bo'Bo', Co'Co', 1'D1'…), sistema analógico o digital con protocolo, dirección DCC, decoder y tabla de funciones, compra y valor, historial de mantenimiento, préstamos, documentos (PDF o fotos) y una **ficha imprimible** de una hoja.
+- **Añadir artículo** con un asistente por pasos y vista previa en directo. Al escribir fabricante y referencia busca en el **catálogo común** de Railodex y rellena el formulario al momento. Si el modelo no está, se le puede preguntar a la IA (Gemini, opcional). Tiene listas y calendario propios, recorte de fotos y una ventana con dibujos para elegir el rodaje sin saberse los códigos.
 - **Composiciones:** montar trenes con artículos de la colección, ordenarlos y ver avisos si se mezclan épocas o escalas.
 - **Deseos y preventas:** lista de deseos con prioridad y precio objetivo, y preventas con señal y fecha prevista. «Ya la tengo» la pasa a la colección.
 - **Mantenimiento:** todo el historial junto, el gasto y las locomotoras que llevan más de un año sin revisar.
 - **Ubicaciones:** árbol de vitrinas y estanterías con **etiquetas QR** imprimibles que llevan al artículo.
+- **Almacén 3D** (función Pro, de momento abierta a todos): el usuario dice cuántas estanterías, módulos y baldas tiene, coloca cada artículo en su balda y lo encuentra con el buscador, que ilumina la balda y lleva la cámara hasta ella. En el móvil se ve como un plano 2D.
 - **Digital:** direcciones DCC (las repetidas en rojo), decoders y locomotoras preparadas para digitalizar.
 - **Estadísticas:** valor frente a lo invertido, gasto por año, por fabricante y por compañía.
 - **Importar y exportar:** CSV con vista previa, exportación a CSV, copia de seguridad en JSON e informe para el seguro.
@@ -39,7 +41,8 @@ Está pensada sobre todo para **personas mayores**, que son buena parte de los a
 - **Avisos en Inicio** (préstamos vencidos, preventas que llegan, locomotoras sin revisar) y, opcionalmente, por email.
 - **Instalable en el móvil** como una app más (PWA), sin pasar por la tienda.
 - **Demo pública sin cuenta** con una colección de ejemplo ([ver sección](#demo-sin-cuenta)).
-- **Ajustes:** nombre, tamaño de letra, tema claro u oscuro, contraseña, planes y borrar la cuenta con todos sus datos.
+- **Cuatro idiomas:** español, catalán, inglés y francés, con selector de banderas en la barra superior.
+- **Ajustes:** nombre, tamaño de letra, tema claro u oscuro, mostrar u ocultar los precios (ocultos por defecto), contraseña, planes y borrar la cuenta con todos sus datos.
 
 ## Demo sin cuenta
 
@@ -79,7 +82,7 @@ Railodex no depende de ninguna API externa de modelos: construye su propio catá
 - Las fotos se guardan dos veces (hasta 1600 px para la ficha y una miniatura de 800 px para las listas), en WebP, y se sirven con una URL fija para que el navegador las guarde para siempre.
 - Una página es una sola ronda de consultas: las fotos vienen dentro de la misma consulta que los artículos.
 - La comprobación de sesión se comparte entre el layout y la página (`cache()` en `requireUser`).
-- El cliente de Supabase del navegador (la librería más pesada) solo se descarga al subir fotos o documentos, y el recortador de fotos al llegar a ese paso.
+- El cliente de Supabase del navegador solo se descarga al subir fotos o documentos, el recortador de fotos al llegar a ese paso y la escena 3D del almacén (Three.js, lo más pesado de la app) solo al abrir esa página.
 - Las letras Atkinson tienen su propia letra de reserva medida (en `globals.css`), así que el texto no salta cuando llegan.
 - El Worker comprimido ocupa unos 2,8 MB de los 3 MB del plan gratuito de Cloudflare.
 
@@ -94,6 +97,8 @@ Railodex no depende de ninguna API externa de modelos: construye su propio catá
 | Datos y login      | Supabase (Postgres, Auth, Storage) | Base de datos con RLS, login por email, cuentas anónimas para la demo y almacenamiento privado, en el plan gratuito. |
 | Tareas programadas | `pg_cron`                          | La limpieza de demos vive en la base de datos, sin un servidor aparte.                                               |
 | IA (opcional)      | Gemini (Google AI Studio)          | Plan gratuito, con varios modelos de respaldo si uno está saturado.                                                  |
+| 3D                 | Three.js con React Three Fiber     | La escena del almacén se escribe como componentes de React y se carga solo cuando hace falta.                        |
+| Idiomas            | Diccionarios propios               | Cuatro idiomas sin librería: el texto en español es la clave y cada idioma lo traduce.                               |
 | Iconos             | Lucide + iconos propios            | El coche de viajeros está dibujado a mano en la misma rejilla que Lucide.                                            |
 | Despliegue         | Cloudflare Workers con OpenNext    | Gratis, rápido en todo el mundo y con dominio propio.                                                                |
 
@@ -125,7 +130,7 @@ src/
 ├── app/
 │   ├── login/              entrada, registro, recuperar contraseña y demo
 │   ├── auth/               vuelta de los emails de confirmación y recuperación
-│   ├── (app)/              todo lo que pide sesión, una carpeta por pantalla
+│   ├── (app)/              todo lo que pide sesión, una carpeta por pantalla (almacen/ es el 3D)
 │   ├── ver/[token]/        colección compartida de solo lectura
 │   ├── foto/, documento/   sirven fotos y documentos privados comprobando la sesión
 │   └── creditos/           autores y licencias de las fotos
@@ -136,6 +141,8 @@ src/
 └── lib/
     ├── catalog.ts          listas de opciones (escalas, épocas, rodajes…)
     ├── item-row.ts         valida el formulario y lo convierte en una fila
+    ├── warehouse.ts        medidas y límites del almacén 3D
+    ├── i18n/               idiomas: diccionarios y funciones para traducir
     ├── demo/               datos de la colección de ejemplo y su carga
     └── supabase/           clientes para navegador, servidor y proxy
 supabase/migrations/        esquema, RLS, límites, catálogo y demo
@@ -154,6 +161,7 @@ design/                     maquetas de diseño y el logo original
    - `20261130180000_catalogo_comun.sql`: catálogo común.
    - `20261130210000_revision_seguridad.sql`: el enlace compartido solo abre sus fotos y el catálogo no guarda nombres.
    - `20261201090000_demo_publica.sql`: límites de la demo y limpieza diaria.
+   - `20261205120000_almacen_3d.sql`: almacén con estanterías, módulos y baldas, y la balda de cada artículo.
 3. En **Authentication → Sign In / Providers**, activa **Allow anonymous sign-ins** (lo necesita la demo).
 4. En **Authentication → URL Configuration**, añade `http://localhost:3000/auth/**` a _Redirect URLs_.
 5. Copia `.env.example` a `.env.local` y rellena la URL del proyecto y la clave _publishable_ (Project Settings → API Keys).
@@ -211,6 +219,8 @@ Extras opcionales, cada uno se activa con sus variables (ver `.env.example`):
 - [x] Revisión de seguridad: límites en la base de datos, fotos compartidas acotadas y borrado real de la cuenta.
 - [x] Publicación en Cloudflare Workers con dominio propio.
 - [x] Demo pública sin cuenta, aislada y con limpieza automática.
+- [x] Cuatro idiomas: español, catalán, inglés y francés.
+- [x] Almacén 3D con buscador de baldas.
 - [ ] Avisos por email en producción (Cron Trigger).
 - [ ] Planes de pago.
 - [ ] App móvil con Expo, sobre la misma base de datos.
@@ -218,7 +228,7 @@ Extras opcionales, cada uno se activa con sus variables (ver `.env.example`):
 ## Créditos
 
 - **Fotos:** trenes reales de [Wikimedia Commons](https://commons.wikimedia.org), con licencias libres (CC BY, CC BY-SA, CC0 y dominio público). Las de la pantalla de entrada son «imágenes destacadas» de Commons. El autor y la licencia de cada una están en la página [`/creditos`](https://railodex.aleixaj.com/creditos).
-- **Tipografía:** Atkinson Hyperlegible (Braille Institute) y Bricolage Grotesque, vía Google Fonts.
+- **Tipografía:** Atkinson Hyperlegible Next y Mono (Braille Institute) y Bricolage Grotesque, vía Google Fonts; JetBrains Mono para los rótulos del almacén 3D.
 - **Iconos:** [Lucide](https://lucide.dev) y un icono propio para el coche de viajeros.
 - **Logo:** generado con Gemini a partir de un prompt propio y retocado para la app.
 
