@@ -117,6 +117,8 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
         keptPhotos.length !== existingPhotos.length ||
         keptPhotos.some((p, i) => p.id !== existingPhotos[i]?.id);
       const photoTools = photosChanged ? Promise.all([import("@/lib/supabase/client"), import("./photos")]) : null;
+      // If the save fails we never await it: keep a failed download from showing as an unhandled error
+      photoTools?.catch(() => {});
       let res: Awaited<ReturnType<typeof saveItem>>;
       try {
         res = await saveItem(form, mode === "editar" ? initial?.id : undefined);

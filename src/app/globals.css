@@ -88,10 +88,11 @@
 
 /* Stand-ins shown while the Atkinson fonts download: a system font resized to take up the
    same room, so lines don't reflow when the real font swaps in. Values measured from the
-   font files the way next/font does it (average letter width and ascent/descent). */
+   font files the way next/font does it (average letter width and ascent/descent). Liberation
+   and Arimo/Cousine have the same metrics as Arial/Courier New, for Linux and ChromeOS. */
 @font-face {
   font-family: "Atkinson Fallback";
-  src: local("Arial");
+  src: local("Arial"), local("Liberation Sans"), local("Arimo");
   size-adjust: 99.36%;
   ascent-override: 99.04%;
   descent-override: 31.8%;
@@ -99,7 +100,7 @@
 }
 @font-face {
   font-family: "Atkinson Mono Fallback";
-  src: local("Courier New");
+  src: local("Courier New"), local("Liberation Mono"), local("Cousine");
   size-adjust: 105.32%;
   ascent-override: 93.43%;
   descent-override: 30%;
