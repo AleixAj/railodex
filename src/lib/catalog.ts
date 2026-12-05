@@ -182,7 +182,7 @@ export const WAGON_SUBTYPES = {
   ],
 } as const;
 
-export const PROTOCOLS = ["DCC", "mfx", "Motorola", "Selectrix", "Multiprotocolo"] as const;
+export const PROTOCOLS = ["DCC", "mfx", "Motorola", "Multiprotocolo", "Selectrix", "Otro"] as const;
 
 export const DECODER_BRANDS = [
   "ESU LokSound 5",

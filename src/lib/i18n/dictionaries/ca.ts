@@ -461,7 +461,7 @@ const messages: Record<string, string> = {
   "Los más valiosos": "Els més valuosos",
   Luces: "Llums",
   "Luces direccionales": "Llums direccionals",
-  "Luces, bocina, humo…": "Llums, botzina, fum…",
+  "Escribe lo que quieras": "Escriu el que vulguis",
   "Mandarme un resumen por email cuando haya algo": "Enviar-me un resum per correu quan hi hagi alguna cosa",
   Mantenimiento: "Manteniment",
   "Marca y modelo": "Marca i model",
@@ -901,6 +901,7 @@ const messages: Record<string, string> = {
   "Mostrar contraseña": "Mostrar la contrasenya",
   "Ocultar contraseña": "Amagar la contrasenya",
   "¿Qué enganche?": "Quin acoblament?",
+  "¿Qué protocolo?": "Quin protocol?",
   "Escribe cuál": "Escriu quin",
   "La primera es la portada. Al añadirlas eliges cómo encuadrarlas; se reducen antes de subirlas.":
     "La primera és la portada. En afegir-les tries com enquadrar-les; es redueixen abans de pujar-les.",

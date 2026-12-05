@@ -461,7 +461,7 @@ const messages: Record<string, string> = {
   "Los más valiosos": "Les plus précieux",
   Luces: "Feux",
   "Luces direccionales": "Feux directionnels",
-  "Luces, bocina, humo…": "Feux, avertisseur, fumée…",
+  "Escribe lo que quieras": "Écrivez ce que vous voulez",
   "Mandarme un resumen por email cuando haya algo": "M'envoyer un résumé par e-mail quand il y a du nouveau",
   Mantenimiento: "Entretien",
   "Marca y modelo": "Marque et modèle",
@@ -900,6 +900,7 @@ const messages: Record<string, string> = {
   "Mostrar contraseña": "Afficher le mot de passe",
   "Ocultar contraseña": "Masquer le mot de passe",
   "¿Qué enganche?": "Quel attelage ?",
+  "¿Qué protocolo?": "Quel protocole ?",
   "Escribe cuál": "Écris lequel",
   "La primera es la portada. Al añadirlas eliges cómo encuadrarlas; se reducen antes de subirlas.":
     "La première est la couverture. En les ajoutant, tu choisis comment les cadrer ; elles sont réduites avant l'envoi.",

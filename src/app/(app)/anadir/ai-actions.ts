@@ -35,7 +35,7 @@ const SHAPE = `Devuelve SOLO un objeto JSON, sin texto alrededor, con estas clav
   "name": "RENFE 333.014",
   "livery": "Gris y amarillo Talgo",
   "wheelArrangement": "Co'Co'",
-  "protocol": "DCC" | "mfx" | "Motorola" | "Selectrix" | "Multiprotocolo",
+  "protocol": "DCC" | "mfx" | "Motorola" | "Multiprotocolo" | "Selectrix",
   "lengthMm": 241,
   "ean": "9005033738454",
   "modelYear": 2019,

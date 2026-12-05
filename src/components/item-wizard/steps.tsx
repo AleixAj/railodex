@@ -278,11 +278,7 @@ export function StepSystem({
         <>
           <div>
             <HelpLabel help={HELP.protocol}>{t("Protocolo")}</HelpLabel>
-            <Choice
-              options={PROTOCOLS.map((p) => ({ id: p, label: p }))}
-              value={form.details.protocol ?? ""}
-              onChange={(v) => setD("protocol", v)}
-            />
+            <ProtocolField value={form.details.protocol} onChange={(v) => setD("protocol", v ?? "")} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -557,6 +553,35 @@ export function StepIdentity({ form, set, setD }: StepProps) {
           onChange={(e) => setD("limitedEdition", e.target.value)}
         />
       </div>
+    </div>
+  );
+}
+
+// Same idea for the protocol: "Otro" opens a box and what's typed is saved as the protocol.
+function ProtocolField({ value, onChange }: { value?: string; onChange: (v: string | undefined) => void }) {
+  const t = useT();
+  const known = (v?: string) => !!v && (PROTOCOLS as readonly string[]).includes(v) && v !== "Otro";
+  const [other, setOther] = useState(() => !!value && !known(value));
+  return (
+    <div className="flex flex-col gap-2">
+      <Choice
+        options={PROTOCOLS.map((p) => ({ id: p, label: p === "Otro" ? t("Otro") : p }))}
+        value={other ? "Otro" : (value ?? "")}
+        onChange={(v) => {
+          setOther(v === "Otro");
+          onChange(v === "Otro" ? (known(value) ? undefined : value) : v);
+        }}
+      />
+      {other && (
+        <input
+          aria-label={t("¿Qué protocolo?")}
+          className={field}
+          value={value ?? ""}
+          onChange={(e) => onChange(e.target.value || undefined)}
+          placeholder={t("Escribe cuál")}
+          autoFocus
+        />
+      )}
     </div>
   );
 }

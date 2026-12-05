@@ -97,15 +97,15 @@ export function FunctionsEditor({
               className={`${field} h-10`}
               value={f.label}
               onChange={(e) => update(i, e.target.value)}
-              placeholder={t("Luces, bocina, humo…")}
+              placeholder={t("Escribe lo que quieras")}
             />
             <button
               type="button"
               onClick={() => onChange(list.filter((_, j) => j !== i).map((x, j) => ({ ...x, key: `F${j}` })))}
               aria-label={t("Quitar {key}", { key: f.key })}
-              className="rounded p-2 text-fg3 hover:text-red"
+              className="press grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-red/40 bg-red2 text-red hover:border-red"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5" strokeWidth={2.25} />
             </button>
           </div>
         ))}

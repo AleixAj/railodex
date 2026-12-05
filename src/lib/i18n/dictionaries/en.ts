@@ -456,7 +456,7 @@ const messages: Record<string, string> = {
   "Los más valiosos": "Most valuable",
   Luces: "Lights",
   "Luces direccionales": "Directional lights",
-  "Luces, bocina, humo…": "Lights, horn, smoke…",
+  "Escribe lo que quieras": "Type whatever you like",
   "Mandarme un resumen por email cuando haya algo": "Email me a summary when there's something",
   Mantenimiento: "Maintenance",
   "Marca y modelo": "Brand and model",
@@ -894,6 +894,7 @@ const messages: Record<string, string> = {
   "Mostrar contraseña": "Show password",
   "Ocultar contraseña": "Hide password",
   "¿Qué enganche?": "Which coupler?",
+  "¿Qué protocolo?": "Which protocol?",
   "Escribe cuál": "Type which one",
   "La primera es la portada. Al añadirlas eliges cómo encuadrarlas; se reducen antes de subirlas.":
     "The first one is the cover. When you add them you choose how to frame them; they're shrunk before uploading.",
