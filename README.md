@@ -79,6 +79,8 @@ Railodex no depende de ninguna API externa de modelos: construye su propio catá
 - Las fotos se guardan dos veces (hasta 1600 px para la ficha y una miniatura de 800 px para las listas), en WebP, y se sirven con una URL fija para que el navegador las guarde para siempre.
 - Una página es una sola ronda de consultas: las fotos vienen dentro de la misma consulta que los artículos.
 - La comprobación de sesión se comparte entre el layout y la página (`cache()` en `requireUser`).
+- El cliente de Supabase del navegador (la librería más pesada) solo se descarga al subir fotos o documentos, y el recortador de fotos al llegar a ese paso.
+- Las letras Atkinson tienen su propia letra de reserva medida (en `globals.css`), así que el texto no salta cuando llegan.
 - El Worker comprimido ocupa unos 2,8 MB de los 3 MB del plan gratuito de Cloudflare.
 
 ## Stack técnico

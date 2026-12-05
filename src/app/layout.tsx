@@ -7,8 +7,21 @@ import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { getT } from "@/lib/i18n/server";
 import "./globals.css";
 
-const atkinson = Atkinson_Hyperlegible_Next({ variable: "--font-atkinson", subsets: ["latin"] });
-const atkinsonMono = Atkinson_Hyperlegible_Mono({ variable: "--font-atkinson-mono", subsets: ["latin"] });
+// Next has no size data for the two Atkinson fonts, so it can't make the usual look-alike
+// stand-in that keeps text from jumping when the real font arrives. Ours are in globals.css
+// ("Atkinson Fallback", "Atkinson Mono Fallback"), measured from the font files.
+const atkinson = Atkinson_Hyperlegible_Next({
+  variable: "--font-atkinson",
+  subsets: ["latin"],
+  adjustFontFallback: false,
+  fallback: ["Atkinson Fallback"],
+});
+const atkinsonMono = Atkinson_Hyperlegible_Mono({
+  variable: "--font-atkinson-mono",
+  subsets: ["latin"],
+  adjustFontFallback: false,
+  fallback: ["Atkinson Mono Fallback"],
+});
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 
 export async function generateMetadata(): Promise<Metadata> {

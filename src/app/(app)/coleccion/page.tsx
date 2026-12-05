@@ -150,14 +150,15 @@ function GridView({
 }) {
   return (
     <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-      {items.map((i) => (
+      {items.map((i, n) => (
         <ListItemMotion key={i.id} type="filter">
           <Link
             href={`/coleccion/${i.id}`}
             className="lazy-card press lift card-surface zoom-on-hover group block overflow-hidden rounded-2xl border border-ln bg-s1"
           >
             <div className="relative aspect-[4/3] overflow-hidden border-b border-ln">
-              <PhotoBox src={covers[i.id]} alt={i.name} kind={i.kind} />
+              {/* The first row is on screen straight away: fetch those photos first. */}
+              <PhotoBox src={covers[i.id]} alt={i.name} kind={i.kind} priority={n < 4} />
               {!covers[i.id] && <span className="absolute bottom-3 left-3 text-[16px] text-fg3">{t("Sin foto")}</span>}
               {i.status !== "coleccion" && <StatusBadge status={i.status} t={t} />}
             </div>

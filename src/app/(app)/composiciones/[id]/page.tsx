@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, CircleCheck, TriangleAlert } from "lucide-react";
@@ -13,11 +14,17 @@ import { CompositionHeader, Train, type Member } from "./train";
 import { getT } from "@/lib/i18n/server";
 import { pricesShown } from "@/lib/prices";
 
+// Shared by the page title and the page, so the composition is only asked for once.
+const loadComposition = cache(async (id: string) => {
+  const { supabase } = await requireUser();
+  const { data } = await supabase.from("compositions").select("id, name").eq("id", id).maybeSingle();
+  return data;
+});
+
 export async function generateMetadata({ params }: PageProps<"/composiciones/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const { supabase } = await requireUser();
-  const { data } = await supabase.from("compositions").select("name").eq("id", id).maybeSingle();
-  return { title: data?.name ?? (await getT())("Composición") };
+  const comp = isUuid(id) ? await loadComposition(id) : null;
+  return { title: comp?.name ?? (await getT())("Composición") };
 }
 
 export default async function ComposicionPage({ params }: PageProps<"/composiciones/[id]">) {
@@ -28,8 +35,8 @@ export default async function ComposicionPage({ params }: PageProps<"/composicio
   const { locale } = t;
   const showPrices = await pricesShown();
 
-  const [{ data: comp }, { data: links }, { data: all }] = await Promise.all([
-    supabase.from("compositions").select("id, name").eq("id", id).maybeSingle(),
+  const [comp, { data: links }, { data: all }] = await Promise.all([
+    loadComposition(id),
     supabase.from("composition_items").select("item_id, position").eq("composition_id", id).order("position"),
     supabase
       .from("items")

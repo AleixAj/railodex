@@ -1,0 +1,13 @@
+# Cloudflare serves the files in public/ itself (without going through Next), so the cache
+# headers in next.config.ts don't reach them. These images rarely change: keep them a week
+# in the browser and refresh them in the background after that.
+/login/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/demo/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/banderas/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/icono/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/logo.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

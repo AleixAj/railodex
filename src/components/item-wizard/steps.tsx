@@ -3,6 +3,7 @@
 // One component per wizard step. Each gets the form plus the setters it needs.
 
 import { useState, type Dispatch, type SetStateAction } from "react";
+import dynamic from "next/dynamic";
 import { Cpu, Gauge, ImagePlus, TriangleAlert } from "lucide-react";
 import {
   CONDITIONS,
@@ -30,12 +31,15 @@ import { HELP } from "@/lib/help";
 import { WheelDiagram } from "@/components/wheel-diagram";
 import type { ItemPayload } from "@/app/(app)/anadir/actions";
 import { Choice, FunctionsEditor, PhotoThumb, Toggle } from "./fields";
-import { PhotoCropper } from "./photo-cropper";
 import { WheelPicker } from "./wheel-picker";
 import { ComboBox, SelectBox } from "@/components/listbox";
 import { DateField } from "@/components/date-field";
 import { useT } from "@/lib/i18n/client";
 import { usePricesShown } from "@/components/prices-context";
+
+// The framing window is a closed dialog until a photo is picked, so its code can arrive
+// after the step shows instead of with the rest of the form.
+const PhotoCropper = dynamic(() => import("./photo-cropper").then((m) => m.PhotoCropper), { ssr: false });
 
 export type StepProps = {
   form: ItemPayload;

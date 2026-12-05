@@ -59,7 +59,7 @@ export default async function SharedCollectionPage({ params }: PageProps<"/ver/[
         <div>
           <p className="flex items-center gap-2 text-[17px] text-fg3">
             {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
-            <img src="/logo.png" alt="" width={24} height={24} className="h-6 w-6" /> Railodex
+            <img src="/logo.webp" alt="" width={24} height={24} className="h-6 w-6" /> Railodex
           </p>
           <h1 className="mt-1 font-display text-[34px] font-bold tracking-tight">
             {owner ? t("La colección de {owner}", { owner }) : t("Colección de trenes")}

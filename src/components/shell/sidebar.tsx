@@ -96,7 +96,7 @@ export function Sidebar({
             aria-label={t("Railodex, ir al inicio")}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
-            <img src="/logo.png" alt="" width={40} height={40} className="h-10 w-10" />
+            <img src="/logo.webp" alt="" width={40} height={40} className="h-10 w-10" />
             <span className="font-display text-[24px] font-bold tracking-tight">Railodex</span>
           </Link>
           <button

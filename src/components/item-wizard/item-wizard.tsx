@@ -10,9 +10,7 @@ import type { Item, ItemDetails } from "@/lib/types";
 import { msg } from "@/lib/i18n/translate";
 import { btn } from "@/components/ui";
 import { saveItem, type ItemPayload } from "@/app/(app)/anadir/actions";
-import { createClient } from "@/lib/supabase/client";
 import { toPayload } from "./payload";
-import { syncPhotos } from "./photos";
 import { Preview } from "./preview";
 import {
   isTractor,
@@ -112,6 +110,13 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
     }
     setError("");
     startSaving(async () => {
+      // The browser Supabase client is the heaviest library on this page and only
+      // needed when photos changed, so it loads here, alongside the save.
+      const photosChanged =
+        newPhotos.length > 0 ||
+        keptPhotos.length !== existingPhotos.length ||
+        keptPhotos.some((p, i) => p.id !== existingPhotos[i]?.id);
+      const photoTools = photosChanged ? Promise.all([import("@/lib/supabase/client"), import("./photos")]) : null;
       let res: Awaited<ReturnType<typeof saveItem>>;
       try {
         res = await saveItem(form, mode === "editar" ? initial?.id : undefined);
@@ -125,13 +130,22 @@ export function ItemWizard({ userId, initial, existingPhotos = [], addresses, mo
         return;
       }
 
-      const failed = await syncPhotos(createClient(), {
-        userId,
-        itemId: res.id,
-        before: existingPhotos,
-        kept: keptPhotos,
-        added: newPhotos.map((p) => p.file),
-      });
+      let failed = 0;
+      if (photoTools) {
+        try {
+          const [{ createClient }, { syncPhotos }] = await photoTools;
+          failed = await syncPhotos(createClient(), {
+            userId,
+            itemId: res.id,
+            before: existingPhotos,
+            kept: keptPhotos,
+            added: newPhotos.map((p) => p.file),
+          });
+        } catch {
+          // Code for the photos didn't arrive (connection dropped): the piece is saved, the new photos aren't.
+          failed = newPhotos.length || 1;
+        }
+      }
       newPhotos.forEach((p) => URL.revokeObjectURL(p.url));
 
       // The piece is already saved, so go to its page even if a photo failed;

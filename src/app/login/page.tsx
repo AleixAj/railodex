@@ -54,7 +54,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </div>
         <div className="flex flex-col items-center text-center">
           {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
-          <img src="/logo.png" alt="" width={128} height={128} className="mb-2 h-16 w-16 lg:mb-4 lg:h-32 lg:w-32" />
+          <img src="/logo.webp" alt="" width={128} height={128} className="mb-2 h-16 w-16 lg:mb-4 lg:h-32 lg:w-32" />
           <span className="font-display text-3xl font-bold tracking-tight lg:text-4xl">Railodex</span>
           <p className="mt-1 text-fg2 lg:mt-2">{t("Entra o crea tu cuenta gratis.")}</p>
         </div>

@@ -2,7 +2,6 @@
 
 import { useActionState, useRef, useState, useTransition } from "react";
 import { FileText, Handshake, ImageIcon, Paperclip, Trash2, Undo2, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { todayISO } from "@/lib/dates";
 import { shortDate } from "@/lib/format";
 import { DOC_BUCKET, DOC_TYPES, MAX_DOC_BYTES, fileSize } from "@/lib/documents";
@@ -217,7 +216,14 @@ export function DocumentsCard({
   async function upload(files: FileList | null) {
     if (!files?.length) return;
     setError("");
-    const supabase = createClient();
+    // Loaded on first upload: the browser Supabase client is too heavy to ship with every item page.
+    let supabase;
+    try {
+      supabase = (await import("@/lib/supabase/client")).createClient();
+    } catch {
+      setError(t("No se ha podido subir «{file}».", { file: files[0].name }));
+      return;
+    }
     for (const file of Array.from(files)) {
       const type = DOC_TYPES.find((t) => t.mime === file.type);
       if (!type) {

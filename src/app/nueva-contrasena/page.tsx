@@ -26,7 +26,7 @@ export default async function NuevaContrasenaPage() {
       <div className="flex w-full max-w-sm flex-col items-center gap-6">
         <div className="flex flex-col items-center text-center">
           {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
-          <img src="/logo.png" alt="" width={96} height={96} className="mb-3 h-20 w-20" />
+          <img src="/logo.webp" alt="" width={96} height={96} className="mb-3 h-20 w-20" />
           <h1 className="font-display text-[28px] font-bold tracking-tight">{t("Elige tu contraseña nueva")}</h1>
           {email && <p className="mt-2 text-fg2">{t("Para la cuenta {email}.", { email })}</p>}
         </div>
