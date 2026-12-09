@@ -9,7 +9,7 @@
 //
 // Logging out clears the saved pages and photos (see clearOfflineCopies in the app).
 
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC = `railodex-static-${VERSION}`;
 const PAGES = "railodex-pages";
 const PHOTOS = "railodex-photos";
@@ -24,7 +24,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(STATIC)
-      .then((cache) => cache.addAll([OFFLINE, "/logo.webp", "/icono/192.png"]))
+      .then((cache) => Promise.all([saveOffline(cache), cache.addAll(["/logo.webp", "/icono/192.png"])]))
       .then(() => self.skipWaiting()),
   );
 });
@@ -84,6 +84,18 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirst(request));
   }
 });
+
+// Cloudflare answers /offline.html with a redirect to /offline. A followed redirect can't
+// stand in for a page load, so keep a clean copy of the final page under OFFLINE.
+async function saveOffline(cache) {
+  const res = await fetch(OFFLINE, { cache: "no-cache" });
+  if (!res.ok) throw new Error("offline page not available");
+  const body = await res.blob();
+  await cache.put(
+    OFFLINE,
+    new Response(body, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } }),
+  );
+}
 
 async function cacheFirst(name, request, max) {
   const cache = await caches.open(name);
