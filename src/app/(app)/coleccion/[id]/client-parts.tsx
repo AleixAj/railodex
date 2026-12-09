@@ -114,7 +114,7 @@ export function DeleteItemButton({ itemId, name }: { itemId: string; name: strin
         <h2 className="font-display text-2xl font-bold">{t("¿Eliminar este artículo?")}</h2>
         <p className="mt-2 text-fg2">
           {t(
-            "Se borrarán {name}, sus fotos y su historial. No se puede deshacer. Si lo has vendido, mejor cambia su estado a «Vendido».",
+            "{name} irá a la papelera con sus fotos y su historial. Podrás recuperarlo durante 30 días. Si lo has vendido, mejor cambia su estado a «Vendido».",
             { name },
           )}
         </p>

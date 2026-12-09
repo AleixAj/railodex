@@ -15,6 +15,9 @@ const PUBLIC_PATHS = [
   "/manifest.webmanifest",
   "/icono",
   "/apple-icon",
+  // Offline support: the service worker and the page it shows when a page wasn't saved.
+  "/sw.js",
+  "/offline.html",
 ];
 
 /** Refreshes the session on every request and sends logged-out users to /login. */

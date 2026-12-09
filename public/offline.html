@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#12110f" />
+    <title>Railodex · Sin conexión</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background: #12110f;
+        color: #f6f1e7;
+        font:
+          18px/1.5 system-ui,
+          sans-serif;
+        padding: 24px;
+        box-sizing: border-box;
+        text-align: center;
+      }
+      main {
+        max-width: 440px;
+      }
+      img {
+        width: 72px;
+        height: 72px;
+      }
+      h1 {
+        font-size: 28px;
+        line-height: 1.15;
+        margin: 16px 0 8px;
+      }
+      p {
+        color: #d3ccbf;
+        margin: 0 0 12px;
+      }
+      button {
+        margin-top: 12px;
+        min-height: 52px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 12px;
+        background: #e8701a;
+        color: #1a1714;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/logo.webp" alt="" />
+      <h1 id="title">No hay conexión a internet</h1>
+      <p id="text">
+        Esta página no estaba guardada en este aparato. Las que ya has abierto antes, como tu colección, sí se pueden
+        ver sin conexión.
+      </p>
+      <button id="retry" type="button" onclick="location.reload()">Volver a intentarlo</button>
+    </main>
+    <script>
+      // The app's languages, picked from the browser (this page can't read the app's cookie).
+      var copy = {
+        ca: [
+          "No hi ha connexió a internet",
+          "Aquesta pàgina no estava desada en aquest aparell. Les que ja has obert abans, com la teva col·lecció, sí que es poden veure sense connexió.",
+          "Torna-ho a provar",
+        ],
+        en: [
+          "No internet connection",
+          "This page wasn't saved on this device. Pages you've opened before, like your collection, can be seen offline.",
+          "Try again",
+        ],
+        fr: [
+          "Pas de connexion internet",
+          "Cette page n'était pas enregistrée sur cet appareil. Celles que vous avez déjà ouvertes, comme votre collection, restent consultables hors ligne.",
+          "Réessayer",
+        ],
+      };
+      var lang = (document.cookie.match(/(?:^|; )lang=(\w+)/) || [])[1] || (navigator.language || "es").slice(0, 2);
+      var c = copy[lang];
+      if (c) {
+        document.documentElement.lang = lang;
+        document.getElementById("title").textContent = c[0];
+        document.getElementById("text").textContent = c[1];
+        document.getElementById("retry").textContent = c[2];
+      }
+      window.addEventListener("online", function () {
+        location.reload();
+      });
+    </script>
+  </body>
+</html>

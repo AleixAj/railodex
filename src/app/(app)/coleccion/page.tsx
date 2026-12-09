@@ -5,9 +5,13 @@ import { coversOf } from "@/lib/photos";
 import { KINDS, TRACTIONS, labelOf } from "@/lib/catalog";
 import { money } from "@/lib/format";
 import type { Item } from "@/lib/types";
-import { Card, EmptyState, PhotoBox, ScaleBadge, Tag } from "@/components/ui";
+import { Card, EmptyState, PhotoBox, ScaleBadge, Tag, btn } from "@/components/ui";
 import { ListItemMotion } from "@/components/motion";
 import { FilterBar } from "./filter-bar";
+import { DeletedNotice } from "../papelera/trash-parts";
+import { fetchAll } from "@/lib/fetch-all";
+import { isUuid } from "@/lib/ids";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { pricesShown } from "@/lib/prices";
 import type { T } from "@/lib/i18n/translate";
@@ -26,7 +30,22 @@ const ORDER: Record<string, { column: string; ascending: boolean }> = {
   compra: { column: "purchase_date", ascending: false },
 };
 
-const worth = (i: Item) => Number(i.estimated_value ?? i.purchase_price ?? 0);
+// URL parameter → column, for the plain "equals" filters.
+const FILTERS = [
+  ["escala", "scale"],
+  ["tipo", "kind"],
+  ["sistema", "system"],
+  ["compania", "railway"],
+  ["epoca", "epoch"],
+  ["fabricante", "manufacturer"],
+  ["situacion", "status"],
+] as const;
+
+const worth = (i: Pick<Item, "estimated_value" | "purchase_price">) =>
+  Number(i.estimated_value ?? i.purchase_price ?? 0);
+
+/** Pieces per page. Divides evenly into the 2, 3 and 4 column grids. */
+const PAGE_SIZE = 48;
 
 export default async function ColeccionPage({ searchParams }: PageProps<"/coleccion">) {
   const sp = await searchParams;
@@ -36,63 +55,103 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
   const { locale } = t;
   const showPrices = await pricesShown();
 
-  let query = supabase
-    .from("items")
-    .select(
-      "id, kind, traction, system, name, manufacturer, catalog_ref, scale, epoch, railway, road_number, dcc_address, status, purchase_price, estimated_value, location, details, item_photos(path, position)",
-    );
-
   // Strip characters that mean something inside a PostgREST filter.
   const q = get("q")
     .replace(/[%,()"\\*]/g, " ")
     .trim();
-  if (q) {
-    const like = `"%${q}%"`;
-    query = query.or(
-      `name.ilike.${like},catalog_ref.ilike.${like},road_number.ilike.${like},manufacturer.ilike.${like},railway.ilike.${like}`,
-    );
-  }
-  if (get("escala")) query = query.eq("scale", get("escala"));
-  if (get("tipo")) query = query.eq("kind", get("tipo"));
-  if (get("sistema")) query = query.eq("system", get("sistema"));
-  if (get("compania")) query = query.eq("railway", get("compania"));
-  if (get("epoca")) query = query.eq("epoch", get("epoca"));
-  if (get("fabricante")) query = query.eq("manufacturer", get("fabricante"));
-  if (get("situacion")) query = query.eq("status", get("situacion"));
+  // The same filters go on the page query and on the light one used for totals.
+  const filtered = (columns: string) => {
+    let query = supabase.from("items").select(columns);
+    if (q) {
+      const like = `"%${q}%"`;
+      query = query.or(
+        `name.ilike.${like},catalog_ref.ilike.${like},road_number.ilike.${like},manufacturer.ilike.${like},railway.ilike.${like}`,
+      );
+    }
+    for (const [param, column] of FILTERS) if (get(param)) query = query.eq(column, get(param));
+    return query;
+  };
   // Sorting by value would give the prices away, so it only works while they are shown.
-  const order = (showPrices || get("orden") !== "valor" ? ORDER[get("orden")] : null) ?? ORDER.recientes;
-  query = query.order(order.column, { ascending: order.ascending, nullsFirst: false });
+  const byValue = showPrices && get("orden") === "valor";
+  const order = (byValue ? null : ORDER[get("orden")]) ?? ORDER.recientes;
 
-  const [{ data, error }, { data: facets }] = await Promise.all([
-    query,
-    supabase.from("items").select("manufacturer, railway"),
+  // Every matching piece, but only the few columns needed for the count, the total value
+  // and sorting by value (which falls back to the purchase price, so the database can't).
+  const [{ data: light, error: lightError }, { data: facets }] = await Promise.all([
+    fetchAll<{ id: string; status: string; estimated_value: number | null; purchase_price: number | null }>(
+      (from, to) =>
+        filtered("id, status, estimated_value, purchase_price").order("id").range(from, to) as unknown as PromiseLike<{
+          data: { id: string; status: string; estimated_value: number | null; purchase_price: number | null }[] | null;
+          error: unknown;
+        }>,
+    ),
+    fetchAll<{ manufacturer: string; railway: string | null }>((from, to) =>
+      supabase.from("items").select("manufacturer, railway").order("id").range(from, to),
+    ),
   ]);
-  const items = (data ?? []) as Item[];
-  // The value shown falls back to the purchase price, so sort by that same number.
-  if (showPrices && get("orden") === "valor") items.sort((a, b) => worth(b) - worth(a));
-  const manufacturers = [...new Set((facets ?? []).map((f) => f.manufacturer).filter(Boolean))].sort();
-  const railways = [...new Set((facets ?? []).map((f) => f.railway).filter(Boolean) as string[])].sort();
-  const total = facets?.length ?? 0;
+  const found = light.length;
+  const pages = Math.max(1, Math.ceil(found / PAGE_SIZE));
+  const page = Math.min(pages, Math.max(1, Math.floor(Number(get("pagina"))) || 1));
+  const from = (page - 1) * PAGE_SIZE;
+
+  const columns =
+    "id, kind, traction, system, name, manufacturer, catalog_ref, scale, epoch, railway, road_number, dcc_address, status, purchase_price, estimated_value, location, details, item_photos(path, position)";
+  let items: Item[] = [];
+  let error: unknown = lightError;
+  if (byValue) {
+    const ids = [...light]
+      .sort((a, b) => worth(b as Item) - worth(a as Item))
+      .slice(from, from + PAGE_SIZE)
+      .map((r) => r.id);
+    if (ids.length) {
+      const res = await supabase.from("items").select(columns).in("id", ids);
+      const byId = new Map(((res.data ?? []) as Item[]).map((i) => [i.id, i]));
+      items = ids.map((id) => byId.get(id)).filter(Boolean) as Item[];
+      error ||= res.error;
+    }
+  } else if (found > 0) {
+    const res = await filtered(columns)
+      .order(order.column, { ascending: order.ascending, nullsFirst: false })
+      .order("id")
+      .range(from, from + PAGE_SIZE - 1);
+    items = (res.data ?? []) as unknown as Item[];
+    error ||= res.error;
+  }
+
+  const manufacturers = [...new Set(facets.map((f) => f.manufacturer).filter(Boolean))].sort();
+  const railways = [...new Set(facets.map((f) => f.railway).filter(Boolean) as string[])].sort();
+  const total = facets.length;
   const covers = coversOf(items);
   // Sold pieces aren't worth anything to you any more, unless you're looking at just those.
-  const value = items
+  const value = light
     .filter((i) => i.status !== "vendida" || get("situacion") === "vendida")
-    .reduce((s, i) => s + worth(i), 0);
+    .reduce((s, i) => s + worth(i as Item), 0);
   const view = get("vista") || "cuadricula";
+  const deleted = isUuid(get("borrado")) ? get("borrado") : "";
+  const pageHref = (n: number) => {
+    const params = new URLSearchParams();
+    for (const [k, v] of Object.entries(sp)) if (typeof v === "string" && k !== "borrado") params.set(k, v);
+    if (n > 1) params.set("pagina", String(n));
+    else params.delete("pagina");
+    const qs = params.toString();
+    return qs ? `/coleccion?${qs}` : "/coleccion";
+  };
 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h1 className="font-display text-[34px] font-bold tracking-tight">{t("Mi colección")}</h1>
         <span className="font-mono text-[16px] text-fg3">
-          {t(items.length === 1 ? "{n} artículo" : "{n} artículos", { n: items.length })}
+          {t(found === 1 ? "{n} artículo" : "{n} artículos", { n: found })}
           {showPrices && ` · ${money(value, locale)}`}
         </span>
       </div>
 
+      {deleted && <DeletedNotice key={deleted} itemId={deleted} />}
+
       {total > 0 && <FilterBar manufacturers={manufacturers} railways={railways} showPrices={showPrices} />}
 
-      {error && (
+      {Boolean(error) && (
         <p role="alert" className="rounded-[10px] border border-red/40 bg-red2 px-3 py-2.5 text-red">
           {t("No se ha podido cargar la colección. Recarga la página.")}
         </p>
@@ -104,7 +163,7 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
           text={t("Empieza por tu locomotora favorita. Luego podrás filtrar por escala, compañía, época o sistema.")}
           action={{ href: "/anadir", label: t("Añadir artículo") }}
         />
-      ) : items.length === 0 ? (
+      ) : found === 0 ? (
         <Card className="px-6 py-12 text-center text-fg2">{t("Ningún artículo coincide con estos filtros.")}</Card>
       ) : view === "tabla" ? (
         <TableView items={items} t={t} locale={locale} showPrices={showPrices} />
@@ -113,6 +172,8 @@ export default async function ColeccionPage({ searchParams }: PageProps<"/colecc
       ) : (
         <GridView items={items} covers={covers} t={t} locale={locale} showPrices={showPrices} />
       )}
+
+      {pages > 1 && <Pagination page={page} pages={pages} href={pageHref} t={t} />}
     </div>
   );
 }
@@ -290,5 +351,32 @@ function TableView({ items, t, locale, showPrices }: { items: Item[]; t: T; loca
         </tbody>
       </table>
     </Card>
+  );
+}
+
+function Pagination({ page, pages, href, t }: { page: number; pages: number; href: (n: number) => string; t: T }) {
+  const off = "pointer-events-none opacity-40";
+  return (
+    <nav aria-label={t("Páginas")} className="flex items-center justify-center gap-3">
+      <Link
+        href={href(page - 1)}
+        aria-disabled={page === 1}
+        tabIndex={page === 1 ? -1 : undefined}
+        className={`${btn.secondary} ${page === 1 ? off : ""}`}
+      >
+        <ChevronLeft className="h-5 w-5" /> {t("Anterior")}
+      </Link>
+      <span className="min-w-28 text-center font-mono text-[17px] text-fg2">
+        {t("Página {n} de {total}", { n: page, total: pages })}
+      </span>
+      <Link
+        href={href(page + 1)}
+        aria-disabled={page === pages}
+        tabIndex={page === pages ? -1 : undefined}
+        className={`${btn.secondary} ${page === pages ? off : ""}`}
+      >
+        {t("Siguiente")} <ChevronRight className="h-5 w-5" />
+      </Link>
+    </nav>
   );
 }

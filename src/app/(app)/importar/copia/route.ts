@@ -1,4 +1,5 @@
 import { tr } from "@/lib/i18n/server";
+import { fetchAll } from "@/lib/fetch-all";
 import { requireUser } from "@/lib/supabase/server";
 import { TIME_ZONE, todayISO } from "@/lib/dates";
 
@@ -15,10 +16,16 @@ export async function GET() {
     "composition_items",
     "wishes",
     "user_settings",
+    "item_boxes",
+    "item_runs",
   ] as const;
-  const results = await Promise.all(tables.map((t) => supabase.from(t).select("*")));
+  const results = await Promise.all(
+    tables.map((t) => fetchAll((from, to) => supabase.from(t).select("*").range(from, to))),
+  );
 
-  const failed = results.find((r) => r.error);
+  // Boxes and hours of use only exist once their migration has run: missing is fine.
+  const optional = new Set<string>(["item_boxes", "item_runs"]);
+  const failed = results.find((r, i) => r.error && !optional.has(tables[i]));
   if (failed) return new Response(await tr("No se ha podido crear la copia"), { status: 500 });
 
   const backup = {

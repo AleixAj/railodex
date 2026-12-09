@@ -31,6 +31,9 @@ export function FilterBar({
     const next = new URLSearchParams(window.location.search);
     if (value) next.set(key, value);
     else next.delete(key);
+    // A new filter or order starts again from the first page (changing the view doesn't).
+    if (key !== "vista") next.delete("pagina");
+    next.delete("borrado");
     // Tagged "filter" so the cards slide to their new places (see ListItemMotion).
     startTransition(() =>
       router.replace(`${pathname}?${next.toString()}`, { scroll: false, transitionTypes: ["filter"] }),

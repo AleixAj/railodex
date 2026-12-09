@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { BellRing, ChevronRight, FileUp, Handshake, Library, PackageCheck, Plus, Heart, Wrench } from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
 import { remindersFor, type Reminder } from "@/lib/reminders";
@@ -10,6 +11,8 @@ import { CountUp } from "@/components/count-up";
 import { Card, EmptyState, PhotoBox, ScaleBadge, SectionTitle } from "@/components/ui";
 import { getT } from "@/lib/i18n/server";
 import { pricesShown } from "@/lib/prices";
+import { purgeTrash } from "@/lib/trash";
+import { fetchAll } from "@/lib/fetch-all";
 import type { T } from "@/lib/i18n/translate";
 
 export default async function InicioPage() {
@@ -17,18 +20,24 @@ export default async function InicioPage() {
   const t = await getT();
   const { locale } = t;
   const showPrices = await pricesShown();
+  // Pieces that have been in the bin over 30 days go for good, once the page is sent.
+  after(() => purgeTrash(supabase, null).catch(() => undefined));
 
   // Everything in one go; these queries don't depend on each other.
   const [{ data: itemsData }, { data: eventsData }, { data: reservedWishes }, reminders] = await Promise.all([
-    supabase
-      .from("items")
-      .select(
-        "id, kind, name, manufacturer, catalog_ref, scale, epoch, railway, road_number, system, dcc_address, condition, status, purchase_price, purchase_date, estimated_value, location, details, created_at, item_photos(path, position)",
-      )
-      .order("created_at", { ascending: false }),
+    fetchAll((from, to) =>
+      supabase
+        .from("items")
+        .select(
+          "id, kind, name, manufacturer, catalog_ref, scale, epoch, railway, road_number, system, dcc_address, condition, status, purchase_price, purchase_date, estimated_value, location, details, created_at, item_photos(path, position)",
+        )
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ),
     supabase
       .from("item_events")
-      .select("id, item_id, happened_on, kind, title, cost, items(name)")
+      .select("id, item_id, happened_on, kind, title, cost, items!inner(name)")
       .order("happened_on", { ascending: false })
       .limit(4),
     supabase

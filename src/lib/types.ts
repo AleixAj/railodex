@@ -24,6 +24,8 @@ export type ItemDetails = {
   railcom?: boolean;
   firmware?: string;
   functions?: { key: string; label: string }[];
+  /** Decoder settings written to it (see lib/cvs.ts). */
+  cvs?: { cv: number; value: number; note?: string }[];
   // Analogue
   current?: "dc" | "ac";
   digitalReady?: boolean;
@@ -68,6 +70,8 @@ export type Item = {
   shelf_rack?: number | null;
   shelf_bay?: number | null;
   shelf_level?: number | null;
+  /** Box (set) it came in. Missing until the papelera_cajas_horas migration runs. */
+  box_id?: string | null;
   tags: string[];
   notes: string | null;
   details: ItemDetails;
@@ -108,4 +112,12 @@ export type ItemDocument = {
   mime: string;
   size_bytes: number;
   created_at: string;
+};
+
+export type ItemRun = {
+  id: string;
+  item_id: string;
+  ran_on: string;
+  minutes: number;
+  notes: string | null;
 };

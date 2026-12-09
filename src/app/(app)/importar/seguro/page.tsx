@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fetchAll } from "@/lib/fetch-all";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
@@ -24,7 +25,14 @@ export default async function SeguroPage() {
   const t = await getT();
   const { locale } = t;
   if (!(await pricesShown())) return <PricesHidden title={t("Informe para el seguro")} />;
-  const { data } = await supabase.from("items").select("*, item_photos(path, position)").neq("status", "vendida");
+  const { data } = await fetchAll((from, to) =>
+    supabase
+      .from("items")
+      .select("*, item_photos(path, position)")
+      .neq("status", "vendida")
+      .order("id")
+      .range(from, to),
+  );
   // Sorted here because the value falls back to the purchase price when there's no estimate.
   const value = (i: Item) => Number(i.estimated_value ?? i.purchase_price ?? 0);
   const items = ((data ?? []) as Item[]).sort((a, b) => value(b) - value(a));

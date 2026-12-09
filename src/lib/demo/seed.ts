@@ -54,6 +54,8 @@ export async function seedDemo(supabase: SupabaseClient) {
 
   await Promise.all([
     seedWarehouse(supabase, items),
+    seedBoxes(supabase, idByName),
+    seedRuns(supabase, idByName, today),
     supabase.from("item_photos").insert(photos),
     supabase.from("item_events").insert(history),
     supabase.from("wishes").insert(wishes),
@@ -72,6 +74,94 @@ export async function seedDemo(supabase: SupabaseClient) {
       }
     }),
   ]);
+
+  // Last, so it isn't placed in the storeroom first.
+  await seedTrash(supabase);
+}
+
+// Two boxes: pieces bought together under one reference.
+const DEMO_BOXES = [
+  {
+    name: "Set de vagones Roco",
+    notes: "Venían juntos en una caja de dos vagones de mercancías.",
+    pieces: ["Bordes altos Eaos DB AG", "Cisterna VTG DB"],
+  },
+  {
+    name: "Caja de inicio Märklin Digital",
+    notes: "La caja de inicio: mando, vías y la primera locomotora.",
+    pieces: ["Mobile Station 2", "Vía recta C 188,3 mm (10 uds.)"],
+  },
+];
+
+async function seedBoxes(supabase: SupabaseClient, idByName: Map<string, string>) {
+  for (const box of DEMO_BOXES) {
+    const { data, error } = await supabase
+      .from("item_boxes")
+      .insert({ name: box.name, notes: box.notes })
+      .select("id")
+      .single();
+    if (error || !data) return; // The boxes migration hasn't run yet: the demo works without it.
+    const ids = box.pieces.map((n) => idByName.get(n)).filter((id): id is string => !!id);
+    await supabase.from("items").update({ box_id: data.id }).in("id", ids);
+  }
+}
+
+// Running sessions, so the hours card and the service warning have something to show:
+// the Mikado is past its 20 hours since the last service, the 103 is close to them.
+const DEMO_RUNS: { piece: string; daysAgo: number; minutes: number; notes?: string }[] = [
+  { piece: "RENFE 141F-2332 «Mikado»", daysAgo: 52, minutes: 240, notes: "Jornada de puertas abiertas del club" },
+  { piece: "RENFE 141F-2332 «Mikado»", daysAgo: 38, minutes: 180 },
+  { piece: "RENFE 141F-2332 «Mikado»", daysAgo: 24, minutes: 300, notes: "Exposición, todo el día dando vueltas" },
+  { piece: "RENFE 141F-2332 «Mikado»", daysAgo: 10, minutes: 270 },
+  { piece: "RENFE 141F-2332 «Mikado»", daysAgo: 3, minutes: 330 },
+  { piece: "DB BR 103.1 «TEE»", daysAgo: 45, minutes: 150 },
+  { piece: "DB BR 103.1 «TEE»", daysAgo: 30, minutes: 240, notes: "Con el TEE completo en la maqueta" },
+  { piece: "DB BR 103.1 «TEE»", daysAgo: 17, minutes: 360 },
+  { piece: "DB BR 103.1 «TEE»", daysAgo: 6, minutes: 300 },
+  { piece: "01 118 «Historische Eisenbahn Frankfurt»", daysAgo: 21, minutes: 90 },
+  { piece: "01 118 «Historische Eisenbahn Frankfurt»", daysAgo: 8, minutes: 120, notes: "Probando los CVs nuevos" },
+  { piece: "RENFE 333.083", daysAgo: 14, minutes: 60 },
+];
+
+async function seedRuns(supabase: SupabaseClient, idByName: Map<string, string>, today: string) {
+  const runs = DEMO_RUNS.flatMap(({ piece, daysAgo, minutes, notes }) => {
+    const item_id = idByName.get(piece);
+    return item_id ? [{ item_id, ran_on: shiftDays(today, -daysAgo), minutes, notes: notes ?? null }] : [];
+  });
+  await supabase.from("item_runs").insert(runs); // Fails quietly before the migration.
+}
+
+// One piece in the bin, so the bin page shows how it works.
+async function seedTrash(supabase: SupabaseClient) {
+  const built = buildItemRow({
+    kind: "vagon",
+    traction: null,
+    system: null,
+    name: "Vagón cerrado J RENFE (repetido)",
+    manufacturer: "Electrotren",
+    catalog_ref: "12001K",
+    scale: "H0",
+    epoch: "IV",
+    railway: "RENFE",
+    road_number: "",
+    dcc_address: "",
+    condition: "usado",
+    status: "coleccion",
+    purchase_price: "12",
+    estimated_value: "",
+    purchase_date: "",
+    location: "",
+    tags: "",
+    notes: "Lo apunté dos veces por error.",
+    details: { wagonSubtype: "Cerrado" },
+  });
+  if ("error" in built) return;
+  const { data } = await supabase.from("items").insert(built.row).select("id").single();
+  if (!data) return;
+  await supabase.from("item_photos").insert({ item_id: data.id, path: "demo/vagon-j.webp", position: 0 });
+  const { error } = await supabase.rpc("trash_item", { p_id: data.id });
+  // Before the migration there's no bin: don't leave a duplicate in the collection.
+  if (error) await supabase.from("items").delete().eq("id", data.id);
 }
 
 // A small storeroom with every piece that's at home (not sold, lent or still on pre-order):

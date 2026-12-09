@@ -12,6 +12,7 @@ import {
   Library,
   MapPin,
   Settings,
+  Trash2,
   TrainTrack,
   Warehouse,
   Wrench,
@@ -35,6 +36,7 @@ const MAIN = [
 const FOOT = [
   { href: "/importar", label: msg("Importar / exportar"), icon: ArrowLeftRight },
   { href: "/ajustes", label: msg("Ajustes y perfil"), icon: Settings },
+  { href: "/papelera", label: msg("Papelera"), icon: Trash2 },
 ];
 
 export function Sidebar({

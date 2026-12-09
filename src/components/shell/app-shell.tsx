@@ -3,13 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Menu, Plus, Search } from "lucide-react";
+import { LogOut, Menu, Plus } from "lucide-react";
 import { Sidebar } from "./sidebar";
 import { signOut } from "@/app/actions";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { DemoProvider } from "@/components/demo-context";
 import { PricesProvider } from "@/components/prices-context";
 import { LanguagePicker } from "@/components/language-picker";
+import { CommandPalette } from "@/components/command-palette";
+import { OfflineSupport, clearOfflineCopies } from "@/components/offline";
 import { useT } from "@/lib/i18n/client";
 
 export function AppShell({
@@ -49,15 +51,7 @@ export function AppShell({
               <span className="hidden sm:inline">{t("Menú")}</span>
             </button>
 
-            <form action="/coleccion" className="relative ml-auto w-full max-w-[420px]" role="search">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-fg3" />
-              <input
-                name="q"
-                placeholder={t("Buscar artículos, referencias, matrículas…")}
-                aria-label={t("Buscar en la colección")}
-                className="h-12 w-full rounded-xl border border-ln2 bg-s1 pl-11 pr-3 text-[17px] transition-[border-color,box-shadow] duration-200 placeholder:text-fg3 hover:border-fg3 focus:border-amb focus:shadow-[0_0_0_4px_var(--amb2)] focus:outline-none"
-              />
-            </form>
+            <CommandPalette />
 
             <LanguagePicker />
 
@@ -73,7 +67,7 @@ export function AppShell({
               <Plus className="h-5 w-5" strokeWidth={2.25} /> {t("Añadir artículo")}
             </Link>
 
-            <form action={signOut}>
+            <form action={signOut} onSubmit={clearOfflineCopies}>
               <button
                 className="press flex h-12 flex-none items-center gap-2 rounded-xl px-3 text-[17px] text-fg2 hover:bg-s2 hover:text-fg"
                 title={isDemo ? t("Salir de la demo") : t("Cerrar sesión ({user})", { user: userLabel })}
@@ -91,6 +85,7 @@ export function AppShell({
           {isDemo && (
             <form
               action={signOut}
+              onSubmit={clearOfflineCopies}
               className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-amb/40 bg-amb2 px-4 py-2.5 text-[16px] lg:mb-6 print:hidden"
             >
               <p className="text-fg">
@@ -101,6 +96,7 @@ export function AppShell({
               </button>
             </form>
           )}
+          <OfflineSupport />
           <DemoProvider value={isDemo}>
             <PricesProvider value={showPrices}>{children}</PricesProvider>
           </DemoProvider>

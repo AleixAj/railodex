@@ -25,12 +25,15 @@ Está pensada sobre todo para **personas mayores**, que son buena parte de los a
 
 ## Alcance del proyecto
 
-- **Colección** en cuadrícula, lista o tabla, con búsqueda, filtros (escala, tipo, compañía, época, sistema, fabricante, situación) y orden.
-- **Ficha de cada artículo:** galería de fotos, datos del modelo y del tren real, rodaje con su dibujo (Bo'Bo', Co'Co', 1'D1'…), sistema analógico o digital con protocolo, dirección DCC, decoder y tabla de funciones, compra y valor, historial de mantenimiento, préstamos, documentos (PDF o fotos) y una **ficha imprimible** de una hoja.
+- **Colección** en cuadrícula, lista o tabla, con búsqueda, filtros (escala, tipo, compañía, época, sistema, fabricante, situación), orden y páginas de 48 artículos.
+- **Buscador general** (Ctrl+K, ⌘K o «/»): encuentra artículos, referencias, matrículas, direcciones DCC, composiciones, reservas y pantallas desde cualquier sitio.
+- **Papelera:** lo que se elimina se puede recuperar durante 30 días, con un «Deshacer» al momento. Después se borra solo, con sus fotos y documentos.
+- **Cajas o sets:** junta los artículos que venían en la misma caja (un set de tres coches con una sola referencia) para no perder cuáles van juntos.
+- **Ficha de cada artículo:** galería de fotos, datos del modelo y del tren real, rodaje con su dibujo (Bo'Bo', Co'Co', 1'D1'…), sistema analógico o digital con protocolo, dirección DCC, decoder, tabla de funciones y **CVs del decoder** (con los comunes explicados), compra y valor, historial de mantenimiento, préstamos, documentos (PDF o fotos) y una **ficha imprimible** de una hoja.
 - **Añadir artículo** con un asistente por pasos y vista previa en directo. Al escribir fabricante y referencia busca en el **catálogo común** de Railodex y rellena el formulario al momento. Si el modelo no está, se le puede preguntar a la IA (Gemini, opcional). Tiene listas y calendario propios, recorte de fotos y una ventana con dibujos para elegir el rodaje sin saberse los códigos.
 - **Composiciones:** montar trenes con artículos de la colección, ordenarlos y ver avisos si se mezclan épocas o escalas.
 - **Deseos y preventas:** lista de deseos con prioridad y precio objetivo, y preventas con señal y fecha prevista. «Ya la tengo» la pasa a la colección.
-- **Mantenimiento:** todo el historial junto, el gasto y las locomotoras que llevan más de un año sin revisar.
+- **Mantenimiento:** todo el historial junto, el gasto, las locomotoras que llevan más de un año sin revisar y las que pasan de **20 horas de uso** desde la última limpieza (las sesiones se apuntan en la ficha).
 - **Ubicaciones:** árbol de vitrinas y estanterías con **etiquetas QR** imprimibles que llevan al artículo.
 - **Almacén 3D** (función Pro, de momento abierta a todos): el usuario dice cuántas estanterías, módulos y baldas tiene, coloca cada artículo en su balda y lo encuentra con el buscador, que ilumina la balda y lleva la cámara hasta ella. En el móvil se ve como un plano 2D.
 - **Digital:** direcciones DCC (las repetidas en rojo), decoders y locomotoras preparadas para digitalizar.
@@ -39,7 +42,7 @@ Está pensada sobre todo para **personas mayores**, que son buena parte de los a
 - **Préstamos:** a quién se ha dejado un artículo y cuándo tiene que volver, con aviso si se pasa la fecha.
 - **Enseñar la colección:** un enlace de solo lectura para el club o la familia, sin login, que no muestra dónde se guardan los artículos, las notas ni lo que se pagó.
 - **Avisos en Inicio** (préstamos vencidos, preventas que llegan, locomotoras sin revisar) y, opcionalmente, por email.
-- **Instalable en el móvil** como una app más (PWA), sin pasar por la tienda.
+- **Instalable en el móvil** como una app más (PWA), sin pasar por la tienda, y **funciona sin conexión**: un _service worker_ (`public/sw.js`) guarda las páginas principales y las ya vistas, y al salir de la cuenta se borran.
 - **Demo pública sin cuenta** con una colección de ejemplo ([ver sección](#demo-sin-cuenta)).
 - **Cuatro idiomas:** español, catalán, inglés y francés, con selector de banderas en la barra superior.
 - **Ajustes:** nombre, tamaño de letra, tema claro u oscuro, mostrar u ocultar los precios (ocultos por defecto), contraseña, planes y borrar la cuenta con todos sus datos.
@@ -162,6 +165,7 @@ design/                     maquetas de diseño y el logo original
    - `20261130210000_revision_seguridad.sql`: el enlace compartido solo abre sus fotos y el catálogo no guarda nombres.
    - `20261201090000_demo_publica.sql`: límites de la demo y limpieza diaria.
    - `20261205120000_almacen_3d.sql`: almacén con estanterías, módulos y baldas, y la balda de cada artículo.
+   - `20261209120000_papelera_cajas_horas.sql`: papelera de 30 días, cajas o sets y horas de uso.
 3. En **Authentication → Sign In / Providers**, activa **Allow anonymous sign-ins** (lo necesita la demo).
 4. En **Authentication → URL Configuration**, añade `http://localhost:3000/auth/**` a _Redirect URLs_.
 5. Copia `.env.example` a `.env.local` y rellena la URL del proyecto y la clave _publishable_ (Project Settings → API Keys).
@@ -203,7 +207,9 @@ Extras opcionales, cada uno se activa con sus variables (ver `.env.example`):
 
 ## Límites conocidos
 
-- Supabase devuelve como mucho 1.000 filas por consulta. Sobra con el plan gratuito de 100 artículos; la colección necesitará paginar antes de que el plan Pro sea ilimitado.
+- Supabase devuelve como mucho 1.000 filas por consulta. La colección va por páginas y las exportaciones, estadísticas e Inicio piden las filas de mil en mil (`lib/fetch-all.ts`); el resto de pantallas aún lo leen de una vez.
+- Lo que lleva más de 30 días en la papelera se borra al abrir Inicio o la Papelera, no con `pg_cron`: Supabase no deja borrar archivos del almacenamiento desde SQL. Si alguien no vuelve, sus artículos siguen en la papelera.
+- Sin conexión se puede mirar, pero no guardar cambios.
 - El catálogo común no tiene moderación: si la primera entrada de un modelo está mal, se queda hasta que alguien la corrija en la base de datos.
 - El límite de 10 preguntas a la IA cada 10 minutos se guarda en la memoria del servidor, así que se reinicia con cada despliegue.
 - Los avisos por email necesitan un _Cron Trigger_ de Cloudflare que todavía no está configurado.
@@ -221,6 +227,7 @@ Extras opcionales, cada uno se activa con sus variables (ver `.env.example`):
 - [x] Demo pública sin cuenta, aislada y con limpieza automática.
 - [x] Cuatro idiomas: español, catalán, inglés y francés.
 - [x] Almacén 3D con buscador de baldas.
+- [x] Papelera, cajas o sets, CVs del decoder, horas de uso, buscador general, colección por páginas y modo sin conexión.
 - [ ] Avisos por email en producción (Cron Trigger).
 - [ ] Planes de pago.
 - [ ] App móvil con Expo, sobre la misma base de datos.

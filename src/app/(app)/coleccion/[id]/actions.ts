@@ -9,9 +9,24 @@ import { isISODate, TIME_ZONE, todayISO } from "@/lib/dates";
 import { PHOTO_BUCKET, storageFiles } from "@/lib/photos";
 import { DOC_BUCKET } from "@/lib/documents";
 import { EVENT_KINDS, STATUSES } from "@/lib/catalog";
+import { isMissingFunction } from "@/lib/trash";
+import { isUuid } from "@/lib/ids";
 
+/** Moves the piece to the bin (Papelera), where it stays 30 days and can be brought back. */
 export async function deleteItem(itemId: string) {
+  if (!isUuid(itemId)) return { error: await tr("No se ha encontrado el artículo.") };
   const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("trash_item", { p_id: itemId });
+  if (!error) {
+    revalidatePath("/", "layout");
+    redirect(`/coleccion?borrado=${itemId}`);
+  }
+  if (!isMissingFunction(error)) return { error: await tr("No se ha podido borrar el artículo.") };
+  // The papelera migration isn't in this database yet: delete it for good, as before.
+  return eraseItem(supabase, itemId);
+}
+
+async function eraseItem(supabase: Awaited<ReturnType<typeof requireUser>>["supabase"], itemId: string) {
   const [{ data: photos }, { data: docs }] = await Promise.all([
     supabase.from("item_photos").select("path").eq("item_id", itemId),
     supabase.from("item_documents").select("path").eq("item_id", itemId),

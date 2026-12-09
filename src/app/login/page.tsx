@@ -4,6 +4,7 @@ import { LoginForm } from "./login-form";
 import { LoginMosaic, MosaicCredit } from "@/components/login-mosaic";
 import { LanguagePicker } from "@/components/language-picker";
 import { getT } from "@/lib/i18n/server";
+import { ClearOfflineCopies } from "@/components/offline";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -22,6 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+      <ClearOfflineCopies />
       {/* On phones the photos sit on top as a banner; from lg they fill the left half. */}
       <section className="relative flex min-h-[36dvh] flex-col justify-end overflow-hidden bg-bg px-5 pb-5 pt-16 lg:min-h-0 lg:p-12">
         <LoginMosaic />

@@ -18,7 +18,7 @@ import {
   scaleInfo,
 } from "@/lib/catalog";
 import { completeness, money, shortDate } from "@/lib/format";
-import type { Item, ItemDocument, ItemEvent, ItemLoan, ItemPhoto } from "@/lib/types";
+import type { Item, ItemDocument, ItemEvent, ItemLoan, ItemPhoto, ItemRun } from "@/lib/types";
 import { Card, ScaleBadge, SectionTitle, Tag, btn } from "@/components/ui";
 import { WheelDiagram } from "@/components/wheel-diagram";
 import {
@@ -30,6 +30,13 @@ import {
   StatusSelect,
 } from "./client-parts";
 import { DocumentsCard, LoanCard } from "./extras";
+import { BoxCard, type BoxPiece } from "./box-card";
+import { CvCard, RunsCard } from "./tech-cards";
+import { lastServices, usage } from "@/lib/runs";
+
+/** Sessions listed on the card; the totals still count all of them. */
+const RUNS_SHOWN = 50;
+import { fetchAll } from "@/lib/fetch-all";
 import { getT } from "@/lib/i18n/server";
 import { pricesShown } from "@/lib/prices";
 
@@ -74,12 +81,64 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
   const showPrices = await pricesShown();
 
   // The piece, the trains list and the DCC addresses in use, all at once.
-  const [item, { data: compsData }, { data: addressData }] = await Promise.all([
+  const [item, { data: compsData }, { data: addressData }, runsRes] = await Promise.all([
     loadItem(id),
     supabase.from("compositions").select("id, name").order("name"),
     supabase.from("items").select("id, name, dcc_address").not("dcc_address", "is", null).neq("status", "vendida"),
+    // Up to 2000 sessions per piece: page past Supabase's 1000 rows so the totals add up.
+    fetchAll<ItemRun>((from, to) =>
+      supabase
+        .from("item_runs")
+        .select("id, item_id, ran_on, minutes, notes")
+        .eq("item_id", id)
+        .order("ran_on", { ascending: false })
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ),
   ]);
   if (!item) notFound();
+
+  // Boxes (sets). Skipped while the papelera_cajas_horas migration hasn't run (no box_id yet).
+  const hasBoxes = "box_id" in item;
+  const pieceRef = (p: { manufacturer: string; catalog_ref: string | null }) =>
+    [p.manufacturer, p.catalog_ref].filter(Boolean).join(" ");
+  let box: { id: string; name: string } | null = null;
+  let boxMembers: BoxPiece[] = [];
+  let otherBoxes: { id: string; name: string; count: number }[] = [];
+  let boxCandidates: BoxPiece[] = [];
+  if (hasBoxes) {
+    const [{ data: boxesData }, { data: boxedData }, { data: looseData }] = await Promise.all([
+      supabase.from("item_boxes").select("id, name").order("name"),
+      supabase.from("items").select("id, name, manufacturer, catalog_ref, box_id").not("box_id", "is", null),
+      item.box_id
+        ? supabase
+            .from("items")
+            .select("id, name, manufacturer, catalog_ref")
+            .is("box_id", null)
+            .neq("id", item.id)
+            .order("name")
+        : Promise.resolve({ data: [] }),
+    ]);
+    const boxed = boxedData ?? [];
+    const counts = new Map<string, number>();
+    boxed.forEach((b) => counts.set(b.box_id, (counts.get(b.box_id) ?? 0) + 1));
+    box = (boxesData ?? []).find((b) => b.id === item.box_id) ?? null;
+    boxMembers = boxed
+      .filter((b) => b.box_id === item.box_id && b.id !== item.id)
+      .map((b) => ({ id: b.id, name: b.name, ref: pieceRef(b) }));
+    otherBoxes = (boxesData ?? [])
+      .filter((b) => b.id !== item.box_id)
+      .map((b) => ({ ...b, count: counts.get(b.id) ?? 0 }));
+    boxCandidates = (looseData ?? []).map((b) => ({ id: b.id, name: b.name, ref: pieceRef(b) }));
+  }
+
+  // Hours of use, for locos and railcars. Hidden too until the migration has run.
+  const tractor = item.kind === "locomotora" || item.kind === "automotor";
+  const runs = runsRes.data;
+  const showRuns = tractor && !runsRes.error;
+  const used = usage(runs, item.item_events).get(item.id) ?? { total: 0, sinceService: 0 };
+  const lastService = lastServices(item.item_events).get(item.id) ?? null;
 
   const inTrains = new Set(item.composition_items.map((l) => l.composition_id));
   const compositions = (compsData ?? []).map((c) => ({ ...c, member: inTrains.has(c.id) }));
@@ -336,6 +395,8 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
             </Card>
           </div>
 
+          {tractor && item.system === "digital" && <CvCard itemId={item.id} cvs={d.cvs ?? []} />}
+
           {item.system === "digital" && d.functions && d.functions.length > 0 && (
             <Card className="p-5">
               <SectionTitle
@@ -412,6 +473,26 @@ export default async function FichaPage({ params, searchParams }: PageProps<"/co
       <div className="grid gap-3 lg:grid-cols-2">
         <LoanCard itemId={item.id} loans={item.item_loans} />
         <DocumentsCard itemId={item.id} userId={userId} documents={item.item_documents} />
+        {showRuns && (
+          <RunsCard
+            itemId={item.id}
+            runs={runs.slice(0, RUNS_SHOWN)}
+            runCount={runs.length}
+            totalMinutes={used.total}
+            sinceServiceMinutes={used.sinceService}
+            lastService={lastService}
+          />
+        )}
+        {hasBoxes && (
+          <BoxCard
+            itemId={item.id}
+            suggestedName={pieceRef(item)}
+            box={box}
+            members={boxMembers}
+            boxes={otherBoxes}
+            candidates={boxCandidates}
+          />
+        )}
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr]">

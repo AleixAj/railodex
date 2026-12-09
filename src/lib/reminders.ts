@@ -3,6 +3,8 @@ import { TIME_ZONE, todayISO } from "./dates";
 import { shortDate } from "./format";
 import type { Locale } from "./i18n/config";
 import type { T } from "./i18n/translate";
+import { SERVICE_HOURS, SERVICE_KINDS, usage, type Run, type ServiceEvent } from "./runs";
+import { fetchAll } from "./fetch-all";
 
 export type Reminder = {
   kind: "prestamo" | "preventa" | "revision";
@@ -35,7 +37,12 @@ export async function remindersFor(
   const yearAgo = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
   let loansQ = supabase
     .from("item_loans")
-    .select("item_id, borrower, due_on, items(name)")
+    // !inner drops loans of pieces in the bin (RLS hides them; the secret key filters below).
+    .select(
+      userId
+        ? "item_id, borrower, due_on, items!inner(name, deleted_at)"
+        : "item_id, borrower, due_on, items!inner(name)",
+    )
     .is("returned_on", null)
     .not("due_on", "is", null)
     .lte("due_on", soon);
@@ -55,17 +62,40 @@ export async function remindersFor(
     .select("item_id, happened_on")
     .eq("kind", "mantenimiento")
     .gte("happened_on", yearAgo);
+  // Hours of use and every service, to warn about locos past SERVICE_HOURS of running.
+  // Paged (fetchAll): a busy loco can log more sessions than one 1000-row answer holds.
+  const runsQ = () => {
+    const q = supabase.from("item_runs").select("item_id, ran_on, minutes");
+    return userId ? q.eq("user_id", userId) : q;
+  };
+  const allServicesQ = () => {
+    const q = supabase
+      .from("item_events")
+      .select("item_id, happened_on, kind")
+      .in("kind", [...SERVICE_KINDS]);
+    return userId ? q.eq("user_id", userId) : q;
+  };
   if (userId) {
-    loansQ = loansQ.eq("user_id", userId);
+    // The secret key skips RLS, so leave out pieces in the bin by hand.
+    loansQ = loansQ.eq("user_id", userId).is("items.deleted_at", null);
     wishesQ = wishesQ.eq("user_id", userId);
-    locosQ = locosQ.eq("user_id", userId);
+    locosQ = locosQ.eq("user_id", userId).is("deleted_at", null);
     servicesQ = servicesQ.eq("user_id", userId);
   }
-  const [{ data: loans }, { data: wishes }, { data: locos }, { data: services }] = await Promise.all([
+  const [
+    { data: loans },
+    { data: wishes },
+    { data: locos },
+    { data: services },
+    { data: runs },
+    { data: allServices },
+  ] = await Promise.all([
     loansQ,
     wishesQ,
     locosQ,
     servicesQ,
+    fetchAll<Run>((from, to) => runsQ().order("id").range(from, to)),
+    fetchAll<ServiceEvent>((from, to) => allServicesQ().order("id").range(from, to)),
   ]);
 
   const out: Reminder[] = [];
@@ -118,6 +148,31 @@ export async function remindersFor(
       kind: "revision",
       urgent: false,
       text: t("{n} locomotoras llevan más de un año sin limpieza ni engrase.", { n: due.length }),
+      href: "/mantenimiento",
+    });
+  }
+
+  // Past the advised hours of running since the last service (only locos still in the collection).
+  const used = usage(runs, allServices);
+  const worn = (locos ?? []).filter((l) => (used.get(l.id)?.sinceService ?? 0) >= SERVICE_HOURS * 60);
+  if (worn.length === 1) {
+    out.push({
+      kind: "revision",
+      urgent: false,
+      text: t("{name} lleva más de {h} horas de uso sin limpieza ni engrase.", {
+        name: worn[0].name,
+        h: SERVICE_HOURS,
+      }),
+      href: `/coleccion/${worn[0].id}`,
+    });
+  } else if (worn.length > 1) {
+    out.push({
+      kind: "revision",
+      urgent: false,
+      text: t("{n} locomotoras llevan más de {h} horas de uso sin limpieza ni engrase.", {
+        n: worn.length,
+        h: SERVICE_HOURS,
+      }),
       href: "/mantenimiento",
     });
   }

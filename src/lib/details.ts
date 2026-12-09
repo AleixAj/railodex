@@ -3,10 +3,11 @@
 // digital to analogue, or a loco into a coach, drops the fields that no longer apply.
 
 import type { ItemDetails } from "./types";
+import { cleanCvs } from "./cvs";
 
-type Field = "text" | "longtext" | "bool" | "int";
+type Field = "text" | "longtext" | "bool" | "int" | "functions" | "cvs";
 
-const SPEC: Record<keyof ItemDetails, Field | "functions"> = {
+const SPEC: Record<keyof ItemDetails, Field> = {
   wheelArrangement: "text",
   tender: "bool",
   smokeGenerator: "bool",
@@ -26,6 +27,7 @@ const SPEC: Record<keyof ItemDetails, Field | "functions"> = {
   railcom: "bool",
   firmware: "text",
   functions: "functions",
+  cvs: "cvs",
   current: "text",
   digitalReady: "bool",
   interface: "text",
@@ -71,6 +73,7 @@ const DIGITAL = [
   "railcom",
   "firmware",
   "functions",
+  "cvs",
 ] as const;
 const ANALOGUE = ["current", "digitalReady", "interface", "directionalLights"] as const;
 
@@ -80,7 +83,7 @@ const ENUMS: Partial<Record<keyof ItemDetails, readonly string[]>> = {
   current: ["dc", "ac"],
 };
 
-function clean(field: Field | "functions", value: unknown) {
+function clean(field: Field, value: unknown) {
   switch (field) {
     case "text": {
       const s = typeof value === "string" ? value.trim().slice(0, 200) : "";
@@ -104,6 +107,8 @@ function clean(field: Field | "functions", value: unknown) {
         .map((f, i) => ({ key: `F${i}`, label: String(f.label).trim().slice(0, 60) }));
       return list.length ? list : undefined;
     }
+    case "cvs":
+      return cleanCvs(value);
   }
 }
 

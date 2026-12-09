@@ -8,6 +8,8 @@ import { TIME_ZONE, todayISO } from "@/lib/dates";
 import { Card, Tag } from "@/components/ui";
 import { getT } from "@/lib/i18n/server";
 import { pricesShown } from "@/lib/prices";
+import { fetchAll } from "@/lib/fetch-all";
+import { hoursText, SERVICE_HOURS, usage, type Run } from "@/lib/runs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -32,12 +34,20 @@ export default async function MantenimientoPage({ searchParams }: PageProps<"/ma
   const { locale } = t;
   const showPrices = await pricesShown();
 
-  const [{ data: eventsData }, { data: tractorsData }] = await Promise.all([
-    supabase
-      .from("item_events")
-      .select("id, item_id, happened_on, kind, title, cost, notes, items(name)")
-      .order("happened_on", { ascending: false }),
+  const [{ data: eventsData }, { data: tractorsData }, { data: runsData }] = await Promise.all([
+    fetchAll((from, to) =>
+      supabase
+        .from("item_events")
+        .select("id, item_id, happened_on, kind, title, cost, notes, items!inner(name)")
+        .order("happened_on", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ),
     supabase.from("items").select("id, name").in("kind", ["locomotora", "automotor"]).neq("status", "vendida"),
+    // Empty (with an error) until the migration with hours of use has run.
+    fetchAll<Run>((from, to) =>
+      supabase.from("item_runs").select("item_id, ran_on, minutes").order("id").range(from, to),
+    ),
   ]);
   const all = (eventsData ?? []) as unknown as EventRow[];
   const filter = typeof tipo === "string" && EVENT_KINDS.some((k) => k.id === tipo) ? tipo : "";
@@ -63,6 +73,13 @@ export default async function MantenimientoPage({ searchParams }: PageProps<"/ma
     return !last || last < cutoff;
   });
 
+  // Locos past the advised hours of running since their last service.
+  const used = usage(runsData, all);
+  const byHours = (tractorsData ?? [])
+    .map((loco) => ({ ...loco, minutes: used.get(loco.id)?.sinceService ?? 0 }))
+    .filter((loco) => loco.minutes >= SERVICE_HOURS * 60)
+    .sort((a, b) => b.minutes - a.minutes);
+
   return (
     <div className="flex flex-col gap-5">
       <div>
@@ -72,11 +89,12 @@ export default async function MantenimientoPage({ searchParams }: PageProps<"/ma
         </p>
       </div>
 
-      <div className={`grid grid-cols-2 gap-3 ${showPrices ? "lg:grid-cols-4" : ""}`}>
+      <div className={`grid grid-cols-2 gap-3 ${showPrices ? "lg:grid-cols-5" : "lg:grid-cols-3"}`}>
         <Mini label={t("Entradas")} value={String(all.length)} />
         {showPrices && <Mini label={t("Gastado en {year}", { year })} value={money(costYear, locale)} />}
         {showPrices && <Mini label={t("Gastado en total")} value={money(costAll, locale)} />}
         <Mini label={t("Locos sin revisar en 1 año")} value={String(overdue.length)} />
+        <Mini label={t("Locos con más de {h} h de uso", { h: SERVICE_HOURS })} value={String(byHours.length)} />
       </div>
 
       <div className="grid gap-3 xl:grid-cols-[2fr_1fr]">
@@ -120,28 +138,55 @@ export default async function MantenimientoPage({ searchParams }: PageProps<"/ma
           )}
         </Card>
 
-        <Card className="p-5">
-          <h2 className="text-[19px] font-semibold">{t("Para revisar")}</h2>
-          <p className="mt-1 text-[16px] text-fg3">
-            {t("Locomotoras sin limpieza ni engrase apuntados en el último año.")}
-          </p>
-          {overdue.length === 0 ? (
-            <p className="mt-3 text-grn">{t("Todas al día.")}</p>
-          ) : (
-            <ul className="mt-3 flex flex-col gap-2 text-[17px]">
-              {overdue.slice(0, 15).map((loco) => (
-                <li key={loco.id} className="flex justify-between gap-3">
-                  <Link href={`/coleccion/${loco.id}`} className="truncate hover:text-ambtx">
-                    {loco.name}
-                  </Link>
-                  <span className="flex-none font-mono text-[15px] text-fg3">
-                    {lastByItem.get(loco.id) ? shortDate(lastByItem.get(loco.id)!, locale) : t("nunca")}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+        <div className="flex flex-col gap-3">
+          <Card className="p-5">
+            <h2 className="text-[19px] font-semibold">{t("Para revisar")}</h2>
+            <p className="mt-1 text-[16px] text-fg3">
+              {t("Locomotoras sin limpieza ni engrase apuntados en el último año.")}
+            </p>
+            {overdue.length === 0 ? (
+              <p className="mt-3 text-grn">{t("Todas al día.")}</p>
+            ) : (
+              <ul className="mt-3 flex flex-col gap-2 text-[17px]">
+                {overdue.slice(0, 15).map((loco) => (
+                  <li key={loco.id} className="flex justify-between gap-3">
+                    <Link href={`/coleccion/${loco.id}`} className="truncate hover:text-ambtx">
+                      {loco.name}
+                    </Link>
+                    <span className="flex-none font-mono text-[15px] text-fg3">
+                      {lastByItem.get(loco.id) ? shortDate(lastByItem.get(loco.id)!, locale) : t("nunca")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+          <Card className="p-5">
+            <h2 className="text-[19px] font-semibold">{t("Por horas de uso")}</h2>
+            <p className="mt-1 text-[16px] text-fg3">
+              {t(
+                "Locomotoras con más de {h} horas funcionando desde su última limpieza. Las horas se apuntan en la ficha.",
+                {
+                  h: SERVICE_HOURS,
+                },
+              )}
+            </p>
+            {byHours.length === 0 ? (
+              <p className="mt-3 text-grn">{t("Ninguna pasa de {h} horas.", { h: SERVICE_HOURS })}</p>
+            ) : (
+              <ul className="mt-3 flex flex-col gap-2 text-[17px]">
+                {byHours.slice(0, 15).map((loco) => (
+                  <li key={loco.id} className="flex justify-between gap-3">
+                    <Link href={`/coleccion/${loco.id}`} className="truncate hover:text-ambtx">
+                      {loco.name}
+                    </Link>
+                    <span className="flex-none font-mono text-[15px] text-red">{hoursText(loco.minutes)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
       </div>
     </div>
   );

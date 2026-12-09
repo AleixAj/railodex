@@ -65,7 +65,7 @@
           "author": "19Tarrestnom65",
           "license": "CC BY-SA 4.0",
           "page": "https://commons.wikimedia.org/wiki/File:RENFE_141F-2295_FOTO_11.jpg",
-          "crop": [0.5, 0.5, 1.0]
+          "crop": [0.5, 0.5, 1]
         }
       ]
     },
@@ -354,7 +354,40 @@
         "livery": "Negro y rojo",
         "lengthMm": 150,
         "origin": "segunda_mano",
-        "hasBox": true
+        "hasBox": true,
+        "cvs": [
+          {
+            "cv": 1,
+            "value": 118
+          },
+          {
+            "cv": 2,
+            "value": 4
+          },
+          {
+            "cv": 3,
+            "value": 12,
+            "note": "Arranque suave en la maqueta"
+          },
+          {
+            "cv": 4,
+            "value": 10
+          },
+          {
+            "cv": 5,
+            "value": 160,
+            "note": "Tope de 100 km/h a escala"
+          },
+          {
+            "cv": 29,
+            "value": 6
+          },
+          {
+            "cv": 63,
+            "value": 40,
+            "note": "Volumen del sonido (Minitrix)"
+          }
+        ]
       },
       "notes": "Foto del tren real: Eva K. (CC BY-SA 2.5), Wikimedia Commons."
     }
@@ -414,7 +447,7 @@
           "author": "José Ignacio Esnarriaga San José",
           "license": "CC BY 4.0",
           "page": "https://commons.wikimedia.org/wiki/File:Talgo_III-_Interior_coche_cafeter%C3%ADa.jpg",
-          "crop": [0.5, 0.55, 1.0]
+          "crop": [0.5, 0.55, 1]
         }
       ]
     },
@@ -837,7 +870,7 @@
       "author": "Bourbaki 2021",
       "license": "CC BY-SA 4.0",
       "page": "https://commons.wikimedia.org/wiki/File:Verschiedene_gerade_M%C3%A4rklin_B%C3%B6schungbettungs-Geleise_der_Spur_H0_(C-Gleise)_188,3_mm_lang.jpg",
-      "crop": [0.5, 0.5, 1.0]
+      "crop": [0.5, 0.5, 1]
     },
     "item": {
       "traction": null,
@@ -916,7 +949,7 @@
           "author": "CHV",
           "license": "CC BY-SA 3.0",
           "page": "https://commons.wikimedia.org/wiki/File:Locomotora_7702_en_Delicias.jpg",
-          "crop": [0.5, 0.5, 1.0]
+          "crop": [0.5, 0.5, 1]
         }
       ]
     },

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fetchAll } from "@/lib/fetch-all";
 import Link from "next/link";
 import { BarChart3 } from "lucide-react";
 import { requireUser } from "@/lib/supabase/server";
@@ -21,11 +22,17 @@ export default async function EstadisticasPage() {
   const { locale } = t;
   if (!(await pricesShown())) return <PricesHidden title={t("Estadísticas")} />;
   const [{ data: itemsData }, { data: eventsData }] = await Promise.all([
-    supabase
-      .from("items")
-      .select("id, name, manufacturer, railway, scale, purchase_price, estimated_value, purchase_date, status")
-      .neq("status", "vendida"),
-    supabase.from("item_events").select("happened_on, cost"),
+    fetchAll((from, to) =>
+      supabase
+        .from("items")
+        .select("id, name, manufacturer, railway, scale, purchase_price, estimated_value, purchase_date, status")
+        .neq("status", "vendida")
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAll((from, to) =>
+      supabase.from("item_events").select("happened_on, cost, items!inner(id)").order("id").range(from, to),
+    ),
   ]);
   const items = (itemsData ?? []) as Item[];
   const events = eventsData ?? [];
